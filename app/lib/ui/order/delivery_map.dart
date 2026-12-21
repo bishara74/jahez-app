@@ -129,7 +129,7 @@ class _DeliveryMapState extends State<DeliveryMap> with SingleTickerProviderStat
                             Polyline(
                               points: left,
                               strokeWidth: 5,
-                              color: Jz.sumac,
+                              color: Jz.pomegranate,
                               pattern: StrokePattern.dashed(segments: [10, 8]),
                             ),
                             Polyline(points: done, strokeWidth: 6, color: Jz.ink),
@@ -147,7 +147,7 @@ class _DeliveryMapState extends State<DeliveryMap> with SingleTickerProviderStat
                               point: _ll(t.destination),
                               width: 44,
                               height: 44,
-                              child: const _Pin(icon: Icons.home_rounded, color: Jz.sumac),
+                              child: const _Pin(icon: Icons.home_rounded, color: Jz.pomegranate),
                             ),
                             Marker(
                               point: driver,

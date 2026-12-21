@@ -61,7 +61,7 @@ class _ShellState extends State<Shell> {
     final activeOrders = repo.orders.where((o) => o.isActive).length;
 
     Widget icon(IconData data, int index) => index == 1 && activeOrders > 0
-        ? Badge(label: Text('$activeOrders'), backgroundColor: Jz.sumac, child: Icon(data))
+        ? Badge(label: Text('$activeOrders'), backgroundColor: Jz.pomegranate, child: Icon(data))
         : Icon(data);
 
     final body = Column(

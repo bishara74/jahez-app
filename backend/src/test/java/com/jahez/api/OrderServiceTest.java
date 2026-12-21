@@ -34,7 +34,7 @@ class OrderServiceTest {
         assertThat(o.getSubtotal()).isEqualByComparingTo(new BigDecimal("65"));
         assertThat(o.getTotal()).isEqualByComparingTo(new BigDecimal("65"));
         assertThat(o.getPointsEarned()).isEqualTo(650);
-        assertThat(o.getStatus()).isEqualTo(OrderStatus.PLACED);
+        assertThat(orders.get(o.getId()).getStatus()).isEqualTo(OrderStatus.PLACED);
     }
 
     @Test
@@ -52,11 +52,11 @@ class OrderServiceTest {
         Order o = orders.place("t2", "bth-old", Fulfillment.PICKUP, null, List.of(new OrderService.LineRequest("zt-latte", 1)), 0);
         assertThatThrownBy(() -> orders.pickUp(o.getId())).isInstanceOf(BadRequestException.class);
         orders.advance();
-        assertThat(o.getStatus()).isEqualTo(OrderStatus.PREPARING);
+        assertThat(orders.get(o.getId()).getStatus()).isEqualTo(OrderStatus.PREPARING);
         orders.advance();
-        assertThat(o.getStatus()).isEqualTo(OrderStatus.READY);
+        assertThat(orders.get(o.getId()).getStatus()).isEqualTo(OrderStatus.READY);
         orders.pickUp(o.getId());
-        assertThat(o.getStatus()).isEqualTo(OrderStatus.PICKED_UP);
+        assertThat(orders.get(o.getId()).getStatus()).isEqualTo(OrderStatus.PICKED_UP);
         assertThat(loyalty.balance("t2")).isEqualTo(160);
     }
 
@@ -92,9 +92,9 @@ class OrderServiceTest {
 
         orders.advance(); // PREPARING
         orders.advance(); // OUT_FOR_DELIVERY
-        assertThat(o.getStatus()).isEqualTo(OrderStatus.OUT_FOR_DELIVERY);
+        assertThat(orders.get(o.getId()).getStatus()).isEqualTo(OrderStatus.OUT_FOR_DELIVERY);
         orders.advance(); // drive-seconds=0 -> DELIVERED
-        assertThat(o.getStatus()).isEqualTo(OrderStatus.DELIVERED);
+        assertThat(orders.get(o.getId()).getStatus()).isEqualTo(OrderStatus.DELIVERED);
         assertThat(orders.tracking(o.getId()).progress()).isEqualTo(1.0);
         assertThat(loyalty.balance("t4")).isEqualTo(220);
         assertThatThrownBy(() -> orders.pickUp(o.getId())).isInstanceOf(BadRequestException.class);

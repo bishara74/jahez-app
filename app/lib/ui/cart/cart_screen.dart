@@ -87,8 +87,8 @@ class _CartScreenState extends State<CartScreen> {
                         background: Container(
                           alignment: AlignmentDirectional.centerEnd,
                           padding: const EdgeInsets.symmetric(horizontal: 24),
-                          color: Jz.sumac.withValues(alpha: 0.12),
-                          child: const Icon(Icons.delete_outline, color: Jz.sumac),
+                          color: Jz.pomegranate.withValues(alpha: 0.12),
+                          child: const Icon(Icons.delete_outline, color: Jz.pomegranate),
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -138,7 +138,7 @@ class _CartScreenState extends State<CartScreen> {
                         children: [
                           Text(l.usePoints, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                           const Spacer(),
-                          Text('${cart.redeemPoints}', style: text.titleMedium?.copyWith(color: Jz.sumac)),
+                          Text('${cart.redeemPoints}', style: text.titleMedium?.copyWith(color: Jz.pomegranate)),
                         ],
                       ),
                       Slider(
@@ -364,7 +364,7 @@ class _DeliveryOptions extends StatelessWidget {
                         'home' => Icons.home_outlined,
                         'work' => Icons.work_outline,
                         _ => Icons.favorite_outline,
-                      }, color: a.id == selectedId ? Jz.sumac : Jz.muted),
+                      }, color: a.id == selectedId ? Jz.pomegranate : Jz.muted),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(

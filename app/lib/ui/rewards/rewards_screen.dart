@@ -107,7 +107,7 @@ class RewardsScreen extends StatelessWidget {
                     Text(
                       e.points > 0 ? '+${e.points}' : '−${-e.points}',
                       style: text.titleMedium?.copyWith(
-                        color: e.points > 0 ? Jz.ink : Jz.sumac,
+                        color: e.points > 0 ? Jz.ink : Jz.pomegranate,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

@@ -7,7 +7,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Mutable order aggregate held in memory. Status changes are guarded by the service. */
+/** An order and its status history. Loaded from and saved to the database by OrderStore. */
 public class Order {
     private final String id;
     private final String customerId;
@@ -22,52 +22,57 @@ public class Order {
     private final Fulfillment fulfillment;
     private final String addressId;
     private final BigDecimal deliveryFee;
-    private final List<StatusChange> history = new ArrayList<>();
+    private final List<StatusChange> history;
     private OrderStatus status;
-    private List<GeoPoint> route = List.of();
     private Instant deliveryStartedAt;
 
+    /** A new order, just placed. */
     public Order(String id, String customerId, String branchId, Fulfillment fulfillment, String addressId,
                  List<OrderLine> lines, BigDecimal subtotal, BigDecimal discount, BigDecimal deliveryFee,
                  BigDecimal total, int pointsRedeemed, int pointsEarned, Instant createdAt) {
+        this(id, customerId, branchId, fulfillment, addressId, lines, subtotal, discount, deliveryFee, total,
+                pointsRedeemed, pointsEarned, createdAt, List.of(), null);
+        setStatus(OrderStatus.PLACED, createdAt);
+    }
+
+    /** An order read back from the database. */
+    public Order(String id, String customerId, String branchId, Fulfillment fulfillment, String addressId,
+                 List<OrderLine> lines, BigDecimal subtotal, BigDecimal discount, BigDecimal deliveryFee,
+                 BigDecimal total, int pointsRedeemed, int pointsEarned, Instant createdAt,
+                 List<StatusChange> history, Instant deliveryStartedAt) {
         this.id = id;
-        this.fulfillment = fulfillment;
-        this.addressId = addressId;
-        this.deliveryFee = deliveryFee;
         this.customerId = customerId;
         this.branchId = branchId;
+        this.fulfillment = fulfillment;
+        this.addressId = addressId;
         this.lines = List.copyOf(lines);
         this.subtotal = subtotal;
         this.discount = discount;
+        this.deliveryFee = deliveryFee;
         this.total = total;
         this.pointsRedeemed = pointsRedeemed;
         this.pointsEarned = pointsEarned;
         this.createdAt = createdAt;
-        setStatus(OrderStatus.PLACED, createdAt);
+        this.history = new ArrayList<>(history);
+        this.status = history.isEmpty() ? null : history.get(history.size() - 1).status();
+        this.deliveryStartedAt = deliveryStartedAt;
     }
 
-    public synchronized void setStatus(OrderStatus status, Instant at) {
+    public void setStatus(OrderStatus status, Instant at) {
         this.status = status;
         history.add(new StatusChange(status, at));
+    }
+
+    /** Called when the driver leaves the branch. */
+    public void startDelivery(Instant at) {
+        this.deliveryStartedAt = at;
+        setStatus(OrderStatus.OUT_FOR_DELIVERY, at);
     }
 
     public String getId() { return id; }
     public Fulfillment getFulfillment() { return fulfillment; }
     public String getAddressId() { return addressId; }
     public BigDecimal getDeliveryFee() { return deliveryFee; }
-
-    @JsonIgnore
-    public synchronized List<GeoPoint> getRoute() { return route; }
-
-    @JsonIgnore
-    public synchronized Instant getDeliveryStartedAt() { return deliveryStartedAt; }
-
-    /** Called when the driver leaves the branch. */
-    public synchronized void startDelivery(List<GeoPoint> route, Instant at) {
-        this.route = List.copyOf(route);
-        this.deliveryStartedAt = at;
-        setStatus(OrderStatus.OUT_FOR_DELIVERY, at);
-    }
     public String getCustomerId() { return customerId; }
     public String getBranchId() { return branchId; }
     public List<OrderLine> getLines() { return lines; }
@@ -77,10 +82,13 @@ public class Order {
     public int getPointsRedeemed() { return pointsRedeemed; }
     public int getPointsEarned() { return pointsEarned; }
     public Instant getCreatedAt() { return createdAt; }
-    public synchronized OrderStatus getStatus() { return status; }
-    public synchronized List<StatusChange> getHistory() { return List.copyOf(history); }
+    public OrderStatus getStatus() { return status; }
+    public List<StatusChange> getHistory() { return List.copyOf(history); }
+
+    @JsonIgnore
+    public Instant getDeliveryStartedAt() { return deliveryStartedAt; }
 
     /** Instant of the most recent status change, used by the auto-advance scheduler. */
     @JsonIgnore
-    public synchronized Instant lastChangeAt() { return history.get(history.size() - 1).at(); }
+    public Instant lastChangeAt() { return history.get(history.size() - 1).at(); }
 }

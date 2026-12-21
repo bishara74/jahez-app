@@ -2,12 +2,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Design tokens. The palette comes from the subject: olive groves (ink),
-/// ground sumac (accent), Jerusalem limestone (background), saffron (points)
+/// pomegranate (accent), Jerusalem limestone (background), saffron (points)
 /// and the red, green and gold threads of Palestinian tatreez embroidery.
 abstract final class Jz {
   static const ink = Color(0xFF17301F);
   static const inkSoft = Color(0xFF2B4A35);
-  static const sumac = Color(0xFFA3243B);
+  static const pomegranate = Color(0xFFA3243B);
   static const limestone = Color(0xFFEEF0E8);
   static const saffron = Color(0xFFE0A526);
   static const sage = Color(0xFF8FA58A);
@@ -35,7 +35,7 @@ ThemeData buildTheme() {
     colorScheme: ColorScheme.fromSeed(
       seedColor: Jz.ink,
       primary: Jz.ink,
-      secondary: Jz.sumac,
+      secondary: Jz.pomegranate,
       tertiary: Jz.saffron,
       surface: Jz.surface,
     ),
@@ -46,7 +46,7 @@ ThemeData buildTheme() {
     textTheme: text,
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: Jz.sumac,
+        backgroundColor: Jz.pomegranate,
         foregroundColor: Colors.white,
         minimumSize: const Size(48, 52),
         textStyle: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),

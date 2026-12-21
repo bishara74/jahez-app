@@ -91,7 +91,7 @@ class LoyaltyCard extends StatelessWidget {
             Container(
               color: Jz.inkSoft,
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: TatreezBand(height: large ? 30 : 22, color: Jz.sumac, accent: Jz.saffron),
+              child: TatreezBand(height: large ? 30 : 22, color: Jz.pomegranate, accent: Jz.saffron),
             ),
           ],
         ),

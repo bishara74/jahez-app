@@ -25,12 +25,13 @@ A full-stack portfolio project: a customer app for a (fictional) Palestinian foo
 
 ## What's interesting in it
 
-- **Tatreez design system.** The visual identity comes from Palestinian cross-stitch embroidery: tier progress and the order timeline are drawn as rows of cross-stitches that get "sewn" as progress grows, and the loyalty card has an embroidered border, all painted with `CustomPainter` (`app/lib/ui/core/tatreez.dart`). Palette: olive ink, sumac red, limestone, saffron.
+- **Tatreez design system.** The visual identity comes from Palestinian cross-stitch embroidery: tier progress and the order timeline are drawn as rows of cross-stitches that get "sewn" as progress grows, and the loyalty card has an embroidered border, all painted with `CustomPainter` (`app/lib/ui/core/tatreez.dart`). Palette: olive ink, pomegranate red, limestone, saffron.
 - **Motion that answers the user:** Hero transition from menu card to item page, items fly along an arc into the bag and the badge pops, the "View order" bar slides in, totals tween, a pulsing marker on the live order timeline, and a points count-up when you collect your order. All motion turns off when the OS asks for reduced motion.
 - **Live order status:** the backend simulates the kitchen (Placed → Preparing → Ready, one step every 8 s); the app polls while the order is active. Points are credited when the customer confirms pickup.
 - **Delivery with a live driver on real Beit Jala streets:** choose a saved address (Al-Madares Street, near Beit Jala Hospital, or Talitha Kumi) and the order is made at the nearest branch (haversine distance). Once it's cooked, a simulated driver (name, rating, vehicle, plate) drives from the Old Town branch along the real streets, traced once from OpenStreetMap with OSRM and bundled in `backend/src/main/resources/streets/beit-jala.json` (scripts in `tools/streets/`), so nothing calls a routing API at runtime. The driver card names the street they're on ("On Virgin Mary Street"), and the trip takes about 45 s. The app shows it on an OpenStreetMap map (`flutter_map`): the driven part of the route is solid, the rest dashed, the driver marker glides along the road between position updates and turns with the heading, and an "Arriving in m:ss" countdown runs until it lands. Points (food only, not the ₪8 fee) are credited on delivery.
 - **Loyalty rules on the server:** 10 points per ₪1, 100 points = ₪1 off at checkout, tiers by lifetime points (Green 0, Silver 2,000, Gold 5,000), reward redemption, refunds on cancel.
 - **Bilingual + RTL** with Flutter's `gen-l10n` (`app/lib/l10n/*.arb`); one tap switches the whole layout to right-to-left.
+- **Postgres (Neon) for orders and points:** orders, their status history and the loyalty ledger are stored with plain SQL (`JdbcClient`, `backend/src/main/resources/schema.sql`). Set `DATABASE_URL` to a Neon connection string (pasted as is, `postgresql://...`); without it the API uses an in-memory H2 database, so it still runs with zero setup.
 - **Demo mode:** if the API can't be reached (e.g. a free host is asleep), the app switches to an in-memory copy of the backend's rules and shows a small banner, so the live link never breaks.
 - **Responsive:** bottom navigation on phones, a navigation rail and wider grids on desktop.
 - **Architecture:** layered (UI / repository / services) following the Flutter team's architecture guidance; `provider` + `ChangeNotifier` view models.
@@ -115,10 +116,11 @@ Try it: add a few items and open the bag. For **Pickup**, slide **Use points**, 
 
 Order flow: pickup goes `PLACED → PREPARING → READY → PICKED_UP`; delivery goes `PLACED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`. Delivery fee ₪8.
 
-Data is in memory and resets when the server restarts. The demo customer is `demo` ("Layla").
+Orders and points are saved in Postgres when `DATABASE_URL` is set, otherwise in memory (reset on restart). The demo customer is `demo` ("Layla").
 
 ## Deploying (for a live link)
 
+- **Database → Neon (free):** create a project at [neon.tech](https://neon.tech), copy the connection string, and paste it as `DATABASE_URL` when Render asks. Tables are created on first start.
 - **Backend → Render (free):** push the repo to GitHub, then in Render choose *New → Blueprint* and pick the repo; `render.yaml` builds `backend/Dockerfile`. Free instances sleep when idle and take ~1 minute to wake; the app's demo mode covers that.
 - **Web app → Vercel:** import the repo in Vercel, set **Root Directory** to `app`, and add an environment variable `API_BASE_URL` = your Render URL (e.g. `https://jahez-api.onrender.com`). `app/vercel.json` installs Flutter and runs the build. Without `API_BASE_URL` the site runs fully in demo mode.
 - Alternative: build locally with `flutter build web --release --no-web-resources-cdn --dart-define=API_BASE_URL=...` and deploy the `app/build/web` folder with `vercel deploy build/web`.
@@ -128,6 +130,5 @@ Data is in memory and resets when the server restarts. The demo customer is `dem
 - One demo customer, no sign-in; payments are out of scope (pay at pickup or on delivery).
 - The driver and route are simulated; a real version would take GPS updates from a driver app (e.g. over WebSockets) and route with a routing engine.
 - Map tiles: © OpenStreetMap contributors, © CARTO (free basemap, fine for a demo; heavy production use needs a tile plan).
-- In-memory storage on the server (no database yet). A next step would be PostgreSQL with Spring Data JPA.
 - Order progress is simulated by a timer instead of a kitchen screen.
 - Prices in shekels (₪); the Arabic copy uses a light Palestinian dialect for friendly lines and standard Arabic elsewhere.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # API_BASE_URL is set in the Vercel project's environment variables,
-# e.g. https://sumac-api.onrender.com . Without it the app runs on demo data.
+# e.g. https://jahez-api.onrender.com . Without it the app runs on demo data.
 set -euo pipefail
 FLUTTER="$HOME/flutter/bin/flutter"
 "$FLUTTER" config --no-analytics

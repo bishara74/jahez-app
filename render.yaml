@@ -8,3 +8,7 @@ services:
     dockerfilePath: ./Dockerfile
     plan: free
     healthCheckPath: /api/health
+    envVars:
+      # Paste your Neon connection string (postgresql://...). Leave empty to run on in-memory data.
+      - key: DATABASE_URL
+        sync: false

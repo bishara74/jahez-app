@@ -36,7 +36,7 @@ String _statusHint(AppLocalizations l, Order o, String driverName) => switch (o.
 Color statusColor(OrderStatus s) => switch (s) {
   OrderStatus.placed => Jz.muted,
   OrderStatus.preparing => Jz.saffron,
-  OrderStatus.ready => Jz.sumac,
+  OrderStatus.ready => Jz.pomegranate,
   OrderStatus.pickedUp => Jz.ink,
   OrderStatus.outForDelivery => Jz.saffron,
   OrderStatus.delivered => Jz.ink,
@@ -323,7 +323,7 @@ class _TimelineStep extends StatelessWidget {
                       child: StitchProgress(
                         progress: lineProgress,
                         size: 12,
-                        color: Jz.sumac,
+                        color: Jz.pomegranate,
                         trackColor: Jz.line,
                         duration: const Duration(milliseconds: 700),
                       ),
@@ -389,7 +389,7 @@ class _MarkerState extends State<_Marker> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final color = widget.done || widget.active ? Jz.sumac : Jz.line;
+    final color = widget.done || widget.active ? Jz.pomegranate : Jz.line;
     return SizedBox(
       width: 36,
       height: 36,
@@ -404,7 +404,7 @@ class _MarkerState extends State<_Marker> with SingleTickerProviderStateMixin {
                 height: 20 + 16 * _pulse.value,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Jz.sumac.withValues(alpha: 0.28 * (1 - _pulse.value)),
+                  color: Jz.pomegranate.withValues(alpha: 0.28 * (1 - _pulse.value)),
                 ),
               ),
             ),
@@ -461,7 +461,7 @@ class _PointsCelebrationState extends State<_PointsCelebration> with SingleTicke
               children: [
                 const SizedBox(
                   width: 260,
-                  child: TatreezBand(height: 36, color: Jz.sumac, accent: Jz.saffron),
+                  child: TatreezBand(height: 36, color: Jz.pomegranate, accent: Jz.saffron),
                 ),
                 const SizedBox(height: 24),
                 CountUp(
@@ -476,7 +476,7 @@ class _PointsCelebrationState extends State<_PointsCelebration> with SingleTicke
                 const SizedBox(height: 24),
                 const SizedBox(
                   width: 260,
-                  child: TatreezBand(height: 36, color: Jz.sumac, accent: Jz.saffron),
+                  child: TatreezBand(height: 36, color: Jz.pomegranate, accent: Jz.saffron),
                 ),
                 const SizedBox(height: 28),
                 OutlinedButton(
@@ -570,7 +570,7 @@ class _DriverCard extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 6),
                     child: Row(
                       children: [
-                        const Icon(Icons.near_me_rounded, size: 14, color: Jz.sumac),
+                        const Icon(Icons.near_me_rounded, size: 14, color: Jz.pomegranate),
                         const SizedBox(width: 4),
                         Flexible(
                           child: AnimatedSwitcher(
@@ -597,7 +597,7 @@ class _DriverCard extends StatelessWidget {
               Text(
                 eta,
                 textDirection: TextDirection.ltr,
-                style: Jz.display(26, color: Jz.sumac).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                style: Jz.display(26, color: Jz.pomegranate).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
               ),
             ],
           ),
