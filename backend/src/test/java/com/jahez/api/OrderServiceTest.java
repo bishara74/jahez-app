@@ -93,6 +93,8 @@ class OrderServiceTest {
         orders.advance(); // PREPARING
         orders.advance(); // OUT_FOR_DELIVERY
         assertThat(orders.get(o.getId()).getStatus()).isEqualTo(OrderStatus.OUT_FOR_DELIVERY);
+        var onTheWay = orders.tracking(o.getId());
+        assertThat(onTheWay.update().en()).startsWith(onTheWay.driver().nameEn());
         orders.advance(); // drive-seconds=0 -> DELIVERED
         assertThat(orders.get(o.getId()).getStatus()).isEqualTo(OrderStatus.DELIVERED);
         assertThat(orders.tracking(o.getId()).progress()).isEqualTo(1.0);
@@ -109,6 +111,7 @@ class OrderServiceTest {
         assertThat(t.route().get(0)).isEqualTo(t.origin());
         assertThat(t.route().get(t.route().size() - 1)).isEqualTo(t.destination());
         assertThat(t.street().en()).isEqualTo("Old Town lanes");
+        assertThat(t.update()).isNull(); // still in the kitchen
         var routes = new RouteService();
         assertThat(routes.street("bjl-old", "family", 0.2).en()).isEqualTo("Virgin Mary Street");
         assertThat(routes.street("bjl-old", "family", 0.9).ar()).isEqualTo("طريق طاليثا قومي");

@@ -206,5 +206,35 @@
         "type": "String"
       }
     }
-  }
+  },
+  "askJahez": "Ask Jahez",
+  "askPrompt1": "something sweet under ₪20",
+  "askPrompt2": "lunch for 2 under ₪70",
+  "askPrompt3": "a cold drink, nothing too sweet",
+  "askPrompt4": "a light vegan dinner",
+  "assistantEmpty": "Tell me what you're craving, your budget, or how many people you're feeding.",
+  "askHint": "Type what you feel like",
+  "send": "Send",
+  "addToBagTotal": "Add to bag ({total})",
+  "@addToBagTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "addedToBag": "Added to your bag",
+  "aiBy": "Answered by {model} via OpenRouter",
+  "@aiBy": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "aiOffline": "Answered from the menu rules (AI is off)",
+  "assistantError": "I couldn't answer that just now. Try again?",
+  "picksByAi": "Chosen by AI from your orders and the time of day",
+  "picksByRules": "Based on your orders and the time of day",
+  "newChat": "New chat"
 }

@@ -19,10 +19,10 @@ class ApiService implements JahezService {
     return _decode(res);
   }
 
-  Future<dynamic> _post(String path, [Object? body]) async {
+  Future<dynamic> _post(String path, [Object? body, Duration timeout = _timeout]) async {
     final res = await _client
         .post(_uri(path), headers: {'Content-Type': 'application/json'}, body: jsonEncode(body ?? {}))
-        .timeout(_timeout);
+        .timeout(timeout);
     return _decode(res);
   }
 
@@ -94,4 +94,25 @@ class ApiService implements JahezService {
 
   @override
   Future<Order> cancel(String id) async => Order.fromJson(await _post('/orders/$id/cancel'));
+
+  @override
+  Future<AiStatus> aiStatus() async => AiStatus.fromJson(await _get('/ai'));
+
+  @override
+  Future<ChatReply> aiChat(List<ChatMessage> messages, String locale) async => ChatReply.fromJson(
+    await _post(
+      '/ai/chat',
+      {'locale': locale, 'messages': messages.map((m) => m.toJson()).toList()},
+      // The model may call tools a few times before it answers.
+      const Duration(seconds: 40),
+    ),
+  );
+
+  @override
+  Future<Picks> aiPicks(String customerId, int hour) async {
+    final res = await _client
+        .get(_uri('/ai/picks', {'customerId': customerId, 'hour': '$hour'}))
+        .timeout(const Duration(seconds: 30));
+    return Picks.fromJson(_decode(res));
+  }
 }

@@ -31,6 +31,11 @@ A full-stack portfolio project: a customer app for a (fictional) Palestinian foo
 - **Delivery with a live driver on real Beit Jala streets:** choose a saved address (Al-Madares Street, near Beit Jala Hospital, or Talitha Kumi) and the order is made at the nearest branch (haversine distance). Once it's cooked, a simulated driver (name, rating, vehicle, plate) drives from the Old Town branch along the real streets, traced once from OpenStreetMap with OSRM and bundled in `backend/src/main/resources/streets/beit-jala.json` (scripts in `tools/streets/`), so nothing calls a routing API at runtime. The driver card names the street they're on ("On Virgin Mary Street"), and the trip takes about 45 s. The app shows it on an OpenStreetMap map (`flutter_map`): the driven part of the route is solid, the rest dashed, the driver marker glides along the road between position updates and turns with the heading, and an "Arriving in m:ss" countdown runs until it lands. Points (food only, not the ₪8 fee) are credited on delivery.
 - **Loyalty rules on the server:** 10 points per ₪1, 100 points = ₪1 off at checkout, tiers by lifetime points (Green 0, Silver 2,000, Gold 5,000), reward redemption, refunds on cancel.
 - **Bilingual + RTL** with Flutter's `gen-l10n` (`app/lib/l10n/*.arb`); one tap switches the whole layout to right-to-left.
+- **AI features (OpenRouter):** the Spring Boot backend calls OpenRouter's OpenAI-compatible Chat Completions API (`backend/.../ai/AiClient.java`); the key never reaches the app.
+  - *Ask Jahez* chat ordering: "something sweet under ₪20" or "غدا لـ2 أشخاص بحدود 70 شيكل". The model uses **tool calling** (`search_menu`, `add_to_bag`), so it can only suggest real items; every id is checked against the menu before the app shows an "Add to bag" button.
+  - *Smart picks* on the menu: three items chosen from your past orders and the time of day, with a reason in English and Arabic (structured JSON answer).
+  - *Live driver updates*: a one-line message per stage of the trip ("Rami is on Virgin Mary Street, almost at your door"), written in the background so tracking never waits on the AI.
+  - Without `OPENROUTER_API_KEY` (or if the call fails or hits the per-minute cap) the same features answer from built-in bilingual menu rules, and the app says which one answered.
 - **Postgres (Neon) for orders and points:** orders, their status history and the loyalty ledger are stored with plain SQL (`JdbcClient`, `backend/src/main/resources/schema.sql`). Set `DATABASE_URL` to a Neon connection string (pasted as is, `postgresql://...`); without it the API uses an in-memory H2 database, so it still runs with zero setup.
 - **Demo mode:** if the API can't be reached (e.g. a free host is asleep), the app switches to an in-memory copy of the backend's rules and shows a small banner, so the live link never breaks.
 - **Responsive:** bottom navigation on phones, a navigation rail and wider grids on desktop.
@@ -110,6 +115,9 @@ Try it: add a few items and open the bag. For **Pickup**, slide **Use points**, 
 | GET | `/api/orders/{id}/delivery` | Live delivery tracking: driver, route, current position, heading, progress, ETA |
 | POST | `/api/orders/{id}/pickup` | Confirm pickup (credits points; pickup order must be READY) |
 | POST | `/api/orders/{id}/cancel` | Cancel (only while PLACED; refunds points) |
+| GET | `/api/ai` | Whether AI is on, and which model |
+| POST | `/api/ai/chat` | Chat ordering `{locale, messages:[{role, text}]}` → `{text, items:[{menuItemId, quantity}], source}` |
+| GET | `/api/ai/picks?customerId=&hour=` | Three picks with reasons (`hour` is the customer's local hour) |
 | GET | `/api/rewards` | Reward catalogue |
 | GET | `/api/loyalty/{customerId}` | Balance, tier, progress and history |
 | POST | `/api/loyalty/{customerId}/redeem` | Redeem a reward `{rewardId}` |
@@ -121,6 +129,7 @@ Orders and points are saved in Postgres when `DATABASE_URL` is set, otherwise in
 ## Deploying (for a live link)
 
 - **Database → Neon (free):** create a project at [neon.tech](https://neon.tech), copy the connection string, and paste it as `DATABASE_URL` when Render asks. Tables are created on first start.
+- **AI → OpenRouter:** create a key at [openrouter.ai/keys](https://openrouter.ai/keys) and paste it as `OPENROUTER_API_KEY` in Render. `AI_MODEL` defaults to `anthropic/claude-haiku-5.5`; any OpenRouter model id works. `AI_MAX_CALLS_PER_MINUTE` (default 40) caps spend on the public demo.
 - **Backend → Render (free):** push the repo to GitHub, then in Render choose *New → Blueprint* and pick the repo; `render.yaml` builds `backend/Dockerfile`. Free instances sleep when idle and take ~1 minute to wake; the app's demo mode covers that.
 - **Web app → Vercel:** import the repo in Vercel, set **Root Directory** to `app`, and add an environment variable `API_BASE_URL` = your Render URL (e.g. `https://jahez-api.onrender.com`). `app/vercel.json` installs Flutter and runs the build. Without `API_BASE_URL` the site runs fully in demo mode.
 - Alternative: build locally with `flutter build web --release --no-web-resources-cdn --dart-define=API_BASE_URL=...` and deploy the `app/build/web` folder with `vercel deploy build/web`.

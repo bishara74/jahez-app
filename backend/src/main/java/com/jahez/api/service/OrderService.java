@@ -1,5 +1,6 @@
 package com.jahez.api.service;
 
+import com.jahez.api.ai.DriverUpdates;
 import com.jahez.api.data.OrderStore;
 import com.jahez.api.model.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,21 +33,24 @@ public class OrderService {
     private final int pointsPerShekel;
     private final Clock clock;
     private final OrderStore store;
+    private final DriverUpdates updates;
     /** Lets the once-a-second simulator skip the database when nothing is in progress. */
     private volatile boolean mightHaveActive = true;
 
     @Autowired
     public OrderService(CatalogService catalog, LoyaltyService loyalty, RouteService routes, OrderStore store,
+                        DriverUpdates updates,
                         @Value("${jahez.orders.step-seconds:8}") long stepSeconds,
                         @Value("${jahez.delivery.drive-seconds:45}") long driveSeconds,
                         @Value("${jahez.loyalty.points-per-shekel:10}") int pointsPerShekel) {
-        this(catalog, loyalty, routes, store, Duration.ofSeconds(stepSeconds), Duration.ofSeconds(driveSeconds),
+        this(catalog, loyalty, routes, store, updates, Duration.ofSeconds(stepSeconds), Duration.ofSeconds(driveSeconds),
                 pointsPerShekel, Clock.systemUTC());
     }
 
     OrderService(CatalogService catalog, LoyaltyService loyalty, RouteService routes, OrderStore store,
-                 Duration step, Duration drive, int pointsPerShekel, Clock clock) {
+                 DriverUpdates updates, Duration step, Duration drive, int pointsPerShekel, Clock clock) {
         this.store = store;
+        this.updates = updates;
         this.catalog = catalog;
         this.loyalty = loyalty;
         this.routes = routes;
@@ -160,9 +164,11 @@ public class OrderService {
                     : (Math.max(0, kitchenLeft) + stepsAfter * step.toMillis() + drive.toMillis()) / 1000;
         }
         RouteService.Position pos = RouteService.along(route, progress);
-        return new DeliveryTracking(o.getId(), o.getStatus(), catalog.driverFor(o.getId()), branch.location(),
-                address.location(), route, pos.point(), pos.heading(), progress, eta,
-                routes.street(branch.id(), address.id(), progress));
+        Driver driver = catalog.driverFor(o.getId());
+        StreetName street = routes.street(branch.id(), address.id(), progress);
+        return new DeliveryTracking(o.getId(), s, driver, branch.location(), address.location(), route,
+                pos.point(), pos.heading(), progress, eta, street,
+                updates.update(o, driver, branch, address, street, progress));
     }
 
     private List<GeoPoint> plannedRoute(Order o, Branch branch, Address address) {

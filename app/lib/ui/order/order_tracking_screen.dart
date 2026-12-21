@@ -189,6 +189,14 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
     );
   }
 
+  /// The driver's live update while a delivery is on the way (AI-written when the server has a key).
+  String? _liveUpdate(BuildContext context, Order order) {
+    final u = _tracking?.update;
+    if (!order.isDelivery || u == null) return null;
+    if (order.status != OrderStatus.outForDelivery && order.status != OrderStatus.delivered) return null;
+    return context.tr(u.en, u.ar);
+  }
+
   List<Widget> _details(BuildContext context, JahezRepository repo, Order order) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
@@ -209,14 +217,14 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
       AnimatedSwitcher(
         duration: Jz.motion(context, 300),
         child: Container(
-          key: ValueKey(order.status),
+          key: ValueKey(_liveUpdate(context, order) ?? order.status.name),
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: statusColor(order.status).withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(Jz.radiusMd),
           ),
-          child: Text(_statusHint(l, order, driverName), style: text.bodyLarge),
+          child: Text(_liveUpdate(context, order) ?? _statusHint(l, order, driverName), style: text.bodyLarge),
         ),
       ),
       const SizedBox(height: 24),
@@ -597,7 +605,10 @@ class _DriverCard extends StatelessWidget {
               Text(
                 eta,
                 textDirection: TextDirection.ltr,
-                style: Jz.display(26, color: Jz.pomegranate).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                style: Jz.display(
+                  26,
+                  color: Jz.pomegranate,
+                ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
               ),
             ],
           ),

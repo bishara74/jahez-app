@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -12,6 +14,7 @@ import '../core/jahez_mark.dart';
 import '../core/loyalty_card.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
+import '../assistant/assistant_sheet.dart';
 import '../item/item_screen.dart';
 
 class MenuScreen extends StatefulWidget {
@@ -92,6 +95,14 @@ class _MenuScreenState extends State<MenuScreen> {
                     : Column(children: [header, const SizedBox(height: 20), loyalty]),
               ),
             ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(pad + gutter, 20, pad + gutter, 0),
+              sliver: const SliverToBoxAdapter(child: _AskBar()),
+            ),
+            if (repo.picks != null && repo.picks!.items.isNotEmpty)
+              SliverToBoxAdapter(
+                child: _PicksSection(picks: repo.picks!, pad: pad + gutter, wide: wide),
+              ),
             SliverPadding(
               padding: EdgeInsets.fromLTRB(pad + gutter, 28, pad + gutter, 0),
               sliver: SliverToBoxAdapter(
@@ -328,6 +339,228 @@ class _MenuCard extends StatelessWidget {
                 ],
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Looks like a search field; opens the ordering assistant. The example under the
+/// cursor changes every few seconds to show what you can ask.
+class _AskBar extends StatefulWidget {
+  const _AskBar();
+
+  @override
+  State<_AskBar> createState() => _AskBarState();
+}
+
+class _AskBarState extends State<_AskBar> {
+  int _i = 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (mounted) setState(() => _i++);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final examples = [l.askPrompt1, l.askPrompt2, l.askPrompt3, l.askPrompt4];
+    final example = examples[_i % examples.length];
+    return Material(
+      color: Jz.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Jz.radiusMd),
+        side: const BorderSide(color: Jz.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => showAssistant(context),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
+          child: Row(
+            children: [
+              const Icon(Icons.chat_bubble_outline_rounded, color: Jz.pomegranate, size: 22),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.askJahez, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    AnimatedSwitcher(
+                      duration: Jz.motion(context, 400),
+                      transitionBuilder: (child, a) => FadeTransition(
+                        opacity: a,
+                        child: SlideTransition(
+                          position: Tween(begin: const Offset(0, 0.4), end: Offset.zero).animate(a),
+                          child: child,
+                        ),
+                      ),
+                      child: Text(
+                        '"$example"',
+                        key: ValueKey(example),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodyMedium?.copyWith(color: Jz.muted),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: () => showAssistant(context, prompt: example),
+                child: Text(l.send),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PicksSection extends StatelessWidget {
+  const _PicksSection({required this.picks, required this.pad, required this.wide});
+  final Picks picks;
+  final double pad;
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final cards = [for (final p in picks.items) _PickCard(pick: p)];
+    return Padding(
+      padding: const EdgeInsets.only(top: 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: pad),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(context.tr(picks.titleEn, picks.titleAr), style: Jz.display(22)),
+                const SizedBox(height: 2),
+                Text(
+                  picks.source == 'ai' ? l.picksByAi : l.picksByRules,
+                  style: text.bodySmall?.copyWith(color: Jz.muted),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (wide)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: pad),
+              child: Row(
+                children: [
+                  for (var i = 0; i < cards.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 14),
+                    Expanded(child: cards[i]),
+                  ],
+                ],
+              ),
+            )
+          else
+            SizedBox(
+              height: 120,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.symmetric(horizontal: pad),
+                itemCount: cards.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (_, i) => SizedBox(width: 290, child: cards[i]),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PickCard extends StatelessWidget {
+  const _PickCard({required this.pick});
+  final Pick pick;
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = context.read<JahezRepository>();
+    final item = repo.menu.where((m) => m.id == pick.menuItemId).firstOrNull;
+    if (item == null) return const SizedBox.shrink();
+    final color = Jz.brandColor(repo.brand(item.brandId).color);
+    final text = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
+    return Material(
+      color: Jz.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(ItemScreen.route(item)),
+        child: SizedBox(
+          height: 120,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                EmojiTile(emoji: item.emoji, color: color, size: 84, radius: 14),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        context.tr(item.nameEn, item.nameAr),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        context.tr(pick.reasonEn, pick.reasonAr),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodySmall?.copyWith(color: Jz.muted, height: 1.35),
+                      ),
+                      const Spacer(),
+                      Row(
+                        children: [
+                          Expanded(child: Text(shekels(item.price), style: text.labelLarge)),
+                          Builder(
+                            builder: (buttonContext) => IconButton.filledTonal(
+                              tooltip: l.add,
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () {
+                                context.read<CartModel>().add(item);
+                                flyToCart(buttonContext, item.emoji);
+                              },
+                              style: IconButton.styleFrom(
+                                backgroundColor: color.withValues(alpha: 0.14),
+                                foregroundColor: color,
+                              ),
+                              icon: const Icon(Icons.add, size: 20),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

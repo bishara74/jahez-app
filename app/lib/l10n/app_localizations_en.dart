@@ -279,4 +279,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String onStreet(String street) {
     return 'On $street';
   }
+
+  @override
+  String get askJahez => 'Ask Jahez';
+
+  @override
+  String get askPrompt1 => 'something sweet under ₪20';
+
+  @override
+  String get askPrompt2 => 'lunch for 2 under ₪70';
+
+  @override
+  String get askPrompt3 => 'a cold drink, nothing too sweet';
+
+  @override
+  String get askPrompt4 => 'a light vegan dinner';
+
+  @override
+  String get assistantEmpty => 'Tell me what you\'re craving, your budget, or how many people you\'re feeding.';
+
+  @override
+  String get askHint => 'Type what you feel like';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String addToBagTotal(String total) {
+    return 'Add to bag ($total)';
+  }
+
+  @override
+  String get addedToBag => 'Added to your bag';
+
+  @override
+  String aiBy(String model) {
+    return 'Answered by $model via OpenRouter';
+  }
+
+  @override
+  String get aiOffline => 'Answered from the menu rules (AI is off)';
+
+  @override
+  String get assistantError => 'I couldn\'t answer that just now. Try again?';
+
+  @override
+  String get picksByAi => 'Chosen by AI from your orders and the time of day';
+
+  @override
+  String get picksByRules => 'Based on your orders and the time of day';
+
+  @override
+  String get newChat => 'New chat';
 }

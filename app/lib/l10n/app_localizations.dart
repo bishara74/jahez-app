@@ -556,6 +556,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On {street}'**
   String onStreet(String street);
+
+  /// No description provided for @askJahez.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Jahez'**
+  String get askJahez;
+
+  /// No description provided for @askPrompt1.
+  ///
+  /// In en, this message translates to:
+  /// **'something sweet under ₪20'**
+  String get askPrompt1;
+
+  /// No description provided for @askPrompt2.
+  ///
+  /// In en, this message translates to:
+  /// **'lunch for 2 under ₪70'**
+  String get askPrompt2;
+
+  /// No description provided for @askPrompt3.
+  ///
+  /// In en, this message translates to:
+  /// **'a cold drink, nothing too sweet'**
+  String get askPrompt3;
+
+  /// No description provided for @askPrompt4.
+  ///
+  /// In en, this message translates to:
+  /// **'a light vegan dinner'**
+  String get askPrompt4;
+
+  /// No description provided for @assistantEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me what you\'re craving, your budget, or how many people you\'re feeding.'**
+  String get assistantEmpty;
+
+  /// No description provided for @askHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type what you feel like'**
+  String get askHint;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @addToBagTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to bag ({total})'**
+  String addToBagTotal(String total);
+
+  /// No description provided for @addedToBag.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your bag'**
+  String get addedToBag;
+
+  /// No description provided for @aiBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered by {model} via OpenRouter'**
+  String aiBy(String model);
+
+  /// No description provided for @aiOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered from the menu rules (AI is off)'**
+  String get aiOffline;
+
+  /// No description provided for @assistantError.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t answer that just now. Try again?'**
+  String get assistantError;
+
+  /// No description provided for @picksByAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen by AI from your orders and the time of day'**
+  String get picksByAi;
+
+  /// No description provided for @picksByRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on your orders and the time of day'**
+  String get picksByRules;
+
+  /// No description provided for @newChat.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get newChat;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

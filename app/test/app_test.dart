@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:jahez_app/data/models/models.dart';
 import 'package:jahez_app/data/repositories/jahez_repository.dart';
+import 'package:jahez_app/data/services/ai_rules.dart';
 import 'package:jahez_app/data/services/demo_service.dart';
 import 'package:jahez_app/main.dart';
 import 'package:jahez_app/ui/cart/cart_model.dart';
@@ -56,6 +57,30 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 120));
       expect((await demo.order(order.id)).status, OrderStatus.delivered);
       expect((await demo.loyalty('demo')).points, before + 220);
+    });
+  });
+
+  group('Assistant rules (offline demo)', () {
+    test('finds something sweet within budget, in English and Arabic digits', () async {
+      final menu = await DemoService().menu();
+      for (final ask in ['something sweet under ₪20', 'إشي حلو بأقل من ٢٠ شيكل']) {
+        final reply = AiRules.chat(menu, ask, 'en');
+        expect(reply.items, isNotEmpty, reason: ask);
+        final total = reply.items.fold<double>(
+          0,
+          (s, l) => s + menu.firstWhere((m) => m.id == l.menuItemId).price * l.quantity,
+        );
+        expect(total, lessThanOrEqualTo(20), reason: ask);
+      }
+    });
+
+    test('demo chat answers in Arabic and picks follow the clock', () async {
+      final demo = DemoService();
+      final reply = await demo.aiChat(const [ChatMessage('user', 'غدا لـ2 أشخاص بحدود 70 شيكل')], 'ar');
+      expect(reply.text, contains('₪'));
+      expect(reply.items.every((l) => l.quantity == 2), isTrue);
+      final picks = await demo.aiPicks('demo', 8);
+      expect(picks.items.map((p) => p.menuItemId), contains('zt-qahwa'));
     });
   });
 

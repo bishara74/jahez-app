@@ -286,4 +286,56 @@ class AppLocalizationsAr extends AppLocalizations {
   String onStreet(String street) {
     return 'في $street';
   }
+
+  @override
+  String get askJahez => 'اسأل جاهز';
+
+  @override
+  String get askPrompt1 => 'إشي حلو بأقل من 20 شيكل';
+
+  @override
+  String get askPrompt2 => 'غدا لـ2 أشخاص بحدود 70 شيكل';
+
+  @override
+  String get askPrompt3 => 'مشروب بارد مش كتير حلو';
+
+  @override
+  String get askPrompt4 => 'عشا نباتي خفيف';
+
+  @override
+  String get assistantEmpty => 'قلّي شو نفسك، قديش ميزانيتك، أو لكم شخص الأكل.';
+
+  @override
+  String get askHint => 'اكتب شو نفسك';
+
+  @override
+  String get send => 'إرسال';
+
+  @override
+  String addToBagTotal(String total) {
+    return 'أضف للسلة ($total)';
+  }
+
+  @override
+  String get addedToBag => 'انضافوا للسلة';
+
+  @override
+  String aiBy(String model) {
+    return 'الرد من $model عبر OpenRouter';
+  }
+
+  @override
+  String get aiOffline => 'الرد من قواعد القائمة (الذكاء الاصطناعي مطفي)';
+
+  @override
+  String get assistantError => 'ما قدرت أرد هلأ. بتجرب كمان مرة؟';
+
+  @override
+  String get picksByAi => 'اختارها الذكاء الاصطناعي حسب طلباتك ووقت اليوم';
+
+  @override
+  String get picksByRules => 'حسب طلباتك ووقت اليوم';
+
+  @override
+  String get newChat => 'محادثة جديدة';
 }

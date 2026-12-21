@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../models/models.dart';
 import 'jahez_service.dart';
+import 'ai_rules.dart';
 import 'route_sim.dart';
 
 /// In-memory stand-in for the Spring Boot API, so the deployed web demo keeps
@@ -186,8 +187,10 @@ class DemoService implements JahezService {
     final d = _find(orderId);
     final order = _current(d);
     if (!order.isDelivery) throw ApiException('Not a delivery order');
-    final origin = (await branches()).firstWhere((b) => b.id == order.branchId).location;
-    final destination = (await addresses()).firstWhere((a) => a.id == order.addressId).location;
+    final branch = (await branches()).firstWhere((b) => b.id == order.branchId);
+    final address = (await addresses()).firstWhere((a) => a.id == order.addressId);
+    final origin = branch.location;
+    final destination = address.location;
     final streets = await _streets();
     final route =
         streets.route(order.branchId, order.addressId ?? '') ?? simulateRoute(origin, destination, order.id.hashCode);
@@ -215,9 +218,11 @@ class DemoService implements JahezService {
       Driver(nameEn: 'Rami', nameAr: 'رامي', vehicleEn: 'Scooter', vehicleAr: 'سكوتر', plate: 'J-317', rating: 4.8),
       Driver(nameEn: 'Yousef', nameAr: 'يوسف', vehicleEn: 'Car', vehicleAr: 'سيارة', plate: 'J-905', rating: 4.9),
     ];
+    final driver = drivers[order.id.hashCode % drivers.length];
+    final street = streets.street(order.branchId, order.addressId ?? '', progress);
     return DeliveryTracking(
       status: order.status,
-      driver: drivers[order.id.hashCode % drivers.length],
+      driver: driver,
       origin: origin,
       destination: destination,
       route: route,
@@ -225,7 +230,8 @@ class DemoService implements JahezService {
       heading: heading,
       progress: progress,
       etaSeconds: eta,
-      street: streets.street(order.branchId, order.addressId ?? '', progress),
+      street: street,
+      update: AiRules.driverUpdate(order.status, progress, driver, branch, address, street),
     );
   }
 
@@ -250,6 +256,26 @@ class DemoService implements JahezService {
     if (refund > 0) _add(refund, 'Refund for $id', 'استرداد للطلب $id');
     return _current(d);
   }
+
+  @override
+  Future<AiStatus> aiStatus() async => const AiStatus(enabled: false);
+
+  @override
+  Future<ChatReply> aiChat(List<ChatMessage> messages, String locale) async {
+    final last = messages.lastWhere((m) => m.fromUser, orElse: () => const ChatMessage('user', ''));
+    if (last.text.trim().isEmpty) {
+      return ChatReply(
+        text: locale == 'ar' ? 'أهلين! شو نفسك تاكل اليوم؟' : 'Ahlan! What are you in the mood for?',
+        items: const [],
+        source: 'rules',
+      );
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 500)); // feels like a reply, not a lookup
+    return AiRules.chat(await menu(), last.text, locale);
+  }
+
+  @override
+  Future<Picks> aiPicks(String customerId, int hour) async => AiRules.picks(hour, await orders(customerId));
 }
 
 class _DemoOrder {

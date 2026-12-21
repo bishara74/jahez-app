@@ -27,6 +27,8 @@ class JahezRepository extends ChangeNotifier {
   List<Reward> rewards = const [];
   LoyaltyAccount? loyalty;
   List<Order> orders = const [];
+  AiStatus ai = const AiStatus(enabled: false);
+  Picks? picks;
 
   static const customerId = AppConfig.customerId;
 
@@ -71,7 +73,25 @@ class JahezRepository extends ChangeNotifier {
     loyalty = results[4] as LoyaltyAccount;
     addresses = results[5] as List<Address>;
     orders = await s.orders(customerId);
+    // AI extras never block the app from loading.
+    try {
+      ai = await s.aiStatus();
+    } catch (_) {
+      ai = const AiStatus(enabled: false);
+    }
+    _loadPicks(s);
   }
+
+  Future<void> _loadPicks(JahezService s) async {
+    try {
+      picks = await s.aiPicks(customerId, DateTime.now().hour);
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Picks unavailable: $e');
+    }
+  }
+
+  Future<ChatReply> askAssistant(List<ChatMessage> messages, String locale) => _service.aiChat(messages, locale);
 
   Brand brand(String id) => brands.firstWhere((b) => b.id == id);
   Branch branch(String id) => branches.firstWhere((b) => b.id == id);

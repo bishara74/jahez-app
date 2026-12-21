@@ -77,5 +77,21 @@
   "yourDriver": "السائق",
   "recenter": "عرض المسار كاملًا",
   "pointsOnDelivery": "رح تكسب {points} نقطة عند التوصيل",
-  "onStreet": "في {street}"
+  "onStreet": "في {street}",
+  "askJahez": "اسأل جاهز",
+  "askPrompt1": "إشي حلو بأقل من 20 شيكل",
+  "askPrompt2": "غدا لـ2 أشخاص بحدود 70 شيكل",
+  "askPrompt3": "مشروب بارد مش كتير حلو",
+  "askPrompt4": "عشا نباتي خفيف",
+  "assistantEmpty": "قلّي شو نفسك، قديش ميزانيتك، أو لكم شخص الأكل.",
+  "askHint": "اكتب شو نفسك",
+  "send": "إرسال",
+  "addToBagTotal": "أضف للسلة ({total})",
+  "addedToBag": "انضافوا للسلة",
+  "aiBy": "الرد من {model} عبر OpenRouter",
+  "aiOffline": "الرد من قواعد القائمة (الذكاء الاصطناعي مطفي)",
+  "assistantError": "ما قدرت أرد هلأ. بتجرب كمان مرة؟",
+  "picksByAi": "اختارها الذكاء الاصطناعي حسب طلباتك ووقت اليوم",
+  "picksByRules": "حسب طلباتك ووقت اليوم",
+  "newChat": "محادثة جديدة"
 }

@@ -40,12 +40,14 @@ class MenuItem {
     required this.emoji,
     required this.calories,
     required this.popular,
+    this.tags = const [],
   });
 
   final String id, brandId, category, nameEn, nameAr, descriptionEn, descriptionAr, emoji;
   final double price;
   final int calories;
   final bool popular;
+  final List<String> tags;
 
   factory MenuItem.fromJson(Map<String, dynamic> j) => MenuItem(
     id: j['id'],
@@ -59,6 +61,7 @@ class MenuItem {
     emoji: j['emoji'],
     calories: j['calories'],
     popular: j['popular'] ?? false,
+    tags: [for (final t in (j['tags'] as List? ?? const [])) t as String],
   );
 }
 
@@ -149,6 +152,7 @@ class DeliveryTracking {
     required this.progress,
     required this.etaSeconds,
     this.street,
+    this.update,
   });
 
   final OrderStatus status;
@@ -161,6 +165,9 @@ class DeliveryTracking {
   /// The street the driver is on, for routes traced from real map data.
   final StreetName? street;
 
+  /// One-line live update for the customer (AI-written when the server has an AI key).
+  final Bilingual? update;
+
   factory DeliveryTracking.fromJson(Map<String, dynamic> j) => DeliveryTracking(
     status: _status(j['status']),
     driver: Driver.fromJson(j['driver']),
@@ -172,6 +179,7 @@ class DeliveryTracking {
     progress: _num(j['progress']),
     etaSeconds: (j['etaSeconds'] as num).toInt(),
     street: j['street'] == null ? null : StreetName.fromJson(j['street'] as Map<String, dynamic>),
+    update: j['update'] == null ? null : Bilingual.fromJson(j['update'] as Map<String, dynamic>),
   );
 }
 
@@ -330,4 +338,70 @@ class CartLineRequest {
   final String menuItemId;
   final int quantity;
   Map<String, dynamic> toJson() => {'menuItemId': menuItemId, 'quantity': quantity};
+}
+
+/// A short text in English and Arabic.
+class Bilingual {
+  const Bilingual(this.en, this.ar);
+  final String en, ar;
+
+  factory Bilingual.fromJson(Map<String, dynamic> j) => Bilingual(j['en'] as String, j['ar'] as String);
+}
+
+// ---------------------------------------------------------------- AI features
+
+class AiStatus {
+  const AiStatus({required this.enabled, this.model});
+  final bool enabled;
+  final String? model;
+
+  factory AiStatus.fromJson(Map<String, dynamic> j) => AiStatus(enabled: j['enabled'] == true, model: j['model']);
+}
+
+class ChatMessage {
+  const ChatMessage(this.role, this.text, {this.items = const [], this.source});
+  final String role; // user or assistant
+  final String text;
+  final List<CartLineRequest> items; // proposed bag, for assistant replies
+  final String? source; // ai or rules
+
+  bool get fromUser => role == 'user';
+
+  Map<String, dynamic> toJson() => {'role': role, 'text': text};
+}
+
+class ChatReply {
+  const ChatReply({required this.text, required this.items, required this.source});
+  final String text;
+  final List<CartLineRequest> items;
+  final String source;
+
+  factory ChatReply.fromJson(Map<String, dynamic> j) => ChatReply(
+    text: j['text'] as String,
+    items: [
+      for (final i in j['items'] as List) CartLineRequest(i['menuItemId'] as String, (i['quantity'] as num).toInt()),
+    ],
+    source: j['source'] as String? ?? 'rules',
+  );
+}
+
+class Pick {
+  const Pick(this.menuItemId, this.reasonEn, this.reasonAr);
+  final String menuItemId, reasonEn, reasonAr;
+}
+
+class Picks {
+  const Picks({required this.titleEn, required this.titleAr, required this.items, required this.source});
+  final String titleEn, titleAr, source;
+  final List<Pick> items;
+
+  factory Picks.fromJson(Map<String, dynamic> j) => Picks(
+    titleEn: j['titleEn'] as String,
+    titleAr: j['titleAr'] as String,
+    source: j['source'] as String? ?? 'rules',
+    items: [
+      for (final p in j['items'] as List)
+        Pick(p['menuItemId'] as String, p['reasonEn'] as String, p['reasonAr'] as String),
+    ],
+  );
 }

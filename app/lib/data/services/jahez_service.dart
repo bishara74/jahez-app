@@ -23,6 +23,15 @@ abstract interface class JahezService {
   Future<List<Order>> orders(String customerId);
   Future<Order> pickUp(String id);
   Future<Order> cancel(String id);
+
+  /// Whether the server has an AI model configured.
+  Future<AiStatus> aiStatus();
+
+  /// Chat ordering: the reply text plus a proposed bag.
+  Future<ChatReply> aiChat(List<ChatMessage> messages, String locale);
+
+  /// Three picks for this customer at their local [hour].
+  Future<Picks> aiPicks(String customerId, int hour);
 }
 
 /// Thrown when the server answered with an error the user should see.

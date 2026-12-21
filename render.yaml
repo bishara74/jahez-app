@@ -12,3 +12,8 @@ services:
       # Paste your Neon connection string (postgresql://...). Leave empty to run on in-memory data.
       - key: DATABASE_URL
         sync: false
+      # AI features through OpenRouter. Leave empty to use the built-in rules instead.
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: AI_MODEL
+        value: anthropic/claude-haiku-5.5
