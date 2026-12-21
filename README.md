@@ -105,6 +105,21 @@ flutter test                                              # unit + widget tests
 
 Try it: add a few items and open the bag. For **Pickup**, slide **Use points**, place the order, watch it move to *Ready for pickup* (about 16 s) and tap **I've picked it up** to collect points. For **Delivery**, pick an address, place the order, and after the kitchen steps the driver sets off on the map (about 45 s to arrive). Switch to Arabic with the **العربية** button.
 
+### 4. Browser tests (optional)
+
+`e2e/` clicks through the real web build against the real API with Playwright: ordering for pickup and delivery, card, cash, points, promo codes, ratings, accounts and password reset, the staff board, the driver app, Arabic, and starting with the server down. You need [Node.js](https://nodejs.org) 20 or newer. They use ports 8080 and 5000 and an in-memory database.
+
+```powershell
+cd backend
+.\mvnw.cmd package -DskipTests
+cd ..\app
+flutter build web --no-web-resources-cdn --dart-define=API_BASE_URL=http://localhost:8080
+cd ..\e2e
+npm install
+npx playwright install chromium
+npm test
+```
+
 ## API
 
 Full interactive docs: **Swagger UI at `/swagger-ui.html`** (OpenAPI JSON at `/v3/api-docs`).

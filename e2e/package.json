@@ -1,0 +1,11 @@
+{
+  "name": "jahez-e2e",
+  "private": true,
+  "description": "Browser tests for Jahez: the real web build against the real API.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
