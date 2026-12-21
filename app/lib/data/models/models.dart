@@ -62,20 +62,115 @@ class MenuItem {
   );
 }
 
-class Branch {
-  const Branch({required this.id, required this.nameEn, required this.nameAr});
-  final String id, nameEn, nameAr;
+class GeoPoint {
+  const GeoPoint(this.lat, this.lng);
+  final double lat, lng;
 
-  factory Branch.fromJson(Map<String, dynamic> j) => Branch(id: j['id'], nameEn: j['nameEn'], nameAr: j['nameAr']);
+  factory GeoPoint.fromJson(Map<String, dynamic> j) => GeoPoint(_num(j['lat']), _num(j['lng']));
+
+  @override
+  bool operator ==(Object other) => other is GeoPoint && other.lat == lat && other.lng == lng;
+  @override
+  int get hashCode => Object.hash(lat, lng);
 }
 
-enum OrderStatus { placed, preparing, ready, pickedUp, cancelled }
+class Branch {
+  const Branch({required this.id, required this.nameEn, required this.nameAr, required this.location});
+  final String id, nameEn, nameAr;
+  final GeoPoint location;
+
+  factory Branch.fromJson(Map<String, dynamic> j) =>
+      Branch(id: j['id'], nameEn: j['nameEn'], nameAr: j['nameAr'], location: GeoPoint.fromJson(j['location']));
+}
+
+class Address {
+  const Address({
+    required this.id,
+    required this.labelEn,
+    required this.labelAr,
+    required this.detailEn,
+    required this.detailAr,
+    required this.location,
+  });
+  final String id, labelEn, labelAr, detailEn, detailAr;
+  final GeoPoint location;
+
+  factory Address.fromJson(Map<String, dynamic> j) => Address(
+    id: j['id'],
+    labelEn: j['labelEn'],
+    labelAr: j['labelAr'],
+    detailEn: j['detailEn'],
+    detailAr: j['detailAr'],
+    location: GeoPoint.fromJson(j['location']),
+  );
+}
+
+enum Fulfillment { pickup, delivery }
+
+class Driver {
+  const Driver({
+    required this.nameEn,
+    required this.nameAr,
+    required this.vehicleEn,
+    required this.vehicleAr,
+    required this.plate,
+    required this.rating,
+  });
+  final String nameEn, nameAr, vehicleEn, vehicleAr, plate;
+  final double rating;
+
+  factory Driver.fromJson(Map<String, dynamic> j) => Driver(
+    nameEn: j['nameEn'],
+    nameAr: j['nameAr'],
+    vehicleEn: j['vehicleEn'],
+    vehicleAr: j['vehicleAr'],
+    plate: j['plate'],
+    rating: _num(j['rating']),
+  );
+}
+
+class DeliveryTracking {
+  const DeliveryTracking({
+    required this.status,
+    required this.driver,
+    required this.origin,
+    required this.destination,
+    required this.route,
+    required this.position,
+    required this.heading,
+    required this.progress,
+    required this.etaSeconds,
+  });
+
+  final OrderStatus status;
+  final Driver driver;
+  final GeoPoint origin, destination, position;
+  final List<GeoPoint> route;
+  final double heading, progress;
+  final int etaSeconds;
+
+  factory DeliveryTracking.fromJson(Map<String, dynamic> j) => DeliveryTracking(
+    status: _status(j['status']),
+    driver: Driver.fromJson(j['driver']),
+    origin: GeoPoint.fromJson(j['origin']),
+    destination: GeoPoint.fromJson(j['destination']),
+    route: (j['route'] as List).map((e) => GeoPoint.fromJson(e)).toList(),
+    position: GeoPoint.fromJson(j['position']),
+    heading: _num(j['heading']),
+    progress: _num(j['progress']),
+    etaSeconds: (j['etaSeconds'] as num).toInt(),
+  );
+}
+
+enum OrderStatus { placed, preparing, ready, pickedUp, outForDelivery, delivered, cancelled }
 
 OrderStatus _status(String s) => switch (s) {
   'PLACED' => OrderStatus.placed,
   'PREPARING' => OrderStatus.preparing,
   'READY' => OrderStatus.ready,
   'PICKED_UP' => OrderStatus.pickedUp,
+  'OUT_FOR_DELIVERY' => OrderStatus.outForDelivery,
+  'DELIVERED' => OrderStatus.delivered,
   _ => OrderStatus.cancelled,
 };
 
@@ -107,9 +202,12 @@ class Order {
   const Order({
     required this.id,
     required this.branchId,
+    required this.fulfillment,
+    required this.addressId,
     required this.lines,
     required this.subtotal,
     required this.discount,
+    required this.deliveryFee,
     required this.total,
     required this.pointsEarned,
     required this.createdAt,
@@ -117,22 +215,32 @@ class Order {
   });
 
   final String id, branchId;
+  final Fulfillment fulfillment;
+  final String? addressId;
   final List<OrderLine> lines;
-  final double subtotal, discount, total;
+  final double subtotal, discount, deliveryFee, total;
   final int pointsEarned;
   final DateTime createdAt;
   final OrderStatus status;
 
-  bool get isActive => status == OrderStatus.placed || status == OrderStatus.preparing || status == OrderStatus.ready;
+  bool get isDelivery => fulfillment == Fulfillment.delivery;
+
+  bool get isActive => switch (status) {
+    OrderStatus.placed || OrderStatus.preparing || OrderStatus.ready || OrderStatus.outForDelivery => true,
+    _ => false,
+  };
 
   int get itemCount => lines.fold(0, (sum, l) => sum + l.quantity);
 
   factory Order.fromJson(Map<String, dynamic> j) => Order(
     id: j['id'],
     branchId: j['branchId'],
+    fulfillment: j['fulfillment'] == 'DELIVERY' ? Fulfillment.delivery : Fulfillment.pickup,
+    addressId: j['addressId'],
     lines: (j['lines'] as List).map((e) => OrderLine.fromJson(e)).toList(),
     subtotal: _num(j['subtotal']),
     discount: _num(j['discount']),
+    deliveryFee: _num(j['deliveryFee'] ?? 0),
     total: _num(j['total']),
     pointsEarned: j['pointsEarned'],
     createdAt: DateTime.parse(j['createdAt']),
@@ -142,9 +250,12 @@ class Order {
   Order copyWith({OrderStatus? status}) => Order(
     id: id,
     branchId: branchId,
+    fulfillment: fulfillment,
+    addressId: addressId,
     lines: lines,
     subtotal: subtotal,
     discount: discount,
+    deliveryFee: deliveryFee,
     total: total,
     pointsEarned: pointsEarned,
     createdAt: createdAt,

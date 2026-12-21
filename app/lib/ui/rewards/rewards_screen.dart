@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/models/models.dart';
-import '../../data/repositories/sumac_repository.dart';
-import '../../data/services/sumac_service.dart';
+import '../../data/repositories/jahez_repository.dart';
+import '../../data/services/jahez_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/app_settings.dart';
 import '../core/loyalty_card.dart';
@@ -19,7 +19,7 @@ class RewardsScreen extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final name = context.tr(reward.nameEn, reward.nameAr);
     try {
-      await context.read<SumacRepository>().redeem(reward);
+      await context.read<JahezRepository>().redeem(reward);
       messenger.showSnackBar(SnackBar(content: Text(l.redeemedToast(name))));
     } on ApiException catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
@@ -29,7 +29,7 @@ class RewardsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final repo = context.watch<SumacRepository>();
+    final repo = context.watch<JahezRepository>();
     final account = repo.loyalty!;
     final text = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toLanguageTag();
@@ -41,17 +41,17 @@ class RewardsScreen extends StatelessWidget {
         final rewards = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.rewardsIntro, style: text.bodyLarge?.copyWith(color: Sumac.muted)),
+            Text(l.rewardsIntro, style: text.bodyLarge?.copyWith(color: Jz.muted)),
             const SizedBox(height: 16),
             for (final r in repo.rewards)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: Sumac.surface, borderRadius: BorderRadius.circular(Sumac.radiusMd)),
+                  decoration: BoxDecoration(color: Jz.surface, borderRadius: BorderRadius.circular(Jz.radiusMd)),
                   child: Row(
                     children: [
-                      EmojiTile(emoji: r.emoji, color: Sumac.saffron, size: 52),
+                      EmojiTile(emoji: r.emoji, color: Jz.saffron, size: 52),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
@@ -61,7 +61,7 @@ class RewardsScreen extends StatelessWidget {
                               context.tr(r.nameEn, r.nameAr),
                               style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                             ),
-                            Text(l.pointsBalance(r.cost), style: text.bodyMedium?.copyWith(color: Sumac.muted)),
+                            Text(l.pointsBalance(r.cost), style: text.bodyMedium?.copyWith(color: Jz.muted)),
                           ],
                         ),
                       ),
@@ -73,7 +73,7 @@ class RewardsScreen extends StatelessWidget {
                             )
                           : Text(
                               l.needMore(r.cost - account.points),
-                              style: text.labelLarge?.copyWith(color: Sumac.muted),
+                              style: text.labelLarge?.copyWith(color: Jz.muted),
                             ),
                     ],
                   ),
@@ -85,7 +85,7 @@ class RewardsScreen extends StatelessWidget {
         final history = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.pointsHistory, style: Sumac.display(22)),
+            Text(l.pointsHistory, style: Jz.display(22)),
             const SizedBox(height: 8),
             for (final e in account.history)
               Padding(
@@ -99,7 +99,7 @@ class RewardsScreen extends StatelessWidget {
                           Text(context.tr(e.reasonEn, e.reasonAr), style: text.bodyLarge),
                           Text(
                             DateFormat.MMMd(locale).format(e.at.toLocal()),
-                            style: text.bodySmall?.copyWith(color: Sumac.muted),
+                            style: text.bodySmall?.copyWith(color: Jz.muted),
                           ),
                         ],
                       ),
@@ -107,7 +107,7 @@ class RewardsScreen extends StatelessWidget {
                     Text(
                       e.points > 0 ? '+${e.points}' : '−${-e.points}',
                       style: text.titleMedium?.copyWith(
-                        color: e.points > 0 ? Sumac.ink : Sumac.sumac,
+                        color: e.points > 0 ? Jz.ink : Jz.sumac,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -123,11 +123,11 @@ class RewardsScreen extends StatelessWidget {
             child: ListView(
               padding: EdgeInsets.all(wide ? 32 : 20),
               children: [
-                Text(l.rewardsTab, style: Sumac.display(32)),
+                Text(l.rewardsTab, style: Jz.display(32)),
                 const SizedBox(height: 16),
                 LoyaltyCard(account: account, large: true),
                 const SizedBox(height: 8),
-                Text(l.lifetime(account.lifetimePoints), style: text.bodyMedium?.copyWith(color: Sumac.muted)),
+                Text(l.lifetime(account.lifetimePoints), style: text.bodyMedium?.copyWith(color: Jz.muted)),
                 const SizedBox(height: 24),
                 if (wide)
                   Row(

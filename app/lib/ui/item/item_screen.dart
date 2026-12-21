@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/models/models.dart';
-import '../../data/repositories/sumac_repository.dart';
+import '../../data/repositories/jahez_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../cart/cart_model.dart';
 import '../core/app_settings.dart';
@@ -42,12 +42,12 @@ class _ItemScreenState extends State<ItemScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final item = widget.item;
-    final brand = context.read<SumacRepository>().brand(item.brandId);
-    final color = Sumac.brandColor(brand.color);
+    final brand = context.read<JahezRepository>().brand(item.brandId);
+    final color = Jz.brandColor(brand.color);
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: Sumac.limestone,
+      backgroundColor: Jz.limestone,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -69,7 +69,7 @@ class _ItemScreenState extends State<ItemScreen> {
                       const SizedBox(height: 8),
                       Hero(
                         tag: 'item-${item.id}',
-                        child: EmojiTile(emoji: item.emoji, color: color, size: 260, radius: Sumac.radiusLg),
+                        child: EmojiTile(emoji: item.emoji, color: color, size: 260, radius: Jz.radiusLg),
                       ),
                       const SizedBox(height: 24),
                       Text(
@@ -77,11 +77,11 @@ class _ItemScreenState extends State<ItemScreen> {
                         style: text.labelLarge?.copyWith(color: color, fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 4),
-                      Text(context.tr(item.nameEn, item.nameAr), style: Sumac.display(34)),
+                      Text(context.tr(item.nameEn, item.nameAr), style: Jz.display(34)),
                       const SizedBox(height: 10),
                       Text(
                         context.tr(item.descriptionEn, item.descriptionAr),
-                        style: text.bodyLarge?.copyWith(color: Sumac.muted, height: 1.5),
+                        style: text.bodyLarge?.copyWith(color: Jz.muted, height: 1.5),
                       ),
                       const SizedBox(height: 16),
                       Wrap(
@@ -90,7 +90,7 @@ class _ItemScreenState extends State<ItemScreen> {
                         children: [
                           Chip(
                             label: Text(l.kcal(item.calories)),
-                            side: const BorderSide(color: Sumac.line),
+                            side: const BorderSide(color: Jz.line),
                           ),
                           if (item.popular)
                             Chip(
@@ -118,7 +118,7 @@ class _ItemScreenState extends State<ItemScreen> {
                     child: FilledButton(
                       onPressed: _add,
                       child: AnimatedSwitcher(
-                        duration: Sumac.motion(context, 200),
+                        duration: Jz.motion(context, 200),
                         child: Text(l.addToOrder(shekels(item.price * _qty)), key: ValueKey(_qty)),
                       ),
                     ),

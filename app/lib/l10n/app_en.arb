@@ -1,17 +1,38 @@
 {
   "@@locale": "en",
-  "appTitle": "Sumac",
+  "appTitle": "Jahez",
   "greeting": "Ahlan, {name}",
-  "@greeting": {"placeholders": {"name": {"type": "String"}}},
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "greetingSub": "What are you craving today?",
   "points": "points",
   "pointsBalance": "{points} points",
-  "@pointsBalance": {"placeholders": {"points": {"type": "int"}}},
+  "@pointsBalance": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "tierGREEN": "Green member",
   "tierSILVER": "Silver member",
   "tierGOLD": "Gold member",
   "toNextTier": "{points} points to {tier}",
-  "@toNextTier": {"placeholders": {"points": {"type": "int"}, "tier": {"type": "String"}}},
+  "@toNextTier": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
   "topTier": "You're at the top tier",
   "menuTab": "Menu",
   "ordersTab": "Orders",
@@ -19,9 +40,21 @@
   "all": "All",
   "add": "Add",
   "addToOrder": "Add to order ({price})",
-  "@addToOrder": {"placeholders": {"price": {"type": "String"}}},
+  "@addToOrder": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "kcal": "{n} kcal",
-  "@kcal": {"placeholders": {"n": {"type": "int"}}},
+  "@kcal": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "popular": "Popular",
   "quantity": "Quantity",
   "yourOrder": "Your order",
@@ -30,12 +63,24 @@
   "pickupFrom": "Pick up from",
   "usePoints": "Use points",
   "usePointsHint": "Every 100 points takes ₪1 off. You have {points}.",
-  "@usePointsHint": {"placeholders": {"points": {"type": "int"}}},
+  "@usePointsHint": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "subtotal": "Subtotal",
   "discount": "Points discount",
   "total": "Total",
   "earnPoints": "You'll earn {points} points when you pick it up",
-  "@earnPoints": {"placeholders": {"points": {"type": "int"}}},
+  "@earnPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "placeOrder": "Place order",
   "statusPLACED": "Order received",
   "statusPREPARING": "Being prepared",
@@ -50,18 +95,42 @@
   "confirmPickup": "I've picked it up",
   "cancelOrder": "Cancel order",
   "pointsEarned": "+{points} points",
-  "@pointsEarned": {"placeholders": {"points": {"type": "int"}}},
+  "@pointsEarned": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "pointsEarnedSub": "Added to your balance",
   "orderNumber": "Order {id}",
-  "@orderNumber": {"placeholders": {"id": {"type": "String"}}},
+  "@orderNumber": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "noOrders": "No orders yet",
   "noOrdersHint": "Orders you place will show up here so you can track them.",
   "browseMenu": "Browse the menu",
   "redeem": "Redeem",
   "redeemedToast": "Redeemed: {name}. Show this screen at the counter.",
-  "@redeemedToast": {"placeholders": {"name": {"type": "String"}}},
+  "@redeemedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "needMore": "{points} more",
-  "@needMore": {"placeholders": {"points": {"type": "int"}}},
+  "@needMore": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "pointsHistory": "Points history",
   "demoBanner": "Demo data: the server isn't reachable, so orders stay on this device.",
   "retry": "Try again",
@@ -69,11 +138,76 @@
   "switchLanguage": "العربية",
   "trackOrder": "Track order",
   "items": "{count, plural, =1{1 item} other{{count} items}}",
-  "@items": {"placeholders": {"count": {"type": "int"}}},
+  "@items": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "addedToOrder": "{name} added",
-  "@addedToOrder": {"placeholders": {"name": {"type": "String"}}},
+  "@addedToOrder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "viewOrder": "View order",
   "lifetime": "{points} lifetime points",
-  "@lifetime": {"placeholders": {"points": {"type": "int"}}},
-  "rewardsIntro": "Earn 10 points for every ₪1. Spend them here or at checkout."
+  "@lifetime": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardsIntro": "Earn 10 points for every ₪1. Spend them here or at checkout.",
+  "pickup": "Pickup",
+  "delivery": "Delivery",
+  "deliverTo": "Deliver to",
+  "deliveryFee": "Delivery fee",
+  "nearestBranch": "Made at {branch}, the nearest branch",
+  "@nearestBranch": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "statusOUT_FOR_DELIVERY": "On the way",
+  "statusDELIVERED": "Delivered",
+  "hintOUT_FOR_DELIVERY": "{name} has your order and is heading to you.",
+  "@hintOUT_FOR_DELIVERY": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hintDELIVERED": "Delivered. Enjoy your meal.",
+  "hintPREPARINGDelivery": "It's being made fresh. A driver will pick it up next.",
+  "etaMinutes": "{minutes} min",
+  "@etaMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "etaUnderMinute": "Under 1 min",
+  "etaArrived": "Arrived",
+  "arrivingIn": "Arriving in",
+  "yourDriver": "Your driver",
+  "recenter": "Show whole route",
+  "pointsOnDelivery": "You'll earn {points} points when it's delivered",
+  "@pointsOnDelivery": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "mapFrom": "Branch",
+  "mapTo": "You"
 }

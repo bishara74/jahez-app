@@ -323,19 +323,31 @@
    "id": "rmh-center",
    "nameEn": "Ramallah Center",
    "nameAr": "رام الله - المركز",
-   "city": "Ramallah"
+   "city": "Ramallah",
+   "location": {
+    "lat": 31.904,
+    "lng": 35.2042
+   }
   },
   {
    "id": "bth-old",
    "nameEn": "Bethlehem Old City",
    "nameAr": "بيت لحم - البلدة القديمة",
-   "city": "Bethlehem"
+   "city": "Bethlehem",
+   "location": {
+    "lat": 31.7046,
+    "lng": 35.2071
+   }
   },
   {
    "id": "nbl-rafidia",
    "nameEn": "Nablus Rafidia",
    "nameAr": "نابلس - رفيديا",
-   "city": "Nablus"
+   "city": "Nablus",
+   "location": {
+    "lat": 32.2238,
+    "lng": 35.2405
+   }
   }
  ],
  "rewards": [
@@ -366,6 +378,44 @@
    "nameAr": "طبق رئيسي مجاني",
    "cost": 2000,
    "emoji": "🍛"
+  }
+ ],
+ "addresses": [
+  {
+   "id": "home",
+   "labelEn": "Home",
+   "labelAr": "البيت",
+   "detailEn": "Al-Masyoun, Ramallah",
+   "detailAr": "الماصيون، رام الله",
+   "city": "Ramallah",
+   "location": {
+    "lat": 31.8962,
+    "lng": 35.1925
+   }
+  },
+  {
+   "id": "work",
+   "labelEn": "Work",
+   "labelAr": "الشغل",
+   "detailEn": "Al-Irsal Street, Ramallah",
+   "detailAr": "شارع الإرسال، رام الله",
+   "city": "Ramallah",
+   "location": {
+    "lat": 31.9127,
+    "lng": 35.2118
+   }
+  },
+  {
+   "id": "family",
+   "labelEn": "Family",
+   "labelAr": "بيت الأهل",
+   "detailEn": "Beit Sahour",
+   "detailAr": "بيت ساحور",
+   "city": "Bethlehem",
+   "location": {
+    "lat": 31.6985,
+    "lng": 35.2245
+   }
   }
  ]
 }

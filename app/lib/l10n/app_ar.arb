@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "appTitle": "سُمّاق",
+  "appTitle": "جاهز",
   "greeting": "أهلًا، {name}",
   "greetingSub": "شو نفسك تاكل اليوم؟",
   "points": "نقطة",
@@ -61,5 +61,24 @@
   "addedToOrder": "انضاف {name}",
   "viewOrder": "عرض الطلب",
   "lifetime": "{points} نقطة منذ البداية",
-  "rewardsIntro": "اكسب 10 نقاط عن كل ₪1، واستبدلها هنا أو عند الدفع."
+  "rewardsIntro": "اكسب 10 نقاط عن كل ₪1، واستبدلها هنا أو عند الدفع.",
+  "pickup": "استلام",
+  "delivery": "توصيل",
+  "deliverTo": "التوصيل إلى",
+  "deliveryFee": "رسوم التوصيل",
+  "nearestBranch": "يُحضَّر في {branch}، أقرب فرع لك",
+  "statusOUT_FOR_DELIVERY": "في الطريق",
+  "statusDELIVERED": "تم التوصيل",
+  "hintOUT_FOR_DELIVERY": "{name} استلم طلبك وهو بالطريق إليك.",
+  "hintDELIVERED": "وصل طلبك. صحتين وعافية.",
+  "hintPREPARINGDelivery": "عم نحضّره طازة، وبعدها بيستلمه السائق.",
+  "etaMinutes": "{minutes} د",
+  "etaUnderMinute": "أقل من دقيقة",
+  "etaArrived": "وصل",
+  "arrivingIn": "الوصول خلال",
+  "yourDriver": "السائق",
+  "recenter": "عرض المسار كاملًا",
+  "pointsOnDelivery": "رح تكسب {points} نقطة عند التوصيل",
+  "mapFrom": "الفرع",
+  "mapTo": "أنت"
 }

@@ -9,7 +9,7 @@ RUN mvn -q -B -DskipTests package
 # Run stage
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /src/target/sumac-orders-*.jar app.jar
+COPY --from=build /src/target/jahez-api-*.jar app.jar
 ENV PORT=8080
 EXPOSE 8080
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]

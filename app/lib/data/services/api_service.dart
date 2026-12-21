@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/models.dart';
-import 'sumac_service.dart';
+import 'jahez_service.dart';
 
-class ApiService implements SumacService {
+class ApiService implements JahezService {
   ApiService(this.baseUrl, {http.Client? client}) : _client = client ?? http.Client();
 
   final String baseUrl;
@@ -46,6 +46,13 @@ class ApiService implements SumacService {
   Future<List<Branch>> branches() async => _list(await _get('/branches'), Branch.fromJson);
 
   @override
+  Future<List<Address>> addresses() async => _list(await _get('/addresses'), Address.fromJson);
+
+  @override
+  Future<DeliveryTracking> delivery(String orderId) async =>
+      DeliveryTracking.fromJson(await _get('/orders/$orderId/delivery'));
+
+  @override
   Future<List<Reward>> rewards() async => _list(await _get('/rewards'), Reward.fromJson);
 
   @override
@@ -57,15 +64,23 @@ class ApiService implements SumacService {
       LoyaltyAccount.fromJson(await _post('/loyalty/$customerId/redeem', {'rewardId': rewardId}));
 
   @override
-  Future<Order> placeOrder(String customerId, String branchId, List<CartLineRequest> lines, int redeemPoints) async =>
-      Order.fromJson(
-        await _post('/orders', {
-          'customerId': customerId,
-          'branchId': branchId,
-          'items': lines.map((l) => l.toJson()).toList(),
-          'redeemPoints': redeemPoints,
-        }),
-      );
+  Future<Order> placeOrder(
+    String customerId,
+    String branchId,
+    List<CartLineRequest> lines,
+    int redeemPoints, {
+    Fulfillment fulfillment = Fulfillment.pickup,
+    String? addressId,
+  }) async => Order.fromJson(
+    await _post('/orders', {
+      'customerId': customerId,
+      'branchId': branchId,
+      'fulfillment': fulfillment == Fulfillment.delivery ? 'DELIVERY' : 'PICKUP',
+      'addressId': addressId,
+      'items': lines.map((l) => l.toJson()).toList(),
+      'redeemPoints': redeemPoints,
+    }),
+  );
 
   @override
   Future<Order> order(String id) async => Order.fromJson(await _get('/orders/$id'));

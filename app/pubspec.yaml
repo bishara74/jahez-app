@@ -1,5 +1,5 @@
-name: sumac_app
-description: "Sumac: order-ahead and loyalty app (Flutter client)."
+name: jahez_app
+description: "Jahez: order-ahead, delivery and loyalty app (Flutter client)."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -41,6 +41,8 @@ dependencies:
   http: ^1.7.0
   google_fonts: ^9.0.0
   intl: any
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
 
 dev_dependencies:
   flutter_test:

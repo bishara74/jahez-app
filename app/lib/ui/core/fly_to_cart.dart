@@ -11,7 +11,7 @@ void flyToCart(BuildContext fromContext, String emoji) {
   final from = fromContext.findRenderObject() as RenderBox?;
   final to = cartButtonKey.currentContext?.findRenderObject() as RenderBox?;
   if (overlay == null || from == null || to == null || !to.attached) return;
-  if (Sumac.motion(fromContext, 1) == Duration.zero) return;
+  if (Jz.motion(fromContext, 1) == Duration.zero) return;
 
   final start = from.localToGlobal(from.size.center(Offset.zero));
   final end = to.localToGlobal(to.size.center(Offset.zero));

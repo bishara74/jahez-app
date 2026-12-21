@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.sumac" "\0"
-            VALUE "FileDescription", "sumac_app" "\0"
+            VALUE "CompanyName", "com.jahez" "\0"
+            VALUE "FileDescription", "jahez_app" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "sumac_app" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.sumac. All rights reserved." "\0"
-            VALUE "OriginalFilename", "sumac_app.exe" "\0"
-            VALUE "ProductName", "sumac_app" "\0"
+            VALUE "InternalName", "jahez_app" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 com.jahez. All rights reserved." "\0"
+            VALUE "OriginalFilename", "jahez_app.exe" "\0"
+            VALUE "ProductName", "jahez_app" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

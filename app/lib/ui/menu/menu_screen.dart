@@ -2,12 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/models/models.dart';
-import '../../data/repositories/sumac_repository.dart';
+import '../../data/repositories/jahez_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../cart/cart_model.dart';
 import '../core/app_settings.dart';
 import '../core/cart_button.dart';
 import '../core/fly_to_cart.dart';
+import '../core/jahez_mark.dart';
 import '../core/loyalty_card.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
@@ -28,14 +29,14 @@ class _MenuScreenState extends State<MenuScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final repo = context.watch<SumacRepository>();
+    final repo = context.watch<JahezRepository>();
     final l = AppLocalizations.of(context);
     final brandId = _brandId ?? repo.brands.first.id;
     final brand = repo.brand(brandId);
     final brandItems = repo.menu.where((m) => m.brandId == brandId).toList();
     final categories = brandItems.map((m) => m.category).toSet().toList();
     final items = _category == null ? brandItems : brandItems.where((m) => m.category == _category).toList();
-    final brandColor = Sumac.brandColor(brand.color);
+    final brandColor = Jz.brandColor(brand.color);
 
     return LayoutBuilder(
       builder: (context, outer) {
@@ -48,19 +49,20 @@ class _MenuScreenState extends State<MenuScreen> {
 
         final header = Row(
           children: [
+            if (!wide) ...[const JahezMark(size: 44), const SizedBox(width: 14)],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.greeting(repo.loyalty!.customerName), style: Sumac.display(wide ? 36 : 28)),
+                  Text(l.greeting(repo.loyalty!.customerName), style: Jz.display(wide ? 36 : 28)),
                   const SizedBox(height: 2),
-                  Text(l.greetingSub, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Sumac.muted)),
+                  Text(l.greetingSub, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Jz.muted)),
                 ],
               ),
             ),
             TextButton(
               onPressed: context.read<AppSettings>().toggleLanguage,
-              style: TextButton.styleFrom(foregroundColor: Sumac.ink, minimumSize: const Size(48, 48)),
+              style: TextButton.styleFrom(foregroundColor: Jz.ink, minimumSize: const Size(48, 48)),
               child: Text(l.switchLanguage, style: const TextStyle(fontWeight: FontWeight.w600)),
             ),
             const SizedBox(width: 4),
@@ -118,7 +120,7 @@ class _MenuScreenState extends State<MenuScreen> {
                           selected: _category == cat,
                           onSelected: (_) => setState(() => _category = cat),
                           selectedColor: brandColor.withValues(alpha: 0.16),
-                          side: BorderSide(color: _category == cat ? brandColor : Sumac.line),
+                          side: BorderSide(color: _category == cat ? brandColor : Jz.line),
                           showCheckmark: false,
                         ),
                       ),
@@ -186,11 +188,11 @@ class _BrandSwitcher extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         AnimatedSwitcher(
-          duration: Sumac.motion(context, 250),
+          duration: Jz.motion(context, 250),
           child: Text(
             context.tr(current.taglineEn, current.taglineAr),
             key: ValueKey(current.id),
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Sumac.muted),
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Jz.muted),
           ),
         ),
       ],
@@ -206,22 +208,22 @@ class _BrandTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Sumac.brandColor(brand.color);
+    final color = Jz.brandColor(brand.color);
     return Semantics(
       selected: selected,
       button: true,
       child: AnimatedContainer(
-        duration: Sumac.motion(context, 300),
+        duration: Jz.motion(context, 300),
         curve: Curves.easeOutCubic,
         decoration: BoxDecoration(
-          color: selected ? color : Sumac.surface,
-          borderRadius: BorderRadius.circular(Sumac.radiusMd),
-          border: Border.all(color: selected ? color : Sumac.line),
+          color: selected ? color : Jz.surface,
+          borderRadius: BorderRadius.circular(Jz.radiusMd),
+          border: Border.all(color: selected ? color : Jz.line),
         ),
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
-            borderRadius: BorderRadius.circular(Sumac.radiusMd),
+            borderRadius: BorderRadius.circular(Jz.radiusMd),
             onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
@@ -229,7 +231,7 @@ class _BrandTab extends StatelessWidget {
                 children: [
                   AnimatedScale(
                     scale: selected ? 1.15 : 1,
-                    duration: Sumac.motion(context, 300),
+                    duration: Jz.motion(context, 300),
                     curve: Curves.easeOutBack,
                     child: Text(brand.emoji, style: const TextStyle(fontSize: 26)),
                   ),
@@ -239,7 +241,7 @@ class _BrandTab extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelLarge
-                        ?.copyWith(color: selected ? Colors.white : Sumac.ink, fontWeight: FontWeight.w600),
+                        ?.copyWith(color: selected ? Colors.white : Jz.ink, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -261,7 +263,7 @@ class _MenuCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return Material(
-      color: Sumac.surface,
+      color: Jz.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -286,7 +288,7 @@ class _MenuCard extends StatelessWidget {
                         start: 8,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(color: Sumac.surface, borderRadius: BorderRadius.circular(10)),
+                          decoration: BoxDecoration(color: Jz.surface, borderRadius: BorderRadius.circular(10)),
                           child: Text(
                             l.popular,
                             style: text.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700),
@@ -307,7 +309,7 @@ class _MenuCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(shekels(item.price), style: text.titleSmall?.copyWith(color: Sumac.muted)),
+                    child: Text(shekels(item.price), style: text.titleSmall?.copyWith(color: Jz.muted)),
                   ),
                   Builder(
                     builder: (buttonContext) => IconButton.filledTonal(

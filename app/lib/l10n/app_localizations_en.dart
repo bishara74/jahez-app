@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Sumac';
+  String get appTitle => 'Jahez';
 
   @override
   String greeting(String name) {
@@ -233,4 +233,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rewardsIntro =>
       'Earn 10 points for every ₪1. Spend them here or at checkout.';
+
+  @override
+  String get pickup => 'Pickup';
+
+  @override
+  String get delivery => 'Delivery';
+
+  @override
+  String get deliverTo => 'Deliver to';
+
+  @override
+  String get deliveryFee => 'Delivery fee';
+
+  @override
+  String nearestBranch(String branch) {
+    return 'Made at $branch, the nearest branch';
+  }
+
+  @override
+  String get statusOUT_FOR_DELIVERY => 'On the way';
+
+  @override
+  String get statusDELIVERED => 'Delivered';
+
+  @override
+  String hintOUT_FOR_DELIVERY(String name) {
+    return '$name has your order and is heading to you.';
+  }
+
+  @override
+  String get hintDELIVERED => 'Delivered. Enjoy your meal.';
+
+  @override
+  String get hintPREPARINGDelivery =>
+      'It\'s being made fresh. A driver will pick it up next.';
+
+  @override
+  String etaMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get etaUnderMinute => 'Under 1 min';
+
+  @override
+  String get etaArrived => 'Arrived';
+
+  @override
+  String get arrivingIn => 'Arriving in';
+
+  @override
+  String get yourDriver => 'Your driver';
+
+  @override
+  String get recenter => 'Show whole route';
+
+  @override
+  String pointsOnDelivery(int points) {
+    return 'You\'ll earn $points points when it\'s delivered';
+  }
+
+  @override
+  String get mapFrom => 'Branch';
+
+  @override
+  String get mapTo => 'You';
 }

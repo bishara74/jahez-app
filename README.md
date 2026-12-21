@@ -1,23 +1,34 @@
-# Sumac: order ahead, earn rewards
+<img src="docs/jahez-logo.png" alt="Jahez" height="72">
 
-A full-stack portfolio project: a customer app for a (fictional) Palestinian food group with three brands — **Taboon House** (home-style meals), **Thalj Creamery** (ice cream and sweets) and **Zaytoun Café**. Customers browse menus, order ahead for pickup, watch their order move through the kitchen live, and earn and spend loyalty points. The whole app works in **English and Arabic (right-to-left)**.
+# Jahez (جاهز): order ahead, delivery and rewards
+
+A full-stack portfolio project: a customer app for a (fictional) Palestinian food group with three brands — **Taboon House** (home-style meals), **Thalj Creamery** (ice cream and sweets) and **Zaytoun Café**. Customers browse menus, order for **pickup or delivery**, watch the kitchen work on their order, follow the **driver live on a map**, and earn and spend loyalty points. The whole app works in **English and Arabic (right-to-left)**.
 
 - **Frontend:** Flutter (Dart) — runs in Chrome, as a Windows desktop app, or on a phone
-- **Backend:** Java 17+ / Spring Boot 3 REST API — menu, orders, live order status, loyalty points
+- **Backend:** Java 17+ / Spring Boot 3 REST API — menu, orders, order status, delivery tracking, loyalty points
 
-> Inspired by the kind of group-wide loyalty app a company like Jala Group could offer its brands. All names, brands and data here are made up; no third-party logos or images are used (food is shown as emoji).
+> A demo project. "Jahez" (Arabic for "ready") is used here as a demo name only; this project is not affiliated with the Jahez delivery app or any company, and its logo and design are original. Inspired by the kind of group-wide app a company like Jala Group could offer its brands. All brands, people and data are made up; food is shown as emoji.
 
 | Menu | Item | Cart with points | Live status | Points earned | Rewards | Arabic (RTL) |
 |---|---|---|---|---|---|---|
 | ![](docs/screenshots/01_menu.png) | ![](docs/screenshots/03_item.png) | ![](docs/screenshots/07_cart_points.png) | ![](docs/screenshots/10_track_ready.png) | ![](docs/screenshots/11_celebrate.png) | ![](docs/screenshots/13_rewards.png) | ![](docs/screenshots/16_ar_menu.png) |
 
-![Desktop layout](docs/screenshots/18_desktop_menu.png)
+| Pickup or delivery | Driver on the way | Delivered | Arabic tracking |
+|---|---|---|---|
+| ![](docs/screenshots/20_cart_delivery.png) | ![](docs/screenshots/21_on_the_way.png) | ![](docs/screenshots/22_delivered.png) | ![](docs/screenshots/24_ar_delivery.png) |
+
+![Desktop delivery tracking](docs/screenshots/23_desktop_delivery.png)
+
+![Desktop menu](docs/screenshots/18_desktop_menu.png)
+
+(Screenshots were taken in a sandbox that blocks the map tile server, so the map shows a plain grid; on a normal connection it shows CARTO street tiles.)
 
 ## What's interesting in it
 
 - **Tatreez design system.** The visual identity comes from Palestinian cross-stitch embroidery: tier progress and the order timeline are drawn as rows of cross-stitches that get "sewn" as progress grows, and the loyalty card has an embroidered border, all painted with `CustomPainter` (`app/lib/ui/core/tatreez.dart`). Palette: olive ink, sumac red, limestone, saffron.
 - **Motion that answers the user:** Hero transition from menu card to item page, items fly along an arc into the bag and the badge pops, the "View order" bar slides in, totals tween, a pulsing marker on the live order timeline, and a points count-up when you collect your order. All motion turns off when the OS asks for reduced motion.
 - **Live order status:** the backend simulates the kitchen (Placed → Preparing → Ready, one step every 8 s); the app polls while the order is active. Points are credited when the customer confirms pickup.
+- **Delivery with a live driver:** choose a saved address and the order is made at the nearest branch (haversine distance). Once it's cooked, a simulated driver (name, rating, vehicle, plate) drives a street-like route from the branch to the address in about 45 s. The app shows it on an OpenStreetMap map (`flutter_map`): the driven part of the route is solid, the rest dashed, the driver marker glides between position updates and turns with the heading, and an "Arriving in m:ss" countdown runs until it lands. Points (food only, not the ₪8 fee) are credited on delivery.
 - **Loyalty rules on the server:** 10 points per ₪1, 100 points = ₪1 off at checkout, tiers by lifetime points (Green 0, Silver 2,000, Gold 5,000), reward redemption, refunds on cancel.
 - **Bilingual + RTL** with Flutter's `gen-l10n` (`app/lib/l10n/*.arb`); one tap switches the whole layout to right-to-left.
 - **Demo mode:** if the API can't be reached (e.g. a free host is asleep), the app switches to an in-memory copy of the backend's rules and shows a small banner, so the live link never breaks.
@@ -58,7 +69,7 @@ cd backend
 
 The API starts on http://localhost:8080. Check http://localhost:8080/api/health or http://localhost:8080/api/menu in a browser. Run the tests with `.\mvnw.cmd test`.
 
-(In VS Code with the Java extension pack you can also open `SumacApplication.java` and click **Run**.)
+(In VS Code with the Java extension pack you can also open `JahezApplication.java` and click **Run**.)
 
 ### 3. Start the Flutter app
 
@@ -81,7 +92,7 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:9090   # diffe
 flutter test                                              # unit + widget tests
 ```
 
-Try it: add a few items, open the bag, slide **Use points**, place the order, and watch it move to *Ready for pickup* (about 16 s). Tap **I've picked it up** to collect points. Switch to Arabic with the **العربية** button.
+Try it: add a few items and open the bag. For **Pickup**, slide **Use points**, place the order, watch it move to *Ready for pickup* (about 16 s) and tap **I've picked it up** to collect points. For **Delivery**, pick an address, place the order, and after the kitchen steps the driver sets off on the map (about 45 s to arrive). Switch to Arabic with the **العربية** button.
 
 ## API
 
@@ -90,27 +101,33 @@ Try it: add a few items, open the bag, slide **Use points**, place the order, an
 | GET | `/api/brands` | Brands with colours and taglines (EN/AR) |
 | GET | `/api/menu?brandId=` | Menu items, optionally filtered by brand |
 | GET | `/api/menu/{id}` | One menu item |
-| GET | `/api/branches` | Pickup branches |
-| POST | `/api/orders` | Place an order `{customerId, branchId, items:[{menuItemId, quantity}], redeemPoints}` |
+| GET | `/api/branches` | Branches with map location |
+| GET | `/api/addresses` | The demo customer's saved delivery addresses |
+| POST | `/api/orders` | Place an order `{customerId, branchId, fulfillment: PICKUP\|DELIVERY, addressId, items:[{menuItemId, quantity}], redeemPoints}` |
 | GET | `/api/orders?customerId=` | A customer's orders, newest first |
 | GET | `/api/orders/{id}` | One order with status history |
-| POST | `/api/orders/{id}/pickup` | Confirm pickup (credits points; order must be READY) |
+| GET | `/api/orders/{id}/delivery` | Live delivery tracking: driver, route, current position, heading, progress, ETA |
+| POST | `/api/orders/{id}/pickup` | Confirm pickup (credits points; pickup order must be READY) |
 | POST | `/api/orders/{id}/cancel` | Cancel (only while PLACED; refunds points) |
 | GET | `/api/rewards` | Reward catalogue |
 | GET | `/api/loyalty/{customerId}` | Balance, tier, progress and history |
 | POST | `/api/loyalty/{customerId}/redeem` | Redeem a reward `{rewardId}` |
+
+Order flow: pickup goes `PLACED → PREPARING → READY → PICKED_UP`; delivery goes `PLACED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`. Delivery fee ₪8.
 
 Data is in memory and resets when the server restarts. The demo customer is `demo` ("Layla").
 
 ## Deploying (for a live link)
 
 - **Backend → Render (free):** push the repo to GitHub, then in Render choose *New → Blueprint* and pick the repo; `render.yaml` builds `backend/Dockerfile`. Free instances sleep when idle and take ~1 minute to wake; the app's demo mode covers that.
-- **Web app → Vercel:** import the repo in Vercel, set **Root Directory** to `app`, and add an environment variable `API_BASE_URL` = your Render URL (e.g. `https://sumac-api.onrender.com`). `app/vercel.json` installs Flutter and runs the build. Without `API_BASE_URL` the site runs fully in demo mode.
+- **Web app → Vercel:** import the repo in Vercel, set **Root Directory** to `app`, and add an environment variable `API_BASE_URL` = your Render URL (e.g. `https://jahez-api.onrender.com`). `app/vercel.json` installs Flutter and runs the build. Without `API_BASE_URL` the site runs fully in demo mode.
 - Alternative: build locally with `flutter build web --release --no-web-resources-cdn --dart-define=API_BASE_URL=...` and deploy the `app/build/web` folder with `vercel deploy build/web`.
 
-## Assumptions in this first version
+## Assumptions
 
-- One demo customer, no sign-in; payments are out of scope (pay at pickup).
+- One demo customer, no sign-in; payments are out of scope (pay at pickup or on delivery).
+- The driver and route are simulated; a real version would take GPS updates from a driver app (e.g. over WebSockets) and route with a routing engine.
+- Map tiles: © OpenStreetMap contributors, © CARTO (free basemap, fine for a demo; heavy production use needs a tile plan).
 - In-memory storage on the server (no database yet). A next step would be PostgreSQL with Spring Data JPA.
 - Order progress is simulated by a timer instead of a kitchen screen.
 - Prices in shekels (₪); the Arabic copy uses a light Palestinian dialect for friendly lines and standard Arabic elsewhere.

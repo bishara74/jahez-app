@@ -3,16 +3,18 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../models/models.dart';
-import 'sumac_service.dart';
+import 'jahez_service.dart';
+import 'route_sim.dart';
 
 /// In-memory stand-in for the Spring Boot API, so the deployed web demo keeps
 /// working when the backend is asleep or unreachable. It mirrors the server's
 /// rules: 10 points per ₪1, 100 points = ₪1 off, and the kitchen moves an
 /// order one step every [step].
-class DemoService implements SumacService {
-  DemoService({this.step = const Duration(seconds: 8)});
+class DemoService implements JahezService {
+  DemoService({this.step = const Duration(seconds: 8), this.drive = const Duration(seconds: 45)});
 
   final Duration step;
+  final Duration drive;
   Map<String, dynamic>? _catalog;
   final List<_DemoOrder> _orders = [];
   int _seq = 1040;
@@ -48,6 +50,9 @@ class DemoService implements SumacService {
 
   @override
   Future<List<Branch>> branches() => _list('branches', Branch.fromJson);
+
+  @override
+  Future<List<Address>> addresses() => _list('addresses', Address.fromJson);
 
   @override
   Future<List<Reward>> rewards() => _list('rewards', Reward.fromJson);
@@ -87,7 +92,14 @@ class DemoService implements SumacService {
   }
 
   @override
-  Future<Order> placeOrder(String customerId, String branchId, List<CartLineRequest> lines, int redeemPoints) async {
+  Future<Order> placeOrder(
+    String customerId,
+    String branchId,
+    List<CartLineRequest> lines,
+    int redeemPoints, {
+    Fulfillment fulfillment = Fulfillment.pickup,
+    String? addressId,
+  }) async {
     final menuById = {for (final m in await menu()) m.id: m};
     final orderLines = [
       for (final l in lines)
@@ -100,21 +112,29 @@ class DemoService implements SumacService {
           lineTotal: menuById[l.menuItemId]!.price * l.quantity,
         ),
     ];
+    final delivery = fulfillment == Fulfillment.delivery;
+    if (delivery && !(await addresses()).any((a) => a.id == addressId)) {
+      throw ApiException('Delivery orders need a saved address');
+    }
     final subtotal = orderLines.fold<double>(0, (s, l) => s + l.lineTotal);
     final discount = (redeemPoints ~/ 100).toDouble();
     if (discount > subtotal) throw ApiException('Discount is larger than the order');
     if (redeemPoints > _points) throw ApiException('Not enough points');
-    final total = subtotal - discount;
-    final id = 'S-${++_seq}';
+    final food = subtotal - discount;
+    final fee = delivery ? 8.0 : 0.0;
+    final id = 'J-${++_seq}';
     if (redeemPoints > 0) _add(-redeemPoints, 'Discount on order $id', 'خصم على الطلب $id');
     final order = Order(
       id: id,
       branchId: branchId,
+      fulfillment: fulfillment,
+      addressId: delivery ? addressId : null,
       lines: orderLines,
       subtotal: subtotal,
       discount: discount,
-      total: total,
-      pointsEarned: (total * 10).floor(),
+      deliveryFee: fee,
+      total: food + fee,
+      pointsEarned: (food * 10).floor(),
       createdAt: DateTime.now(),
       status: OrderStatus.placed,
     );
@@ -125,16 +145,27 @@ class DemoService implements SumacService {
   _DemoOrder _find(String id) =>
       _orders.firstWhere((o) => o.order.id == id, orElse: () => throw ApiException('Order not found: $id'));
 
-  /// Status follows elapsed time like the server's scheduler, until the
-  /// customer picks the order up or cancels it.
+  /// Status follows elapsed time like the server's scheduler. Pickup orders wait at
+  /// READY for the customer; delivery orders drive for [drive] and then arrive.
   Order _current(_DemoOrder d) {
     if (d.manual != null) return d.order.copyWith(status: d.manual);
-    final steps = DateTime.now().difference(d.since).inMilliseconds ~/ step.inMilliseconds;
-    final status = switch (steps) {
-      0 => OrderStatus.placed,
-      1 => OrderStatus.preparing,
-      _ => OrderStatus.ready,
-    };
+    final elapsed = DateTime.now().difference(d.since);
+    final OrderStatus status;
+    if (elapsed < step) {
+      status = OrderStatus.placed;
+    } else if (elapsed < step * 2) {
+      status = OrderStatus.preparing;
+    } else if (!d.order.isDelivery) {
+      status = OrderStatus.ready;
+    } else if (elapsed < step * 2 + drive) {
+      status = OrderStatus.outForDelivery;
+    } else {
+      status = OrderStatus.delivered;
+      if (!d.credited) {
+        d.credited = true;
+        _add(d.order.pointsEarned, 'Order ${d.order.id}', 'الطلب ${d.order.id}');
+      }
+    }
     return d.order.copyWith(status: status);
   }
 
@@ -145,9 +176,57 @@ class DemoService implements SumacService {
   Future<List<Order>> orders(String customerId) async => _orders.map(_current).toList();
 
   @override
+  Future<DeliveryTracking> delivery(String orderId) async {
+    final d = _find(orderId);
+    final order = _current(d);
+    if (!order.isDelivery) throw ApiException('Not a delivery order');
+    final origin = (await branches()).firstWhere((b) => b.id == order.branchId).location;
+    final destination = (await addresses()).firstWhere((a) => a.id == order.addressId).location;
+    final route = simulateRoute(origin, destination, order.id.hashCode);
+    final driveStart = d.since.add(step * 2);
+    final now = DateTime.now();
+    final double progress;
+    final int eta;
+    switch (order.status) {
+      case OrderStatus.outForDelivery:
+        progress = (now.difference(driveStart).inMilliseconds / drive.inMilliseconds).clamp(0.0, 1.0);
+        eta = (driveStart.add(drive).difference(now).inSeconds).clamp(0, 1 << 30);
+      case OrderStatus.delivered:
+        progress = 1;
+        eta = 0;
+      case OrderStatus.cancelled:
+        progress = 0;
+        eta = 0;
+      default:
+        progress = 0;
+        eta = driveStart.add(drive).difference(now).inSeconds.clamp(0, 1 << 30);
+    }
+    final (position, heading) = pointAlong(route, progress);
+    const drivers = [
+      Driver(nameEn: 'Omar', nameAr: 'عمر', vehicleEn: 'Scooter', vehicleAr: 'سكوتر', plate: 'J-482', rating: 4.9),
+      Driver(nameEn: 'Rami', nameAr: 'رامي', vehicleEn: 'Scooter', vehicleAr: 'سكوتر', plate: 'J-317', rating: 4.8),
+      Driver(nameEn: 'Yousef', nameAr: 'يوسف', vehicleEn: 'Car', vehicleAr: 'سيارة', plate: 'J-905', rating: 4.9),
+    ];
+    return DeliveryTracking(
+      status: order.status,
+      driver: drivers[order.id.hashCode % drivers.length],
+      origin: origin,
+      destination: destination,
+      route: route,
+      position: position,
+      heading: heading,
+      progress: progress,
+      etaSeconds: eta,
+    );
+  }
+
+  @override
   Future<Order> pickUp(String id) async {
     final d = _find(id);
-    if (_current(d).status != OrderStatus.ready) throw ApiException('Order is not ready yet');
+    final current = _current(d);
+    if (current.isDelivery || current.status != OrderStatus.ready) {
+      throw ApiException('Order is not ready for pickup');
+    }
     d.manual = OrderStatus.pickedUp;
     _add(d.order.pointsEarned, 'Order $id', 'الطلب $id');
     return _current(d);
@@ -169,4 +248,5 @@ class _DemoOrder {
   final Order order;
   final DateTime since;
   OrderStatus? manual;
+  bool credited = false;
 }

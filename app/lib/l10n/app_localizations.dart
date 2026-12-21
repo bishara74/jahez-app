@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Sumac'**
+  /// **'Jahez'**
   String get appTitle;
 
   /// No description provided for @greeting.
@@ -466,6 +466,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Earn 10 points for every ₪1. Spend them here or at checkout.'**
   String get rewardsIntro;
+
+  /// No description provided for @pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get pickup;
+
+  /// No description provided for @delivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get delivery;
+
+  /// No description provided for @deliverTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver to'**
+  String get deliverTo;
+
+  /// No description provided for @deliveryFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery fee'**
+  String get deliveryFee;
+
+  /// No description provided for @nearestBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Made at {branch}, the nearest branch'**
+  String nearestBranch(String branch);
+
+  /// No description provided for @statusOUT_FOR_DELIVERY.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get statusOUT_FOR_DELIVERY;
+
+  /// No description provided for @statusDELIVERED.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get statusDELIVERED;
+
+  /// No description provided for @hintOUT_FOR_DELIVERY.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has your order and is heading to you.'**
+  String hintOUT_FOR_DELIVERY(String name);
+
+  /// No description provided for @hintDELIVERED.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered. Enjoy your meal.'**
+  String get hintDELIVERED;
+
+  /// No description provided for @hintPREPARINGDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s being made fresh. A driver will pick it up next.'**
+  String get hintPREPARINGDelivery;
+
+  /// No description provided for @etaMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String etaMinutes(int minutes);
+
+  /// No description provided for @etaUnderMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 1 min'**
+  String get etaUnderMinute;
+
+  /// No description provided for @etaArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get etaArrived;
+
+  /// No description provided for @arrivingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Arriving in'**
+  String get arrivingIn;
+
+  /// No description provided for @yourDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver'**
+  String get yourDriver;
+
+  /// No description provided for @recenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Show whole route'**
+  String get recenter;
+
+  /// No description provided for @pointsOnDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll earn {points} points when it\'s delivered'**
+  String pointsOnDelivery(int points);
+
+  /// No description provided for @mapFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get mapFrom;
+
+  /// No description provided for @mapTo.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get mapTo;
 }
 
 class _AppLocalizationsDelegate

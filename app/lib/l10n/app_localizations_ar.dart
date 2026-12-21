@@ -10,7 +10,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'سُمّاق';
+  String get appTitle => 'جاهز';
 
   @override
   String greeting(String name) {
@@ -233,4 +233,69 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get rewardsIntro =>
       'اكسب 10 نقاط عن كل ₪1، واستبدلها هنا أو عند الدفع.';
+
+  @override
+  String get pickup => 'استلام';
+
+  @override
+  String get delivery => 'توصيل';
+
+  @override
+  String get deliverTo => 'التوصيل إلى';
+
+  @override
+  String get deliveryFee => 'رسوم التوصيل';
+
+  @override
+  String nearestBranch(String branch) {
+    return 'يُحضَّر في $branch، أقرب فرع لك';
+  }
+
+  @override
+  String get statusOUT_FOR_DELIVERY => 'في الطريق';
+
+  @override
+  String get statusDELIVERED => 'تم التوصيل';
+
+  @override
+  String hintOUT_FOR_DELIVERY(String name) {
+    return '$name استلم طلبك وهو بالطريق إليك.';
+  }
+
+  @override
+  String get hintDELIVERED => 'وصل طلبك. صحتين وعافية.';
+
+  @override
+  String get hintPREPARINGDelivery => 'عم نحضّره طازة، وبعدها بيستلمه السائق.';
+
+  @override
+  String etaMinutes(int minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String get etaUnderMinute => 'أقل من دقيقة';
+
+  @override
+  String get etaArrived => 'وصل';
+
+  @override
+  String get arrivingIn => 'الوصول خلال';
+
+  @override
+  String get yourDriver => 'السائق';
+
+  @override
+  String get recenter => 'عرض المسار كاملًا';
+
+  @override
+  String pointsOnDelivery(int points) {
+    return 'رح تكسب $points نقطة عند التوصيل';
+  }
+
+  @override
+  String get mapFrom => 'الفرع';
+
+  @override
+  String get mapTo => 'أنت';
 }

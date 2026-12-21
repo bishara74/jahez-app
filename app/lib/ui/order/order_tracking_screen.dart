@@ -4,36 +4,43 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/models/models.dart';
-import '../../data/repositories/sumac_repository.dart';
-import '../../data/services/sumac_service.dart';
+import '../../data/repositories/jahez_repository.dart';
+import '../../data/services/jahez_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/app_settings.dart';
 import '../core/tatreez.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
+import 'delivery_map.dart';
 
 String statusLabel(AppLocalizations l, OrderStatus s) => switch (s) {
   OrderStatus.placed => l.statusPLACED,
   OrderStatus.preparing => l.statusPREPARING,
   OrderStatus.ready => l.statusREADY,
   OrderStatus.pickedUp => l.statusPICKED_UP,
+  OrderStatus.outForDelivery => l.statusOUT_FOR_DELIVERY,
+  OrderStatus.delivered => l.statusDELIVERED,
   OrderStatus.cancelled => l.statusCANCELLED,
 };
 
-String _statusHint(AppLocalizations l, OrderStatus s) => switch (s) {
+String _statusHint(AppLocalizations l, Order o, String driverName) => switch (o.status) {
   OrderStatus.placed => l.hintPLACED,
-  OrderStatus.preparing => l.hintPREPARING,
+  OrderStatus.preparing => o.isDelivery ? l.hintPREPARINGDelivery : l.hintPREPARING,
   OrderStatus.ready => l.hintREADY,
   OrderStatus.pickedUp => l.hintPICKED_UP,
+  OrderStatus.outForDelivery => l.hintOUT_FOR_DELIVERY(driverName),
+  OrderStatus.delivered => l.hintDELIVERED,
   OrderStatus.cancelled => l.hintCANCELLED,
 };
 
 Color statusColor(OrderStatus s) => switch (s) {
-  OrderStatus.placed => Sumac.muted,
-  OrderStatus.preparing => Sumac.saffron,
-  OrderStatus.ready => Sumac.sumac,
-  OrderStatus.pickedUp => Sumac.ink,
-  OrderStatus.cancelled => Sumac.muted,
+  OrderStatus.placed => Jz.muted,
+  OrderStatus.preparing => Jz.saffron,
+  OrderStatus.ready => Jz.sumac,
+  OrderStatus.pickedUp => Jz.ink,
+  OrderStatus.outForDelivery => Jz.saffron,
+  OrderStatus.delivered => Jz.ink,
+  OrderStatus.cancelled => Jz.muted,
 };
 
 /// Live order status. Polls the API every 2 seconds while the order is active.
@@ -51,11 +58,15 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   Timer? _poll;
   bool _busy = false;
   int? _celebrate;
+  DeliveryTracking? _tracking;
+  OrderStatus? _lastStatus;
+  int _tick = 0;
 
   @override
   void initState() {
     super.initState();
-    _poll = Timer.periodic(const Duration(seconds: 2), (_) => _refresh());
+    // One timer: order status every 2 s, driver position every second while on the road.
+    _poll = Timer.periodic(const Duration(seconds: 1), (_) => _refresh());
     _refresh();
   }
 
@@ -66,9 +77,23 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   }
 
   Future<void> _refresh() async {
+    final repo = context.read<JahezRepository>();
     try {
-      final order = await context.read<SumacRepository>().fetchOrder(widget.orderId);
-      if (!order.isActive) _poll?.cancel();
+      final driving = _lastStatus == OrderStatus.outForDelivery;
+      final delivery = repo.orders.where((o) => o.id == widget.orderId).firstOrNull?.isDelivery ?? false;
+      if (_tick++ % 2 == 0 || driving || delivery || _lastStatus == null) {
+        final order = await repo.fetchOrder(widget.orderId);
+        final wasActive = _lastStatus != null && _lastStatus != OrderStatus.delivered;
+        if (order.status == OrderStatus.delivered && wasActive && mounted) {
+          setState(() => _celebrate = order.pointsEarned);
+        }
+        _lastStatus = order.status;
+        if (order.isDelivery) {
+          final tracking = await repo.fetchDelivery(order.id);
+          if (mounted) setState(() => _tracking = tracking);
+        }
+        if (!order.isActive) _poll?.cancel();
+      }
     } catch (_) {
       // Keep polling; a transient network error shouldn't break the screen.
     }
@@ -88,86 +113,51 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final repo = context.watch<SumacRepository>();
+    final repo = context.watch<JahezRepository>();
     final order = repo.orders.where((o) => o.id == widget.orderId).firstOrNull;
-    final text = Theme.of(context).textTheme;
 
     return Stack(
       children: [
         Scaffold(
-          appBar: AppBar(backgroundColor: Sumac.limestone),
+          appBar: AppBar(backgroundColor: Jz.limestone),
           body: order == null
               ? const Center(child: CircularProgressIndicator())
               : Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 640),
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-                      children: [
-                        Text(l.orderNumber(order.id), style: Sumac.display(36)),
-                        const SizedBox(height: 4),
-                        Text(
-                          context.tr(repo.branch(order.branchId).nameEn, repo.branch(order.branchId).nameAr),
-                          style: text.bodyLarge?.copyWith(color: Sumac.muted),
-                        ),
-                        const SizedBox(height: 28),
-                        _Timeline(status: order.status),
-                        const SizedBox(height: 16),
-                        AnimatedSwitcher(
-                          duration: Sumac.motion(context, 300),
-                          child: Container(
-                            key: ValueKey(order.status),
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: statusColor(order.status).withValues(alpha: 0.10),
-                              borderRadius: BorderRadius.circular(Sumac.radiusMd),
-                            ),
-                            child: Text(_statusHint(l, order.status), style: text.bodyLarge),
+                  child: LayoutBuilder(
+                    builder: (context, c) {
+                      final details = _details(context, repo, order);
+                      final map = order.isDelivery ? _deliveryPanel(context, c.maxWidth >= 1000) : null;
+                      if (map != null && c.maxWidth >= 1000) {
+                        // Desktop: the map leads on the left, order details on the right.
+                        return ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1240),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: Padding(padding: const EdgeInsets.fromLTRB(32, 0, 16, 32), child: map),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 32, 32), children: details),
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(height: 24),
-                        for (final line in order.lines)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 6),
-                            child: Row(
-                              children: [
-                                Text(line.emoji, style: const TextStyle(fontSize: 24)),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    '${line.quantity} × ${context.tr(line.nameEn, line.nameAr)}',
-                                    style: text.bodyLarge,
-                                  ),
-                                ),
-                                Text(shekels(line.lineTotal), style: text.bodyLarge?.copyWith(color: Sumac.muted)),
-                              ],
-                            ),
-                          ),
-                        const Divider(height: 24, color: Sumac.line),
-                        Row(
+                        );
+                      }
+                      return ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 640),
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
                           children: [
-                            Text(l.total, style: Sumac.display(20)),
-                            const Spacer(),
-                            Text(shekels(order.total), style: Sumac.display(20)),
+                            ...details.take(2),
+                            if (map != null) ...[const SizedBox(height: 20), map],
+                            ...details.skip(2),
                           ],
                         ),
-                        const SizedBox(height: 28),
-                        if (order.status == OrderStatus.ready)
-                          FilledButton.icon(
-                            onPressed: _busy ? null : () => _act(() => repo.pickUp(order.id), celebrate: true),
-                            icon: const Icon(Icons.check),
-                            label: Text(l.confirmPickup),
-                          ),
-                        if (order.status == OrderStatus.placed)
-                          OutlinedButton(
-                            onPressed: _busy ? null : () => _act(() => repo.cancel(order.id)),
-                            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                            child: Text(l.cancelOrder),
-                          ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
                 ),
         ),
@@ -179,25 +169,119 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
       ],
     );
   }
+
+  Widget? _deliveryPanel(BuildContext context, bool tall) {
+    final t = _tracking;
+    if (t == null) {
+      return Container(
+        height: tall ? 560 : 320,
+        decoration: BoxDecoration(color: Jz.surface, borderRadius: BorderRadius.circular(Jz.radiusLg)),
+        alignment: Alignment.center,
+        child: const CircularProgressIndicator(),
+      );
+    }
+    return Column(
+      children: [
+        DeliveryMap(tracking: t, height: tall ? 560 : 320),
+        const SizedBox(height: 12),
+        _DriverCard(tracking: t),
+      ],
+    );
+  }
+
+  List<Widget> _details(BuildContext context, JahezRepository repo, Order order) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final branch = repo.branch(order.branchId);
+    final where = order.isDelivery
+        ? '${context.tr(branch.nameEn, branch.nameAr)} → ${context.tr(repo.address(order.addressId!).labelEn, repo.address(order.addressId!).labelAr)}'
+        : context.tr(branch.nameEn, branch.nameAr);
+    final driverName = _tracking == null ? '' : context.tr(_tracking!.driver.nameEn, _tracking!.driver.nameAr);
+    return [
+      Text(l.orderNumber(order.id), style: Jz.display(36)),
+      Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(where, style: text.bodyLarge?.copyWith(color: Jz.muted)),
+      ),
+      const SizedBox(height: 28),
+      _Timeline(status: order.status, delivery: order.isDelivery),
+      const SizedBox(height: 16),
+      AnimatedSwitcher(
+        duration: Jz.motion(context, 300),
+        child: Container(
+          key: ValueKey(order.status),
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: statusColor(order.status).withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(Jz.radiusMd),
+          ),
+          child: Text(_statusHint(l, order, driverName), style: text.bodyLarge),
+        ),
+      ),
+      const SizedBox(height: 24),
+      for (final line in order.lines)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              Text(line.emoji, style: const TextStyle(fontSize: 24)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text('${line.quantity} × ${context.tr(line.nameEn, line.nameAr)}', style: text.bodyLarge),
+              ),
+              Text(shekels(line.lineTotal), style: text.bodyLarge?.copyWith(color: Jz.muted)),
+            ],
+          ),
+        ),
+      if (order.discount > 0) _MoneyRow(label: l.discount, value: -order.discount),
+      if (order.deliveryFee > 0) _MoneyRow(label: l.deliveryFee, value: order.deliveryFee),
+      const Divider(height: 24, color: Jz.line),
+      Row(
+        children: [
+          Text(l.total, style: Jz.display(20)),
+          const Spacer(),
+          Text(shekels(order.total), style: Jz.display(20)),
+        ],
+      ),
+      const SizedBox(height: 28),
+      if (order.status == OrderStatus.ready)
+        FilledButton.icon(
+          onPressed: _busy ? null : () => _act(() => repo.pickUp(order.id), celebrate: true),
+          icon: const Icon(Icons.check),
+          label: Text(l.confirmPickup),
+        ),
+      if (order.status == OrderStatus.placed)
+        OutlinedButton(
+          onPressed: _busy ? null : () => _act(() => repo.cancel(order.id)),
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+          child: Text(l.cancelOrder),
+        ),
+    ];
+  }
 }
 
 /// Four-step status timeline. Steps are a real sequence, so they are drawn as one.
 class _Timeline extends StatelessWidget {
-  const _Timeline({required this.status});
+  const _Timeline({required this.status, this.delivery = false});
   final OrderStatus status;
+  final bool delivery;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    const steps = [OrderStatus.placed, OrderStatus.preparing, OrderStatus.ready, OrderStatus.pickedUp];
+    final steps = delivery
+        ? const [OrderStatus.placed, OrderStatus.preparing, OrderStatus.outForDelivery, OrderStatus.delivered]
+        : const [OrderStatus.placed, OrderStatus.preparing, OrderStatus.ready, OrderStatus.pickedUp];
+    final finished = status == OrderStatus.pickedUp || status == OrderStatus.delivered;
     final current = status == OrderStatus.cancelled ? 0 : steps.indexOf(status);
     return Column(
       children: [
         for (var i = 0; i < steps.length; i++)
           _TimelineStep(
             label: statusLabel(l, steps[i]),
-            done: i < current || status == OrderStatus.pickedUp,
-            active: i == current && status != OrderStatus.cancelled && status != OrderStatus.pickedUp,
+            done: i < current || finished,
+            active: i == current && status != OrderStatus.cancelled && !finished,
             last: i == steps.length - 1,
             lineProgress: i < current ? 1 : 0,
           ),
@@ -239,8 +323,8 @@ class _TimelineStep extends StatelessWidget {
                       child: StitchProgress(
                         progress: lineProgress,
                         size: 12,
-                        color: Sumac.sumac,
-                        trackColor: Sumac.line,
+                        color: Jz.sumac,
+                        trackColor: Jz.line,
                         duration: const Duration(milliseconds: 700),
                       ),
                     ),
@@ -253,9 +337,9 @@ class _TimelineStep extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.only(top: 6, bottom: last ? 0 : 36),
               child: AnimatedDefaultTextStyle(
-                duration: Sumac.motion(context, 300),
+                duration: Jz.motion(context, 300),
                 style: (text.titleMedium ?? const TextStyle()).copyWith(
-                  color: on ? Sumac.ink : Sumac.muted.withValues(alpha: 0.6),
+                  color: on ? Jz.ink : Jz.muted.withValues(alpha: 0.6),
                   fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                 ),
                 child: Text(label),
@@ -292,7 +376,7 @@ class _MarkerState extends State<_Marker> with SingleTickerProviderStateMixin {
   }
 
   void _sync() {
-    final animate = widget.active && Sumac.motion(context, 1) != Duration.zero;
+    final animate = widget.active && Jz.motion(context, 1) != Duration.zero;
     if (animate && !_pulse.isAnimating) _pulse.repeat();
     if (!animate) _pulse.stop();
   }
@@ -305,7 +389,7 @@ class _MarkerState extends State<_Marker> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final color = widget.done || widget.active ? Sumac.sumac : Sumac.line;
+    final color = widget.done || widget.active ? Jz.sumac : Jz.line;
     return SizedBox(
       width: 36,
       height: 36,
@@ -320,17 +404,17 @@ class _MarkerState extends State<_Marker> with SingleTickerProviderStateMixin {
                 height: 20 + 16 * _pulse.value,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Sumac.sumac.withValues(alpha: 0.28 * (1 - _pulse.value)),
+                  color: Jz.sumac.withValues(alpha: 0.28 * (1 - _pulse.value)),
                 ),
               ),
             ),
           AnimatedContainer(
-            duration: Sumac.motion(context, 300),
+            duration: Jz.motion(context, 300),
             width: 24,
             height: 24,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: widget.done ? color : Sumac.surface,
+              color: widget.done ? color : Jz.surface,
               border: Border.all(color: color, width: 3),
             ),
             child: widget.done ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
@@ -368,7 +452,7 @@ class _PointsCelebrationState extends State<_PointsCelebration> with SingleTicke
       child: FadeTransition(
         opacity: _c,
         child: Container(
-          color: Sumac.ink.withValues(alpha: 0.92),
+          color: Jz.ink.withValues(alpha: 0.92),
           alignment: Alignment.center,
           child: ScaleTransition(
             scale: CurvedAnimation(parent: _c, curve: Curves.easeOutBack),
@@ -377,22 +461,22 @@ class _PointsCelebrationState extends State<_PointsCelebration> with SingleTicke
               children: [
                 const SizedBox(
                   width: 260,
-                  child: TatreezBand(height: 36, color: Sumac.sumac, accent: Sumac.saffron),
+                  child: TatreezBand(height: 36, color: Jz.sumac, accent: Jz.saffron),
                 ),
                 const SizedBox(height: 24),
                 CountUp(
                   value: widget.points,
                   prefix: '+',
                   duration: 1600,
-                  style: Sumac.display(72, color: Sumac.saffron),
+                  style: Jz.display(72, color: Jz.saffron),
                 ),
-                Text(l.points, style: Sumac.display(24, color: Colors.white)),
+                Text(l.points, style: Jz.display(24, color: Colors.white)),
                 const SizedBox(height: 8),
                 Text(l.pointsEarnedSub, style: const TextStyle(color: Colors.white70, fontSize: 16)),
                 const SizedBox(height: 24),
                 const SizedBox(
                   width: 260,
-                  child: TatreezBand(height: 36, color: Sumac.sumac, accent: Sumac.saffron),
+                  child: TatreezBand(height: 36, color: Jz.sumac, accent: Jz.saffron),
                 ),
                 const SizedBox(height: 28),
                 OutlinedButton(
@@ -408,6 +492,93 @@ class _PointsCelebrationState extends State<_PointsCelebration> with SingleTicke
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MoneyRow extends StatelessWidget {
+  const _MoneyRow({required this.label, required this.value});
+  final String label;
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyLarge?.copyWith(color: Jz.muted);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Text(label, style: style),
+          const Spacer(),
+          Text(value < 0 ? '−${shekels(-value)}' : shekels(value), style: style),
+        ],
+      ),
+    );
+  }
+}
+
+/// Who is bringing the order, and how long until it arrives.
+class _DriverCard extends StatelessWidget {
+  const _DriverCard({required this.tracking});
+  final DeliveryTracking tracking;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final d = tracking.driver;
+    final name = context.tr(d.nameEn, d.nameAr);
+    // Times are compressed for the demo, so show a precise m:ss countdown.
+    final secs = tracking.etaSeconds;
+    final eta = tracking.status == OrderStatus.delivered
+        ? l.etaArrived
+        : '${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}';
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: Jz.surface, borderRadius: BorderRadius.circular(Jz.radiusMd)),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 24,
+            backgroundColor: Jz.ink,
+            child: Text(name.characters.first, style: Jz.display(20, color: Colors.white)),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.yourDriver, style: text.labelMedium?.copyWith(color: Jz.muted)),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(name, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.star_rounded, size: 16, color: Jz.saffron),
+                    Text(d.rating.toStringAsFixed(1), style: text.labelLarge),
+                  ],
+                ),
+                Text(
+                  '${context.tr(d.vehicleEn, d.vehicleAr)}, ${d.plate}',
+                  style: text.bodySmall?.copyWith(color: Jz.muted),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(l.arrivingIn, style: text.labelMedium?.copyWith(color: Jz.muted)),
+              Text(
+                eta,
+                textDirection: TextDirection.ltr,
+                style: Jz.display(26, color: Jz.sumac).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

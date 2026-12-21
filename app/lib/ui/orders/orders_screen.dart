@@ -2,7 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../data/repositories/sumac_repository.dart';
+import '../../data/repositories/jahez_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
@@ -16,7 +16,7 @@ class OrdersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final repo = context.watch<SumacRepository>();
+    final repo = context.watch<JahezRepository>();
     final text = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toLanguageTag();
 
@@ -36,14 +36,14 @@ class OrdersScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Text(l.ordersTab, style: Sumac.display(32)),
+              Text(l.ordersTab, style: Jz.display(32)),
               const SizedBox(height: 16),
               for (final o in repo.orders)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Material(
-                    color: Sumac.surface,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Sumac.radiusMd)),
+                    color: Jz.surface,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Jz.radiusMd)),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () => Navigator.of(context).push(OrderTrackingScreen.route(o.id)),
@@ -62,8 +62,8 @@ class OrdersScreen extends StatelessWidget {
                                     style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                                   ),
                                   Text(
-                                    '${l.items(o.itemCount)}, ${DateFormat.jm(locale).format(o.createdAt.toLocal())}',
-                                    style: text.bodyMedium?.copyWith(color: Sumac.muted),
+                                    '${o.isDelivery ? l.delivery : l.pickup}, ${l.items(o.itemCount)}, ${DateFormat.jm(locale).format(o.createdAt.toLocal())}',
+                                    style: text.bodyMedium?.copyWith(color: Jz.muted),
                                   ),
                                 ],
                               ),

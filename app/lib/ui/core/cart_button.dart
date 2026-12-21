@@ -27,7 +27,7 @@ class _CartButtonState extends State<CartButton> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     final count = context.watch<CartModel>().count;
-    if (count > _last && Sumac.motion(context, 1) != Duration.zero) {
+    if (count > _last && Jz.motion(context, 1) != Duration.zero) {
       // Wait for the flying emoji to land before popping.
       Future.delayed(const Duration(milliseconds: 560), () {
         if (mounted) _bounce.forward(from: 0);
@@ -51,7 +51,7 @@ class _CartButtonState extends State<CartButton> with SingleTickerProviderStateM
               key: cartButtonKey,
               onPressed: widget.onPressed,
               tooltip: 'Cart',
-              style: IconButton.styleFrom(backgroundColor: Sumac.ink, minimumSize: const Size(48, 48)),
+              style: IconButton.styleFrom(backgroundColor: Jz.ink, minimumSize: const Size(48, 48)),
               icon: const Icon(Icons.shopping_bag_outlined, color: Colors.white),
             ),
             PositionedDirectional(
@@ -59,20 +59,20 @@ class _CartButtonState extends State<CartButton> with SingleTickerProviderStateM
               end: -4,
               child: AnimatedScale(
                 scale: count > 0 ? 1 : 0,
-                duration: Sumac.motion(context, 240),
+                duration: Jz.motion(context, 240),
                 curve: Curves.easeOutBack,
                 child: Container(
                   constraints: const BoxConstraints(minWidth: 22),
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: Sumac.saffron,
+                    color: Jz.saffron,
                     borderRadius: BorderRadius.circular(11),
-                    border: Border.all(color: Sumac.limestone, width: 2),
+                    border: Border.all(color: Jz.limestone, width: 2),
                   ),
                   child: Text(
                     '$count',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Sumac.ink),
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Jz.ink),
                   ),
                 ),
               ),

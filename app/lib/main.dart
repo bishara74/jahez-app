@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'config/app_config.dart';
-import 'data/repositories/sumac_repository.dart';
+import 'data/repositories/jahez_repository.dart';
 import 'data/services/api_service.dart';
 import 'data/services/demo_service.dart';
 import 'l10n/app_localizations.dart';
@@ -18,8 +18,8 @@ Future<void> main() async {
   // with the right font. Gives up after a few seconds if offline.
   try {
     await GoogleFonts.pendingFonts([
-      Sumac.display(16),
-      Sumac.display(16, weight: FontWeight.w700),
+      Jz.display(16),
+      Jz.display(16, weight: FontWeight.w700),
       GoogleFonts.ibmPlexSansArabic(),
       GoogleFonts.ibmPlexSansArabic(fontWeight: FontWeight.w500),
       GoogleFonts.ibmPlexSansArabic(fontWeight: FontWeight.w600),
@@ -32,16 +32,16 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => AppSettings()),
         ChangeNotifierProvider(create: (_) => CartModel()),
         ChangeNotifierProvider(
-          create: (_) => SumacRepository(api: ApiService(AppConfig.apiBaseUrl), demo: DemoService())..load(),
+          create: (_) => JahezRepository(api: ApiService(AppConfig.apiBaseUrl), demo: DemoService())..load(),
         ),
       ],
-      child: const SumacApp(),
+      child: const JahezApp(),
     ),
   );
 }
 
-class SumacApp extends StatelessWidget {
-  const SumacApp({super.key});
+class JahezApp extends StatelessWidget {
+  const JahezApp({super.key});
 
   @override
   Widget build(BuildContext context) {

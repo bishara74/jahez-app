@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../data/repositories/sumac_repository.dart';
+import '../data/repositories/jahez_repository.dart';
 import '../l10n/app_localizations.dart';
 import 'cart/cart_model.dart';
 import 'cart/cart_screen.dart';
 import 'core/app_settings.dart';
+import 'core/jahez_mark.dart';
 import 'core/tokens.dart';
 import 'core/widgets.dart';
 import 'menu/menu_screen.dart';
@@ -31,7 +32,7 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final repo = context.watch<SumacRepository>();
+    final repo = context.watch<JahezRepository>();
 
     if (repo.state == LoadState.loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -60,21 +61,21 @@ class _ShellState extends State<Shell> {
     final activeOrders = repo.orders.where((o) => o.isActive).length;
 
     Widget icon(IconData data, int index) => index == 1 && activeOrders > 0
-        ? Badge(label: Text('$activeOrders'), backgroundColor: Sumac.sumac, child: Icon(data))
+        ? Badge(label: Text('$activeOrders'), backgroundColor: Jz.sumac, child: Icon(data))
         : Icon(data);
 
     final body = Column(
       children: [
         if (repo.isDemo)
           Material(
-            color: Sumac.saffron.withValues(alpha: 0.22),
+            color: Jz.saffron.withValues(alpha: 0.22),
             child: SafeArea(
               bottom: false,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline, size: 18, color: Sumac.ink),
+                    const Icon(Icons.info_outline, size: 18, color: Jz.ink),
                     const SizedBox(width: 8),
                     Expanded(child: Text(l.demoBanner, style: Theme.of(context).textTheme.bodySmall)),
                   ],
@@ -107,11 +108,17 @@ class _ShellState extends State<Shell> {
                   selectedIndex: _tab,
                   onDestinationSelected: (i) => setState(() => _tab = i),
                   labelType: NavigationRailLabelType.all,
-                  backgroundColor: Sumac.surface,
-                  indicatorColor: Sumac.ink.withValues(alpha: 0.10),
+                  backgroundColor: Jz.surface,
+                  indicatorColor: Jz.ink.withValues(alpha: 0.10),
                   leading: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 20),
-                    child: Text(l.appTitle, style: Sumac.display(22, color: Sumac.sumac)),
+                    child: Column(
+                      children: [
+                        const JahezMark(size: 44),
+                        const SizedBox(height: 6),
+                        Text(l.appTitle, style: Jz.display(18, weight: FontWeight.w700)),
+                      ],
+                    ),
                   ),
                   destinations: [
                     for (final (i, d) in destinations.indexed)
@@ -155,19 +162,19 @@ class _CartBar extends StatelessWidget {
       child: Center(
         child: AnimatedSlide(
           offset: cart.isEmpty ? const Offset(0, 2) : Offset.zero,
-          duration: Sumac.motion(context, 380),
+          duration: Jz.motion(context, 380),
           curve: Curves.easeOutCubic,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Material(
-                color: Sumac.ink,
+                color: Jz.ink,
                 elevation: 6,
-                shadowColor: Sumac.ink.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(Sumac.radiusMd),
+                shadowColor: Jz.ink.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(Jz.radiusMd),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(Sumac.radiusMd),
+                  borderRadius: BorderRadius.circular(Jz.radiusMd),
                   onTap: cart.isEmpty ? null : onOpen,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -182,7 +189,7 @@ class _CartBar extends StatelessWidget {
                         const Spacer(),
                         Text(
                           shekels(cart.total),
-                          style: const TextStyle(color: Sumac.saffron, fontWeight: FontWeight.w700, fontSize: 16),
+                          style: const TextStyle(color: Jz.saffron, fontWeight: FontWeight.w700, fontSize: 16),
                         ),
                       ],
                     ),

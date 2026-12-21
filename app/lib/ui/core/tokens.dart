@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 /// Design tokens. The palette comes from the subject: olive groves (ink),
 /// ground sumac (accent), Jerusalem limestone (background), saffron (points)
 /// and the red, green and gold threads of Palestinian tatreez embroidery.
-abstract final class Sumac {
+abstract final class Jz {
   static const ink = Color(0xFF17301F);
   static const inkSoft = Color(0xFF2B4A35);
   static const sumac = Color(0xFFA3243B);
@@ -33,37 +33,36 @@ ThemeData buildTheme() {
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: Sumac.ink,
-      primary: Sumac.ink,
-      secondary: Sumac.sumac,
-      tertiary: Sumac.saffron,
-      surface: Sumac.surface,
+      seedColor: Jz.ink,
+      primary: Jz.ink,
+      secondary: Jz.sumac,
+      tertiary: Jz.saffron,
+      surface: Jz.surface,
     ),
-    scaffoldBackgroundColor: Sumac.limestone,
+    scaffoldBackgroundColor: Jz.limestone,
   );
-  final text = GoogleFonts.ibmPlexSansArabicTextTheme(base.textTheme)
-      .apply(bodyColor: Sumac.ink, displayColor: Sumac.ink);
+  final text = GoogleFonts.ibmPlexSansArabicTextTheme(base.textTheme).apply(bodyColor: Jz.ink, displayColor: Jz.ink);
   return base.copyWith(
     textTheme: text,
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: Sumac.sumac,
+        backgroundColor: Jz.sumac,
         foregroundColor: Colors.white,
         minimumSize: const Size(48, 52),
         textStyle: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Sumac.radiusMd)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Jz.radiusMd)),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Sumac.surface,
-      indicatorColor: Sumac.ink.withValues(alpha: 0.10),
+      backgroundColor: Jz.surface,
+      indicatorColor: Jz.ink.withValues(alpha: 0.10),
       labelTextStyle: WidgetStatePropertyAll(text.labelMedium),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: Sumac.ink,
+      backgroundColor: Jz.ink,
       contentTextStyle: text.bodyMedium?.copyWith(color: Colors.white),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Sumac.radiusSm)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Jz.radiusSm)),
     ),
   );
 }

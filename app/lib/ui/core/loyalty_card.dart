@@ -27,9 +27,9 @@ class LoyaltyCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final next = account.nextTier;
     return Material(
-      color: Sumac.ink,
+      color: Jz.ink,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Sumac.radiusLg)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Jz.radiusLg)),
       child: InkWell(
         onTap: onTap,
         child: Column(
@@ -48,9 +48,9 @@ class LoyaltyCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: switch (account.tier) {
-                            'GOLD' => Sumac.saffron,
+                            'GOLD' => Jz.saffron,
                             'SILVER' => const Color(0xFFC9CFC6),
-                            _ => Sumac.sage,
+                            _ => Jz.sage,
                           },
                         ),
                       ),
@@ -67,7 +67,7 @@ class LoyaltyCard extends StatelessWidget {
                     children: [
                       CountUp(
                         value: account.points,
-                        style: Sumac.display(large ? 64 : 48, color: Colors.white),
+                        style: Jz.display(large ? 64 : 48, color: Colors.white),
                       ),
                       const SizedBox(width: 10),
                       Text(l.points, style: text.titleMedium?.copyWith(color: Colors.white70)),
@@ -77,7 +77,7 @@ class LoyaltyCard extends StatelessWidget {
                   StitchProgress(
                     progress: account.tierProgress,
                     size: large ? 16 : 13,
-                    color: Sumac.saffron,
+                    color: Jz.saffron,
                     trackColor: Colors.white.withValues(alpha: 0.16),
                   ),
                   const SizedBox(height: 10),
@@ -89,9 +89,9 @@ class LoyaltyCard extends StatelessWidget {
               ),
             ),
             Container(
-              color: Sumac.inkSoft,
+              color: Jz.inkSoft,
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: TatreezBand(height: large ? 30 : 22, color: Sumac.sumac, accent: Sumac.saffron),
+              child: TatreezBand(height: large ? 30 : 22, color: Jz.sumac, accent: Jz.saffron),
             ),
           ],
         ),

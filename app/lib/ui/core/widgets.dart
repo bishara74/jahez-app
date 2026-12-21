@@ -43,7 +43,7 @@ class CountUp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(end: value.toDouble()),
-    duration: Sumac.motion(context, duration),
+    duration: Jz.motion(context, duration),
     curve: Curves.easeOutCubic,
     builder: (context, v, _) => Text('$prefix${v.round()}', style: style),
   );
@@ -69,8 +69,8 @@ class QuantityStepper extends StatelessWidget {
         tooltip: label,
         icon: Icon(icon, size: compact ? 18 : 22),
         style: IconButton.styleFrom(
-          backgroundColor: Sumac.surface,
-          side: const BorderSide(color: Sumac.line),
+          backgroundColor: Jz.surface,
+          side: const BorderSide(color: Jz.line),
         ),
       ),
     );
@@ -79,7 +79,7 @@ class QuantityStepper extends StatelessWidget {
       children: [
         button(Icons.remove, value > min ? () => onChanged(value - 1) : null, 'Decrease'),
         AnimatedSwitcher(
-          duration: Sumac.motion(context, 220),
+          duration: Jz.motion(context, 220),
           transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
           child: SizedBox(
             key: ValueKey(value),
@@ -115,12 +115,12 @@ class MessageState extends StatelessWidget {
           children: [
             Text(emoji, style: const TextStyle(fontSize: 56)),
             const SizedBox(height: 16),
-            Text(title, style: Sumac.display(24), textAlign: TextAlign.center),
+            Text(title, style: Jz.display(24), textAlign: TextAlign.center),
             const SizedBox(height: 8),
             Text(
               body,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Sumac.muted),
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Jz.muted),
             ),
             if (action != null) ...[const SizedBox(height: 20), action!],
           ],

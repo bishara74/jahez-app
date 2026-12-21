@@ -14,14 +14,31 @@ class CartModel extends ChangeNotifier {
   final List<CartLine> _lines = [];
   String? branchId;
   int redeemPoints = 0;
+  Fulfillment fulfillment = Fulfillment.pickup;
+  String? addressId;
+
+  static const deliveryFeeAmount = 8.0;
 
   List<CartLine> get lines => List.unmodifiable(_lines);
   bool get isEmpty => _lines.isEmpty;
   int get count => _lines.fold(0, (s, l) => s + l.quantity);
   double get subtotal => _lines.fold(0, (s, l) => s + l.total);
   double get discount => (redeemPoints ~/ 100).toDouble();
-  double get total => subtotal - discount;
-  int get pointsToEarn => (total * 10).floor();
+  double get deliveryFee => fulfillment == Fulfillment.delivery ? deliveryFeeAmount : 0;
+  double get total => subtotal - discount + deliveryFee;
+
+  /// Points are earned on food only, not on the delivery fee (same rule as the server).
+  int get pointsToEarn => ((subtotal - discount) * 10).floor();
+
+  void setFulfillment(Fulfillment value) {
+    fulfillment = value;
+    notifyListeners();
+  }
+
+  void setAddress(String id) {
+    addressId = id;
+    notifyListeners();
+  }
 
   /// Largest redeemable amount: capped by balance and by the subtotal, in steps of 100.
   int maxRedeemable(int balance) {
