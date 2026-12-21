@@ -58,6 +58,10 @@ public class UserStore {
         db.sql("update users set password_hash = ? where id = ?").params(hash, id).update();
     }
 
+    public void verifyEmail(String id) {
+        db.sql("update users set email_verified = true where id = ?").param(id).update();
+    }
+
     public int count() {
         return db.sql("select count(*) from users").query(Integer.class).single();
     }

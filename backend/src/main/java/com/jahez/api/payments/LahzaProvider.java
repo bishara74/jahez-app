@@ -6,6 +6,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
@@ -48,7 +49,13 @@ public class LahzaProvider implements CardProvider {
         body.put("reference", r.orderId() + "-" + System.currentTimeMillis());
         body.put("callback_url", r.returnUrl());
         body.put("metadata", "{\"orderId\":\"" + r.orderId() + "\"}");
-        JsonNode res = post("/transaction/initialize", body);
+        JsonNode res;
+        try {
+            res = post("/transaction/initialize", body);
+        } catch (RestClientException e) {
+            throw new PaymentException("Card payments are unavailable right now. Try cash.");
+        }
+        if (res == null) throw new PaymentException("Card payments are unavailable right now. Try cash.");
         JsonNode data = res.path("data");
         if (!res.path("status").asBoolean() || data.path("authorization_url").asText().isEmpty()) {
             throw new PaymentException("Card payments are unavailable right now. Try cash.");
@@ -59,8 +66,13 @@ public class LahzaProvider implements CardProvider {
 
     @Override
     public Charge verify(String reference) {
-        JsonNode data = http.get().uri("/transaction/verify/{ref}", reference).retrieve().body(JsonNode.class)
-                .path("data");
+        JsonNode data;
+        try {
+            data = http.get().uri("/transaction/verify/{ref}", reference).retrieve().body(JsonNode.class).path("data");
+        } catch (RestClientException e) {
+            // We don't know how it ended, so the order keeps waiting and the customer can check again.
+            return new Charge(PaymentStatus.PENDING, reference, null, null, null, null);
+        }
         String status = data.path("status").asText();
         JsonNode auth = data.path("authorization");
         String brand = auth.path("card_type").asText(null);

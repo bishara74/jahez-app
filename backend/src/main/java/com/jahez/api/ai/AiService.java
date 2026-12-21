@@ -237,7 +237,8 @@ public class AiService {
         List<Order> past = orders.forCustomer(customerId);
         String key = customerId + "|" + daypart(h) + "|" + past.size();
         Picks cached = picksCache.get(key);
-        if (cached != null) return cached;
+        // Staff may have switched a dish off since these were picked.
+        if (cached != null && cached.items().stream().allMatch(p -> onSale(p.menuItemId()))) return cached;
         Picks result = null;
         if (ai.enabled()) {
             try {
@@ -314,8 +315,14 @@ public class AiService {
                 .ifPresent(fav -> {
                     picks.removeIf(p -> p.menuItemId().equals(fav.getKey()));
                     picks.add(0, new Pick(fav.getKey(), "Your usual, one tap away", "طلبك المعتاد بكبسة"));
-                    while (picks.size() > 3) picks.remove(picks.size() - 1);
                 });
+        picks.removeIf(p -> !onSale(p.menuItemId()));
+        // Sold-out picks make room for the most loved dishes that are still on.
+        available().stream().sorted(Comparator.comparing((MenuItem m) -> !m.popular()))
+                .filter(m -> picks.stream().noneMatch(p -> p.menuItemId().equals(m.id())))
+                .limit(Math.max(0, 3 - picks.size())).toList()
+                .forEach(m -> picks.add(new Pick(m.id(), "Always a good idea", "دايمًا اختيار موفق")));
+        while (picks.size() > 3) picks.remove(picks.size() - 1);
         Bilingual title = switch (part) {
             case "morning" -> new Bilingual("Good morning picks", "صباحك سكر");
             case "midday" -> new Bilingual("Lunch, sorted", "الغدا جاهز");
@@ -323,6 +330,10 @@ public class AiService {
             default -> new Bilingual("Tonight's picks", "اختيارات الليلة");
         };
         return new Picks(title.en(), title.ar(), picks, "rules");
+    }
+
+    private boolean onSale(String itemId) {
+        return catalog.item(itemId).filter(m -> !m.soldOut()).isPresent();
     }
 
     /** The assistant never suggests items staff marked as sold out. */

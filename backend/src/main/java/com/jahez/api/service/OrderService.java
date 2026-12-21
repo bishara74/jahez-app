@@ -137,7 +137,7 @@ public class OrderService {
                 payments.pay(order, method == null ? PaymentMethod.CASH : method, cardToken);
             } catch (PaymentException e) {
                 if (redeemPoints > 0) {
-                    loyalty.earn(customerId, redeemPoints, "Refund for " + id, "استرداد للطلب " + id);
+                    loyalty.refund(customerId, redeemPoints, "Refund for " + id, "استرداد للطلب " + id);
                 }
                 throw e;
             }
@@ -162,9 +162,7 @@ public class OrderService {
         if (o.getFulfillment() != Fulfillment.PICKUP || o.getStatus() != OrderStatus.READY)
             throw new BadRequestException("Order is not ready for pickup");
         o.setStatus(OrderStatus.PICKED_UP, clock.instant());
-        if (payments != null) payments.handedOver(o);
-        save(o);
-        credit(o);
+        complete(o);
         return o;
     }
 
@@ -177,10 +175,11 @@ public class OrderService {
     private Order cancelNow(Order o) {
         o.setStatus(OrderStatus.CANCELLED, clock.instant());
         if (payments != null) payments.cancelled(o);
-        save(o);
+        store.saveStatus(o);
         if (o.getPointsRedeemed() > 0) {
-            loyalty.earn(o.getCustomerId(), o.getPointsRedeemed(), "Refund for " + o.getId(), "استرداد للطلب " + o.getId());
+            loyalty.refund(o.getCustomerId(), o.getPointsRedeemed(), "Refund for " + o.getId(), "استرداد للطلب " + o.getId());
         }
+        publish(o);
         return o;
     }
 
@@ -270,10 +269,8 @@ public class OrderService {
             throw new BadRequestException("Order " + id + " isn't yours to deliver");
         }
         o.setStatus(OrderStatus.DELIVERED, clock.instant());
-        if (payments != null) payments.handedOver(o);
-        save(o);
+        complete(o);
         shared.remove(id);
-        credit(o);
         return o;
     }
 
@@ -322,6 +319,14 @@ public class OrderService {
                 // A dropped socket or a failed inbox write must never undo an order change.
             }
         }
+    }
+
+    /** The customer has the food: settle cash and credit points, then tell open apps, which re-read the balance. */
+    private void complete(Order o) {
+        if (payments != null) payments.handedOver(o);
+        store.saveStatus(o);
+        credit(o);
+        publish(o);
     }
 
     private void credit(Order o) {
@@ -407,10 +412,8 @@ public class OrderService {
                 Duration limit = o.getDriverUserId() == null ? drive : drive.plus(DRIVER_GRACE);
                 if (!now.isBefore(o.getDeliveryStartedAt().plus(limit))) {
                     o.setStatus(OrderStatus.DELIVERED, now);
-                    if (payments != null) payments.handedOver(o);
-                    save(o);
+                    complete(o);
                     shared.remove(o.getId());
-                    credit(o);
                 }
             }
         }

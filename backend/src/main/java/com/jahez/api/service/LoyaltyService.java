@@ -70,8 +70,12 @@ public class LoyaltyService {
     }
 
     private void add(String customerId, int pts, String en, String ar, Instant at) {
+        add(customerId, pts, Math.max(pts, 0), en, ar, at);
+    }
+
+    private void add(String customerId, int pts, int lifetime, String en, String ar, Instant at) {
         db.sql("update customers set points = points + ?, lifetime = lifetime + ? where id = ?")
-                .params(pts, Math.max(pts, 0), customerId).update();
+                .params(pts, lifetime, customerId).update();
         db.sql("insert into loyalty_entries (customer_id, points, reason_en, reason_ar, created_at) values (?, ?, ?, ?, ?)")
                 .params(customerId, pts, en, ar, at.atOffset(ZoneOffset.UTC)).update();
     }
@@ -109,6 +113,13 @@ public class LoyaltyService {
     public synchronized void earn(String customerId, int points, String en, String ar) {
         balanceRow(customerId);
         if (points > 0) add(customerId, points, en, ar, Instant.now());
+    }
+
+    /** Gives back points spent on an order that fell through. They were earned before, so the tier doesn't move. */
+    @Transactional
+    public synchronized void refund(String customerId, int points, String en, String ar) {
+        balanceRow(customerId);
+        if (points > 0) add(customerId, points, 0, en, ar, Instant.now());
     }
 
     @Transactional
