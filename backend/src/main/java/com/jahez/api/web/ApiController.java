@@ -2,6 +2,7 @@ package com.jahez.api.web;
 
 import com.jahez.api.auth.CurrentUser;
 import com.jahez.api.model.*;
+import com.jahez.api.engage.RatingService;
 import com.jahez.api.payments.PaymentMethod;
 import com.jahez.api.service.CatalogService;
 import com.jahez.api.service.LoyaltyService;
@@ -27,7 +28,7 @@ public class ApiController {
 
     public record PlaceOrderRequest(@NotBlank String branchId, Fulfillment fulfillment,
                                     String addressId, @NotEmpty List<@Valid OrderLineRequest> items,
-                                    @Min(0) int redeemPoints, PaymentRequest payment) {}
+                                    @Min(0) int redeemPoints, PaymentRequest payment, String promoCode) {}
 
     /** How to pay. cardToken comes from the app's card form (never a card number). Missing means cash. */
     public record PaymentRequest(PaymentMethod method, String cardToken) {}
@@ -37,11 +38,13 @@ public class ApiController {
     private final CatalogService catalog;
     private final OrderService orders;
     private final LoyaltyService loyalty;
+    private final RatingService ratings;
 
-    public ApiController(CatalogService catalog, OrderService orders, LoyaltyService loyalty) {
+    public ApiController(CatalogService catalog, OrderService orders, LoyaltyService loyalty, RatingService ratings) {
         this.catalog = catalog;
         this.orders = orders;
         this.loyalty = loyalty;
+        this.ratings = ratings;
     }
 
     @GetMapping("/health")
@@ -70,7 +73,7 @@ public class ApiController {
         PaymentMethod method = req.payment() == null || req.payment().method() == null
                 ? PaymentMethod.CASH : req.payment().method();
         return orders.place(customer, req.branchId(), req.fulfillment(), req.addressId(), lines, req.redeemPoints(),
-                method, req.payment() == null ? null : req.payment().cardToken());
+                method, req.payment() == null ? null : req.payment().cardToken(), req.promoCode());
     }
 
     /** Called when the customer returns from the card provider's page. */
@@ -82,14 +85,21 @@ public class ApiController {
 
     @GetMapping("/orders")
     public List<Order> myOrders(@AuthenticationPrincipal Jwt jwt) {
-        return orders.forCustomer(CurrentUser.of(jwt).id());
+        return withRatings(orders.forCustomer(CurrentUser.of(jwt).id()));
     }
 
     /** Loads an order the signed-in user may see. */
     private Order visible(Jwt jwt, String id) {
         Order o = orders.get(id);
         CurrentUser.of(jwt).mustOwn(o.getCustomerId(), "Order");
+        withRatings(List.of(o));
         return o;
+    }
+
+    private List<Order> withRatings(List<Order> list) {
+        Map<String, Integer> stars = ratings.starsFor(list.stream().map(Order::getId).toList());
+        list.forEach(o -> o.setRating(stars.get(o.getId())));
+        return list;
     }
 
     @GetMapping("/orders/{id}")

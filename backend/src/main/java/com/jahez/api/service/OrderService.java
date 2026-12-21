@@ -48,7 +48,8 @@ public class OrderService {
     private final Clock clock;
     private final OrderStore store;
     private final DriverUpdates updates;
-    private OrderEvents events = OrderEvents.NONE;
+    private List<OrderEvents> events = List.of();
+    private com.jahez.api.engage.PromoService promos;
     /** Null in plain unit tests: every order is then cash. */
     private PaymentService payments;
     /** Lets the once-a-second simulator skip the database when nothing is in progress. */
@@ -82,11 +83,12 @@ public class OrderService {
 
     public Order place(String customerId, String branchId, Fulfillment fulfillment, String addressId,
                        List<LineRequest> requested, int redeemPoints) {
-        return place(customerId, branchId, fulfillment, addressId, requested, redeemPoints, PaymentMethod.CASH, null);
+        return place(customerId, branchId, fulfillment, addressId, requested, redeemPoints, PaymentMethod.CASH, null, null);
     }
 
     public synchronized Order place(String customerId, String branchId, Fulfillment fulfillment, String addressId,
-                       List<LineRequest> requested, int redeemPoints, PaymentMethod method, String cardToken) {
+                       List<LineRequest> requested, int redeemPoints, PaymentMethod method, String cardToken,
+                       String promoCode) {
         if (requested == null || requested.isEmpty()) throw new BadRequestException("Order has no items");
         if (!catalog.branchExists(branchId)) throw new BadRequestException("Unknown branch: " + branchId);
         if (fulfillment == null) fulfillment = Fulfillment.PICKUP;
@@ -112,7 +114,12 @@ public class OrderService {
         if (discount.compareTo(subtotal) > 0) throw new BadRequestException("Discount is larger than the order");
         BigDecimal food = subtotal.subtract(discount);
         BigDecimal fee = fulfillment == Fulfillment.DELIVERY ? DELIVERY_FEE : BigDecimal.ZERO;
-        BigDecimal total = food.add(fee).setScale(2, RoundingMode.HALF_UP);
+        com.jahez.api.engage.PromoService.Quote promo = promoCode == null || promoCode.isBlank() || promos == null
+                ? null : promos.quote(customerId, promoCode, subtotal, food, fulfillment, fee);
+        BigDecimal promoOff = promo == null ? BigDecimal.ZERO : promo.discount();
+        if (promo != null) food = food.subtract(promo.foodPart());
+        BigDecimal total = food.add(fee).subtract(promoOff.subtract(promo == null ? BigDecimal.ZERO : promo.foodPart()))
+                .setScale(2, RoundingMode.HALF_UP);
         int earned = food.multiply(BigDecimal.valueOf(pointsPerShekel)).intValue(); // no points on the fee
 
         int seq = store.nextSeq();
@@ -124,6 +131,7 @@ public class OrderService {
                 fulfillment == Fulfillment.DELIVERY ? addressId : null, lines,
                 subtotal.setScale(2, RoundingMode.HALF_UP), discount.setScale(2, RoundingMode.HALF_UP),
                 fee.setScale(2, RoundingMode.HALF_UP), total, redeemPoints, earned, clock.instant());
+        if (promo != null) order.withPromo(promo.code(), promoOff);
         if (payments != null) {
             try {
                 payments.pay(order, method == null ? PaymentMethod.CASH : method, cardToken);
@@ -276,10 +284,12 @@ public class OrderService {
             throw new BadRequestException("Order " + id + " isn't yours to deliver");
         }
         shared.put(id, new SharedLocation(point, clock.instant()));
-        try {
-            events.driverLocation(o, point);
-        } catch (RuntimeException e) {
-            // Best effort; tracking still answers from the shared map.
+        for (OrderEvents e : events) {
+            try {
+                e.driverLocation(o, point);
+            } catch (RuntimeException ex) {
+                // Best effort; tracking still answers from the shared map.
+            }
         }
     }
 
@@ -289,8 +299,13 @@ public class OrderService {
     }
 
     @Autowired(required = false)
-    public void setEvents(OrderEvents events) {
-        this.events = events == null ? OrderEvents.NONE : events;
+    public void setEvents(List<OrderEvents> events) {
+        this.events = events == null ? List.of() : List.copyOf(events);
+    }
+
+    @Autowired(required = false)
+    public void setPromos(com.jahez.api.engage.PromoService promos) {
+        this.promos = promos;
     }
 
     /** Persists a status change and tells open apps about it. */
@@ -300,10 +315,12 @@ public class OrderService {
     }
 
     private void publish(Order o) {
-        try {
-            events.changed(o);
-        } catch (RuntimeException e) {
-            // A dropped socket must never undo an order change.
+        for (OrderEvents e : events) {
+            try {
+                e.changed(o);
+            } catch (RuntimeException ex) {
+                // A dropped socket or a failed inbox write must never undo an order change.
+            }
         }
     }
 

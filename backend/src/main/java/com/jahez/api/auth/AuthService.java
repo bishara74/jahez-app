@@ -1,5 +1,6 @@
 package com.jahez.api.auth;
 
+import com.jahez.api.engage.NotificationService;
 import com.jahez.api.service.LoyaltyService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -31,11 +32,12 @@ public class AuthService {
     private final LoyaltyService loyalty;
     private final Mailer mailer;
     private final JdbcClient db;
+    private final NotificationService notifications;
     private final String appUrl;
     private final Clock clock = Clock.systemUTC();
 
     public AuthService(UserStore users, TokenService tokens, PasswordEncoder passwords, GoogleVerifier google,
-                       LoyaltyService loyalty, Mailer mailer, JdbcClient db,
+                       LoyaltyService loyalty, Mailer mailer, JdbcClient db, NotificationService notifications,
                        @Value("${jahez.app-url:http://localhost:5000}") String appUrl) {
         this.users = users;
         this.tokens = tokens;
@@ -44,8 +46,17 @@ public class AuthService {
         this.loyalty = loyalty;
         this.mailer = mailer;
         this.db = db;
+        this.notifications = notifications;
         this.appUrl = appUrl.replaceAll("/+$", "");
         this.dummyHash = passwords.encode(UUID.randomUUID().toString());
+    }
+
+    private void welcome(String id, String name) {
+        try {
+            notifications.welcome(id, name);
+        } catch (RuntimeException ignored) {
+            // a missing welcome note must never block sign-up
+        }
     }
 
     static String normalizeEmail(String email) {
@@ -77,6 +88,7 @@ public class AuthService {
                 clock.instant());
         users.insert(u);
         loyalty.open(u.id(), u.name(), LoyaltyService.Start.WELCOME);
+        welcome(u.id(), u.name());
         return tokens.issue(u);
     }
 
@@ -115,6 +127,7 @@ public class AuthService {
                 p.sub(), Role.CUSTOMER, false, p.emailVerified(), clock.instant());
         users.insert(u);
         loyalty.open(u.id(), u.name(), LoyaltyService.Start.WELCOME);
+        welcome(u.id(), u.name());
         return tokens.issue(u);
     }
 
@@ -132,6 +145,7 @@ public class AuthService {
         User u = new User("demo-" + UUID.randomUUID(), null, name, null, null, r, true, false, clock.instant());
         users.insert(u);
         loyalty.open(u.id(), name, r == Role.CUSTOMER ? LoyaltyService.Start.DEMO_HISTORY : LoyaltyService.Start.EMPTY);
+        if (r == Role.CUSTOMER) welcome(u.id(), name);
         return tokens.issue(u);
     }
 

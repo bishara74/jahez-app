@@ -20,7 +20,7 @@ public class OrderStore {
 
     private static final String COLUMNS = "id, customer_id, branch_id, fulfillment, address_id, subtotal, discount, "
             + "delivery_fee, total, points_redeemed, points_earned, created_at, delivery_started_at, kitchen_manual, "
-            + "driver_user_id, driver_name, payment_method, payment_status, payment_ref, card_brand, card_last4";
+            + "driver_user_id, driver_name, payment_method, payment_status, payment_ref, card_brand, card_last4, promo_code, promo_discount";
 
     private final JdbcClient db;
 
@@ -46,12 +46,13 @@ public class OrderStore {
     @Transactional
     public void insert(Order o, int seq) {
         db.sql("insert into orders (" + COLUMNS + ", seq, status) values "
-                        + "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                        + "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
                 .params(o.getId(), o.getCustomerId(), o.getBranchId(), o.getFulfillment().name(), o.getAddressId(),
                         o.getSubtotal(), o.getDiscount(), o.getDeliveryFee(), o.getTotal(), o.getPointsRedeemed(),
                         o.getPointsEarned(), ts(o.getCreatedAt()), ts(o.getDeliveryStartedAt()), o.isKitchenManual(),
                         o.getDriverUserId(), o.getDriverName(), o.getPaymentMethod().name(),
-                        o.getPaymentStatus().name(), o.getPaymentRef(), o.getCardBrand(), o.getCardLast4(), seq,
+                        o.getPaymentStatus().name(), o.getPaymentRef(), o.getCardBrand(), o.getCardLast4(),
+                        o.getPromoCode(), o.getPromoDiscount(), seq,
                         o.getStatus().name())
                 .update();
         List<OrderLine> lines = o.getLines();
@@ -134,7 +135,8 @@ public class OrderStore {
                        java.math.BigDecimal subtotal, java.math.BigDecimal discount, java.math.BigDecimal fee,
                        java.math.BigDecimal total, int redeemed, int earned, Instant createdAt, Instant started,
                        boolean manual, String driverUserId, String driverName, String payMethod, String payStatus,
-                       String payRef, String cardBrand, String cardLast4) {}
+                       String payRef, String cardBrand, String cardLast4, String promoCode,
+                       java.math.BigDecimal promoDiscount) {}
 
     private List<Order> load(String sql, Object... params) {
         List<Row> rows = db.sql(sql).params(params).query((rs, n) -> new Row(
@@ -145,7 +147,7 @@ public class OrderStore {
                 instant(rs, "created_at"), instant(rs, "delivery_started_at"), rs.getBoolean("kitchen_manual"),
                 rs.getString("driver_user_id"), rs.getString("driver_name"), rs.getString("payment_method"),
                 rs.getString("payment_status"), rs.getString("payment_ref"), rs.getString("card_brand"),
-                rs.getString("card_last4"))).list();
+                rs.getString("card_last4"), rs.getString("promo_code"), rs.getBigDecimal("promo_discount"))).list();
         if (rows.isEmpty()) return List.of();
 
         List<String> ids = rows.stream().map(Row::id).toList();
@@ -170,6 +172,7 @@ public class OrderStore {
                 r.earned(), r.createdAt(), events.getOrDefault(r.id(), List.of()), r.started())
                 .withAssignments(r.manual(), r.driverUserId(), r.driverName())
                 .withPayment(PaymentMethod.valueOf(r.payMethod()), PaymentStatus.valueOf(r.payStatus()), r.payRef(),
-                        r.cardBrand(), r.cardLast4())).toList();
+                        r.cardBrand(), r.cardLast4())
+                .withPromo(r.promoCode(), r.promoDiscount())).toList();
     }
 }

@@ -36,6 +36,10 @@ public class Order {
     private String paymentRef;
     private String cardBrand;
     private String cardLast4;
+    private String promoCode;
+    private BigDecimal promoDiscount = BigDecimal.ZERO;
+    /** Stars the customer gave, once rated. */
+    private Integer rating;
     /** Only right after placing a hosted-checkout card order: where the customer pays. Not stored. */
     private String paymentUrl;
 
@@ -108,6 +112,24 @@ public class Order {
         this.cardLast4 = last4;
         return this;
     }
+
+    public Order withPromo(String code, BigDecimal discount) {
+        this.promoCode = code;
+        this.promoDiscount = discount == null ? BigDecimal.ZERO : discount;
+        return this;
+    }
+
+    public void setRating(Integer stars) { this.rating = stars; }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public String getPromoCode() { return promoCode; }
+    public BigDecimal getPromoDiscount() { return promoDiscount; }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public Integer getRating() { return rating; }
+
+    @JsonIgnore
+    public boolean isDelivery() { return fulfillment == Fulfillment.DELIVERY; }
 
     public void setPaymentStatus(PaymentStatus status) { this.paymentStatus = status; }
 

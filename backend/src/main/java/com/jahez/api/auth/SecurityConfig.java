@@ -46,7 +46,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/health", "/ws", "/error", "/v3/api-docs/**", "/swagger-ui/**",
                                 "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/brands", "/api/branches", "/api/menu", "/api/menu/**",
-                                "/api/addresses", "/api/rewards", "/api/ai").permitAll()
+                                "/api/addresses", "/api/rewards", "/api/ai", "/api/ratings", "/api/promos").permitAll()
                         .requestMatchers("/api/auth/logout-all").authenticated()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/staff/**").hasAnyRole("STAFF", "ADMIN")
