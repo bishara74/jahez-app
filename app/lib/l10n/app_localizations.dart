@@ -652,6 +652,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New chat'**
   String get newChat;
+
+  /// No description provided for @askTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it'**
+  String get askTry;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

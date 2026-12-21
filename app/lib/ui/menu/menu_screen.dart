@@ -421,7 +421,7 @@ class _AskBarState extends State<_AskBar> {
               ),
               TextButton(
                 onPressed: () => showAssistant(context, prompt: example),
-                child: Text(l.send),
+                child: Text(l.askTry),
               ),
             ],
           ),

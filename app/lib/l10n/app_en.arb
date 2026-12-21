@@ -236,5 +236,6 @@
   "assistantError": "I couldn't answer that just now. Try again?",
   "picksByAi": "Chosen by AI from your orders and the time of day",
   "picksByRules": "Based on your orders and the time of day",
-  "newChat": "New chat"
+  "newChat": "New chat",
+  "askTry": "Try it"
 }

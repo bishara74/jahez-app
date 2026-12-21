@@ -331,4 +331,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newChat => 'New chat';
+
+  @override
+  String get askTry => 'Try it';
 }

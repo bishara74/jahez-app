@@ -221,7 +221,8 @@ class _AssistantPanelState extends State<AssistantPanel> {
                   tooltip: l.send,
                   onPressed: _busy ? null : () => _send(_input.text),
                   style: IconButton.styleFrom(backgroundColor: Jz.ink, minimumSize: const Size(52, 52)),
-                  icon: Icon(context.isArabic ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded),
+                  // Mirrors itself in right-to-left layouts.
+                  icon: const Icon(Icons.arrow_forward_rounded),
                 ),
               ],
             ),
@@ -322,10 +323,12 @@ class _AssistantBubble extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: AnimatedSwitcher(
-                  duration: Jz.motion(context, 250),
+              AnimatedSwitcher(
+                duration: Jz.motion(context, 250),
+                layoutBuilder: (current, previous) => Stack(children: [...previous, ?current]),
+                child: SizedBox(
+                  key: ValueKey(added),
+                  width: double.infinity,
                   child: added
                       ? OutlinedButton.icon(
                           key: const ValueKey('added'),

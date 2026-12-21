@@ -338,4 +338,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get newChat => 'محادثة جديدة';
+
+  @override
+  String get askTry => 'جرّب';
 }
