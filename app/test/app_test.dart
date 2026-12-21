@@ -87,10 +87,21 @@ void main() {
   group('CartModel', () {
     test('caps redeemable points by balance and subtotal', () {
       final cart = CartModel()
-        ..add(const MenuItem(
-          id: 'x', brandId: 'b', category: 'c', nameEn: 'X', nameAr: 'X', descriptionEn: '', descriptionAr: '',
-          price: 12, emoji: '🍋', calories: 1, popular: false,
-        ));
+        ..add(
+          const MenuItem(
+            id: 'x',
+            brandId: 'b',
+            category: 'c',
+            nameEn: 'X',
+            nameAr: 'X',
+            descriptionEn: '',
+            descriptionAr: '',
+            price: 12,
+            emoji: '🍋',
+            calories: 1,
+            popular: false,
+          ),
+        );
       expect(cart.maxRedeemable(5000), 1200);
       expect(cart.maxRedeemable(450), 400);
     });
@@ -100,11 +111,16 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     final repo = JahezRepository(api: DemoService(), demo: DemoService(), forceDemo: true);
     await tester.runAsync(repo.load);
-    await tester.pumpWidget(MultiProvider(providers: [
-      ChangeNotifierProvider(create: (_) => AppSettings()),
-      ChangeNotifierProvider(create: (_) => CartModel()),
-      ChangeNotifierProvider.value(value: repo),
-    ], child: const JahezApp()));
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => AppSettings()),
+          ChangeNotifierProvider(create: (_) => CartModel()),
+          ChangeNotifierProvider.value(value: repo),
+        ],
+        child: const JahezApp(),
+      ),
+    );
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('Musakhan Roll'), findsOneWidget);
     await tester.tap(find.text('العربية'));

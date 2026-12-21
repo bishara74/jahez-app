@@ -1,4 +1,4 @@
--- Runs on every start; safe to repeat. Works on PostgreSQL (Neon) and H2.
+-- V1: the original schema (customers, loyalty, orders). Flyway baselines existing Neon databases at this version.
 create table if not exists customers (
     id        varchar(64)  primary key,
     name      varchar(100) not null,
