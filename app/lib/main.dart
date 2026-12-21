@@ -49,7 +49,7 @@ Future<void> main() async {
   final app = MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => AppSettings()),
-      ChangeNotifierProvider(create: (_) => CartModel()),
+      ChangeNotifierProvider(create: (_) => CartModel(session: session)),
       ChangeNotifierProvider.value(value: session),
       Provider.value(value: RoleApi(api)),
       Provider.value(value: live),

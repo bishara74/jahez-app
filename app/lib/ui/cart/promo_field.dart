@@ -25,6 +25,9 @@ class _PromoFieldState extends State<PromoField> {
   String? _error;
   String? _basis;
 
+  /// Counts checks, so a slow answer for an older bag is ignored.
+  int _checks = 0;
+
   @override
   void initState() {
     super.initState();
@@ -53,18 +56,23 @@ class _PromoFieldState extends State<PromoField> {
     if (code.isEmpty) return;
     final cart = widget.cart;
     final repo = context.read<JahezRepository>();
+    final basis = cart.promoBasis;
+    final check = ++_checks;
+    // The bag changed while this was in flight: a newer check has the right answer.
+    bool stale() => !mounted || check != _checks || cart.isEmpty;
     setState(() {
       _checking = true;
       _error = null;
     });
     try {
       final quote = await repo.checkPromo(code, cart.subtotal, cart.redeemPoints, cart.fulfillment);
-      if (!mounted) return;
+      if (stale()) return;
+      if (basis != cart.promoBasis) return await _apply(code, quiet: quiet);
       cart.setPromo(code, quote);
       _controller.text = code;
       setState(() => _open = false);
     } catch (e) {
-      if (!mounted) return;
+      if (stale()) return;
       // The code stopped applying (say the bag dropped under the minimum): take it off and say why.
       cart.setPromo(null, null);
       setState(() {
@@ -73,7 +81,7 @@ class _PromoFieldState extends State<PromoField> {
       });
       if (quiet) _controller.text = code;
     } finally {
-      if (mounted) setState(() => _checking = false);
+      if (mounted && check == _checks) setState(() => _checking = false);
     }
   }
 
@@ -145,16 +153,20 @@ class _PromoFieldState extends State<PromoField> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: TextField(
-                controller: _controller,
-                textCapitalization: TextCapitalization.characters,
-                textInputAction: TextInputAction.done,
-                onSubmitted: _apply,
-                decoration: InputDecoration(
-                  hintText: l.promoHint,
-                  errorText: _error,
-                  isDense: true,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(Jz.radiusSm)),
+              // A node of its own: merged with the title, the field would hide Apply and the codes from screen readers.
+              child: Semantics(
+                container: true,
+                child: TextField(
+                  controller: _controller,
+                  textCapitalization: TextCapitalization.characters,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: _apply,
+                  decoration: InputDecoration(
+                    hintText: l.promoHint,
+                    errorText: _error,
+                    isDense: true,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(Jz.radiusSm)),
+                  ),
                 ),
               ),
             ),

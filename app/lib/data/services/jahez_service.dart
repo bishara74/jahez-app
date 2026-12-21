@@ -57,8 +57,9 @@ abstract interface class JahezService {
 
 /// Thrown when the server answered with an error the user should see.
 class ApiException implements Exception {
-  ApiException(this.message);
+  ApiException(this.message, [this.statusCode]);
   final String message;
+  final int? statusCode;
   @override
   String toString() => message;
 }

@@ -84,9 +84,10 @@ class DemoService implements JahezService {
     );
   }
 
-  void _add(int points, String en, String ar) {
+  void _add(int points, String en, String ar, {bool refund = false}) {
     _points += points;
-    if (points > 0) _lifetime += points;
+    // Refunded points were earned before, so they don't move the tier.
+    if (points > 0 && !refund) _lifetime += points;
     _history.insert(0, LoyaltyEntry(points: points, reasonEn: en, reasonAr: ar, at: DateTime.now()));
   }
 
@@ -525,7 +526,7 @@ class DemoService implements JahezService {
     if (_current(d).status != OrderStatus.placed) throw ApiException('Only new orders can be cancelled');
     d.manual = OrderStatus.cancelled;
     final refund = (d.order.discount * 100).round();
-    if (refund > 0) _add(refund, 'Refund for $id', 'استرداد للطلب $id');
+    if (refund > 0) _add(refund, 'Refund for $id', 'استرداد للطلب $id', refund: true);
     return _current(d);
   }
 

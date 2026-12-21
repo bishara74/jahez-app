@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../config/page_url.dart';
 import '../services/jahez_service.dart';
 import 'auth_models.dart';
 
@@ -61,6 +62,7 @@ class AuthSession extends ChangeNotifier {
     if (res.statusCode >= 200 && res.statusCode < 300) return decoded is Map<String, dynamic> ? decoded : null;
     throw ApiException(
       decoded is Map && decoded['error'] is String ? decoded['error'] as String : 'HTTP ${res.statusCode}',
+      res.statusCode,
     );
   }
 
@@ -126,7 +128,9 @@ class AuthSession extends ChangeNotifier {
       final json = await _post('/auth/refresh', {'refreshToken': token}, timeout: timeout);
       await _accept(AuthTokens.fromJson(json!));
       return true;
-    } on ApiException {
+    } on ApiException catch (e) {
+      // Only a refusal ends the session. A busy or broken server (429, 5xx) says nothing about the token.
+      if (e.statusCode != 400 && e.statusCode != 401 && e.statusCode != 403) rethrow;
       await _clear();
       return false;
     }
@@ -200,12 +204,15 @@ class AuthSession extends ChangeNotifier {
   Future<void> forgotPassword(String email) => _post('/auth/forgot', {'email': email});
 
   Future<void> resetPassword(String token, String password) async {
-    await _accept(AuthTokens.fromJson((await _post('/auth/reset', {'token': token, 'password': password}))!));
+    final json = await _post('/auth/reset', {'token': token, 'password': password});
     resetToken = null;
+    clearPageQuery();
+    await _accept(AuthTokens.fromJson(json!));
   }
 
   void dismissReset() {
     resetToken = null;
+    clearPageQuery();
     notifyListeners();
   }
 

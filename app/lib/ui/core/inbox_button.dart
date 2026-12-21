@@ -20,6 +20,7 @@ class InboxButton extends StatelessWidget {
       button: true,
       label: l.inboxUnread(unread),
       excludeSemantics: true,
+      onTap: () => showInbox(context),
       child: IconButton(
         tooltip: l.inboxTitle,
         onPressed: () => showInbox(context),

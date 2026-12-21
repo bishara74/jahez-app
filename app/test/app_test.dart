@@ -29,6 +29,19 @@ void main() {
     });
   });
 
+  group('DemoService cancel', () {
+    test('gives points back without counting them as newly earned', () async {
+      final demo = DemoService();
+      final before = await demo.loyalty('demo');
+      final order = await demo.placeOrder('demo', 'rmh-center', const [CartLineRequest('zt-latte', 2)], 300);
+      expect((await demo.loyalty('demo')).points, before.points - 300);
+      expect((await demo.cancel(order.id)).status, OrderStatus.cancelled);
+      final after = await demo.loyalty('demo');
+      expect(after.points, before.points);
+      expect(after.lifetimePoints, before.lifetimePoints);
+    });
+  });
+
   group('DemoService delivery', () {
     test('driver drives the route and delivery credits points', () async {
       final demo = DemoService(step: const Duration(milliseconds: 30), drive: const Duration(milliseconds: 120));
