@@ -42,8 +42,13 @@ public class AuthController {
         this.mailer = mailer;
     }
 
-    /** Render's proxy puts the caller's address first in X-Forwarded-For. */
+    /**
+     * The caller's address, for rate limits. Render sits behind Cloudflare, which sets CF-Connecting-IP itself;
+     * X-Forwarded-For keeps whatever the caller sent in front, so it is only the fallback.
+     */
     static String ip(HttpServletRequest req) {
+        String cf = req.getHeader("CF-Connecting-IP");
+        if (cf != null && !cf.isBlank()) return cf.trim();
         String f = req.getHeader("X-Forwarded-For");
         return f == null || f.isBlank() ? req.getRemoteAddr() : f.split(",")[0].trim();
     }

@@ -126,8 +126,12 @@ public final class MenuRules {
     /** Picks up to three different items that fit the budget, quantity = people. */
     public static LinkedHashMap<MenuItem, Integer> bag(List<MenuItem> menu, Wish w) {
         List<MenuItem> c = candidates(menu, w);
-        boolean fallback = c.isEmpty();
-        if (fallback) c = candidates(menu, new Wish(w.budget(), w.people(), Set.of()));
+        if (c.isEmpty()) {
+            // Widen the kind of dish, but never drop a diet or brand they asked for.
+            Set<String> filters = new LinkedHashSet<>(w.intents());
+            filters.retainAll(FILTERS);
+            c = candidates(menu, new Wish(w.budget(), w.people(), filters));
+        }
         LinkedHashMap<MenuItem, Integer> bag = new LinkedHashMap<>();
         BigDecimal left = w.budget();
         Set<String> categories = new HashSet<>();

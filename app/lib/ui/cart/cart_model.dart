@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../data/auth/auth_session.dart';
 import '../../data/models/models.dart';
 
 class CartLine {
@@ -29,8 +31,37 @@ class CartModel extends ChangeNotifier {
   static const deliveryFeeAmount = 8.0;
   static const _cardKey = 'jahez.card';
 
-  CartModel() {
+  /// The server takes at most this many of one dish per order.
+  static const maxPerItem = 20;
+
+  /// With a [session], the bag and saved card are forgotten when that person signs out,
+  /// so the next one on this device doesn't inherit them.
+  CartModel({this._session}) {
     _loadCard();
+    _userId = _session?.user?.id;
+    _session?.addListener(_onSession);
+  }
+
+  final AuthSession? _session;
+  String? _userId;
+
+  void _onSession() {
+    final id = _session!.user?.id;
+    if (id == _userId) return;
+    final someoneLeft = _userId != null;
+    _userId = id;
+    if (!someoneLeft) return;
+    clear();
+    branchId = null;
+    addressId = null;
+    fulfillment = Fulfillment.pickup;
+    removeCard();
+  }
+
+  @override
+  void dispose() {
+    _session?.removeListener(_onSession);
+    super.dispose();
   }
 
   Future<void> _loadCard() async {
@@ -115,9 +146,9 @@ class CartModel extends ChangeNotifier {
   void add(MenuItem item, [int quantity = 1]) {
     final existing = _lines.where((l) => l.item.id == item.id).firstOrNull;
     if (existing != null) {
-      existing.quantity += quantity;
+      existing.quantity = min(existing.quantity + quantity, maxPerItem);
     } else {
-      _lines.add(CartLine(item, quantity));
+      _lines.add(CartLine(item, min(quantity, maxPerItem)));
     }
     notifyListeners();
   }
@@ -126,7 +157,7 @@ class CartModel extends ChangeNotifier {
     if (quantity <= 0) {
       _lines.remove(line);
     } else {
-      line.quantity = quantity;
+      line.quantity = min(quantity, maxPerItem);
     }
     _clampRedeem();
     notifyListeners();

@@ -56,16 +56,19 @@ class LiveSocket {
 
   Future<void> _connect() async {
     _retry?.cancel();
-    final token = await session.accessToken();
-    if (token == null || _userId == null) return;
+    final forUser = _userId;
     try {
+      // Throws when the server can't be reached; that must count as a drop, or we'd never try again.
+      final token = await session.accessToken();
+      if (token == null || forUser == null || _userId != forUser) return;
       final ch = WebSocketChannel.connect(_url);
       _channel = ch;
       await ch.ready.timeout(const Duration(seconds: 20));
+      if (_channel != ch) return; // signed out, or someone else signed in, while connecting
       ch.sink.add(jsonEncode({'type': 'auth', 'token': token}));
       _sub = ch.stream.listen(_onMessage, onDone: _dropped, onError: (_) => _dropped(), cancelOnError: true);
     } catch (_) {
-      _dropped();
+      if (_userId == forUser) _dropped();
     }
   }
 
@@ -100,6 +103,7 @@ class LiveSocket {
     // 1s, 2s, 4s ... up to 30s, with jitter so a server restart isn't hit by every app at once.
     final base = min(30, 1 << min(_attempt, 5));
     _attempt++;
+    _retry?.cancel();
     _retry = Timer(Duration(milliseconds: base * 1000 + Random().nextInt(700)), _connect);
   }
 

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../config/page_url.dart';
 import '../data/repositories/jahez_repository.dart';
 import '../l10n/app_localizations.dart';
 import 'cart/cart_model.dart';
@@ -34,6 +35,7 @@ class _ShellState extends State<Shell> {
     final id = _returningFrom;
     if (id == null || context.read<JahezRepository>().state != LoadState.ready) return;
     _returningFrom = null;
+    clearPageQuery();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         await context.read<JahezRepository>().confirmPayment(id);
@@ -178,38 +180,42 @@ class _CartBar extends StatelessWidget {
       right: 0,
       bottom: 16,
       child: Center(
-        child: AnimatedSlide(
-          offset: cart.isEmpty ? const Offset(0, 2) : Offset.zero,
-          duration: Jz.motion(context, 380),
-          curve: Curves.easeOutCubic,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Material(
-                color: Jz.ink,
-                elevation: 6,
-                shadowColor: Jz.ink.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(Jz.radiusMd),
-                child: InkWell(
+        // Off screen while the bag is empty, so screen readers should skip it too.
+        child: ExcludeSemantics(
+          excluding: cart.isEmpty,
+          child: AnimatedSlide(
+            offset: cart.isEmpty ? const Offset(0, 2) : Offset.zero,
+            duration: Jz.motion(context, 380),
+            curve: Curves.easeOutCubic,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Material(
+                  color: Jz.ink,
+                  elevation: 6,
+                  shadowColor: Jz.ink.withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(Jz.radiusMd),
-                  onTap: cart.isEmpty ? null : onOpen,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                    child: Row(
-                      children: [
-                        Text(
-                          l.viewOrder,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(l.items(cart.count), style: const TextStyle(color: Colors.white70)),
-                        const Spacer(),
-                        Text(
-                          shekels(cart.total),
-                          style: const TextStyle(color: Jz.saffron, fontWeight: FontWeight.w700, fontSize: 16),
-                        ),
-                      ],
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(Jz.radiusMd),
+                    onTap: cart.isEmpty ? null : onOpen,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                      child: Row(
+                        children: [
+                          Text(
+                            l.viewOrder,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(l.items(cart.count), style: const TextStyle(color: Colors.white70)),
+                          const Spacer(),
+                          Text(
+                            shekels(cart.total),
+                            style: const TextStyle(color: Jz.saffron, fontWeight: FontWeight.w700, fontSize: 16),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

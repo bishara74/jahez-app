@@ -48,7 +48,7 @@ class ApiService implements JahezService {
     final body = res.body.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
     if (res.statusCode >= 200 && res.statusCode < 300) return body;
     final message = body is Map && body['error'] is String ? body['error'] as String : 'HTTP ${res.statusCode}';
-    throw ApiException(message);
+    throw ApiException(message, res.statusCode);
   }
 
   List<T> _list<T>(dynamic json, T Function(Map<String, dynamic>) f) =>

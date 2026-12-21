@@ -136,7 +136,8 @@ class AuthFlowTest {
         when(google.verify("tok-link")).thenReturn(new GoogleVerifier.Profile("g-2", email, true, "Sami"));
         JsonNode linked = body(send(post("/api/auth/google"), Map.of("idToken", "tok-link"), null));
         assertThat(linked.at("/user/id").asText()).isEqualTo(pw.at("/user/id").asText());
-        assertThat(linked.at("/user/hasPassword").asBoolean()).isTrue();
+        // Nobody had proved they own that inbox until Google did, so the old password stops working.
+        assertThat(linked.at("/user/hasPassword").asBoolean()).isFalse();
     }
 
     @Test

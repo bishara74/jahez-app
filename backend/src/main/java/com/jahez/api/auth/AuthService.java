@@ -9,6 +9,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -65,7 +66,8 @@ public class AuthService {
 
     static void checkPassword(String password) {
         if (password == null || password.length() < 8) throw bad("Use at least 8 characters for your password.");
-        if (password.length() > 128) throw bad("That password is too long.");
+        // BCrypt reads at most 72 bytes.
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) throw bad("That password is too long.");
     }
 
     private static AuthException bad(String message) { return new AuthException(HttpStatus.BAD_REQUEST, message); }
@@ -79,7 +81,7 @@ public class AuthService {
     @Transactional
     public TokenService.Tokens register(String name, String email, String password) {
         String e = normalizeEmail(email);
-        if (!EMAIL.matcher(e).matches()) throw bad("That email doesn't look right.");
+        if (e.length() > 254 || !EMAIL.matcher(e).matches()) throw bad("That email doesn't look right.");
         checkPassword(password);
         if (users.byEmail(e).isPresent()) {
             throw new AuthException(HttpStatus.CONFLICT, "An account with this email already exists. Sign in instead.");
@@ -107,7 +109,8 @@ public class AuthService {
 
     /**
      * Signs in with Google: a known Google account signs in, a verified email that already has a password
-     * account gets Google linked to it, and anyone else gets a new account.
+     * account gets Google linked to it, and anyone else gets a new account. If that account never proved it owns
+     * the email, its password and sessions end: someone else may have signed up with the address first.
      */
     @Transactional
     public TokenService.Tokens google(String idToken) {
@@ -118,6 +121,10 @@ public class AuthService {
         if (!email.isEmpty() && p.emailVerified()) {
             var byEmail = users.byEmail(email);
             if (byEmail.isPresent()) {
+                if (!byEmail.get().emailVerified()) {
+                    users.setPassword(byEmail.get().id(), null);
+                    tokens.revokeAll(byEmail.get().id());
+                }
                 users.linkGoogle(byEmail.get().id(), p.sub());
                 return tokens.issue(users.byId(byEmail.get().id()).orElseThrow());
             }
@@ -214,6 +221,7 @@ public class AuthService {
         db.sql("update password_resets set used_at = ? where token_hash = ?").params(UserStore.utc(clock.instant()), h)
                 .update();
         users.setPassword(r.userId(), passwords.encode(password));
+        users.verifyEmail(r.userId()); // the link only went to that inbox
         tokens.revokeAll(r.userId());
         return tokens.issue(user(r.userId()));
     }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../cart/cart_model.dart';
 import 'fly_to_cart.dart';
 import 'tokens.dart';
@@ -26,6 +27,7 @@ class _CartButtonState extends State<CartButton> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final count = context.watch<CartModel>().count;
     if (count > _last && Jz.motion(context, 1) != Duration.zero) {
       // Wait for the flying emoji to land before popping.
@@ -36,7 +38,9 @@ class _CartButtonState extends State<CartButton> with SingleTickerProviderStateM
     _last = count;
     return Semantics(
       button: true,
-      label: 'Cart, $count items',
+      label: '${l.yourOrder}, ${l.items(count)}',
+      excludeSemantics: true,
+      onTap: widget.onPressed,
       child: AnimatedBuilder(
         animation: _bounce,
         builder: (context, child) {
@@ -50,7 +54,7 @@ class _CartButtonState extends State<CartButton> with SingleTickerProviderStateM
             IconButton.filled(
               key: cartButtonKey,
               onPressed: widget.onPressed,
-              tooltip: 'Cart',
+              tooltip: l.yourOrder,
               style: IconButton.styleFrom(backgroundColor: Jz.ink, minimumSize: const Size(48, 48)),
               icon: const Icon(Icons.shopping_bag_outlined, color: Colors.white),
             ),

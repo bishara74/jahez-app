@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -27,7 +28,7 @@ public class ApiController {
     public record OrderLineRequest(@NotBlank String menuItemId, @Min(1) int quantity) {}
 
     public record PlaceOrderRequest(@NotBlank String branchId, Fulfillment fulfillment,
-                                    String addressId, @NotEmpty List<@Valid OrderLineRequest> items,
+                                    String addressId, @NotEmpty List<@NotNull @Valid OrderLineRequest> items,
                                     @Min(0) int redeemPoints, PaymentRequest payment, String promoCode) {}
 
     /** How to pay. cardToken comes from the app's card form (never a card number). Missing means cash. */
@@ -79,7 +80,7 @@ public class ApiController {
     /** Called when the customer returns from the card provider's page. */
     @PostMapping("/orders/{id}/payment")
     public Order confirmPayment(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
-        visible(jwt, id);
+        mine(jwt, id);
         return orders.confirmPayment(id);
     }
 
@@ -94,6 +95,13 @@ public class ApiController {
         CurrentUser.of(jwt).mustOwn(o.getCustomerId(), "Order");
         withRatings(List.of(o));
         return o;
+    }
+
+    /** Paying, collecting and cancelling belong to the customer; staff and drivers have their own actions. */
+    private void mine(Jwt jwt, String id) {
+        if (!orders.get(id).getCustomerId().equals(CurrentUser.of(jwt).id())) {
+            throw new NotFoundException("Order not found");
+        }
     }
 
     private List<Order> withRatings(List<Order> list) {
@@ -116,13 +124,13 @@ public class ApiController {
 
     @PostMapping("/orders/{id}/pickup")
     public Order pickUp(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
-        visible(jwt, id);
+        mine(jwt, id);
         return orders.pickUp(id);
     }
 
     @PostMapping("/orders/{id}/cancel")
     public Order cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
-        visible(jwt, id);
+        mine(jwt, id);
         return orders.cancel(id);
     }
 

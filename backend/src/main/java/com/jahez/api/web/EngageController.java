@@ -63,7 +63,8 @@ public class EngageController {
     @PostMapping("/promos/check")
     public PromoService.Quote check(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody PromoCheck req) {
         Fulfillment f = req.fulfillment() == null ? Fulfillment.PICKUP : req.fulfillment();
-        BigDecimal food = req.subtotal().subtract(BigDecimal.valueOf(req.redeemPoints() / 100));
+        BigDecimal food = req.subtotal().subtract(BigDecimal.valueOf(req.redeemPoints() / 100))
+                .max(BigDecimal.ZERO);
         return promos.quote(CurrentUser.of(jwt).id(), req.code(), req.subtotal(), food, f,
                 f == Fulfillment.DELIVERY ? OrderService.DELIVERY_FEE : BigDecimal.ZERO);
     }

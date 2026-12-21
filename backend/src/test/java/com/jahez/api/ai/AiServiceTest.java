@@ -101,4 +101,12 @@ class AiServiceTest {
         assertThat(w.intents()).contains("meal");
         assertThat(MenuRules.read("حلو بأقل من ٢٠").budget()).isEqualByComparingTo("20");
     }
+
+    @Test
+    void aVeganRequestNeverGetsDairyWhenNoMainFits() {
+        // One of the app's own example prompts. No vegan main is light, so it widens the kind of dish, not the diet.
+        var reply = ai.chat(List.of(new AiService.ChatMessage("user", "a light vegan dinner")), "en");
+        assertThat(reply.items()).isNotEmpty().allMatch(l ->
+                catalog.item(l.menuItemId()).orElseThrow().tags().contains("vegan"));
+    }
 }
