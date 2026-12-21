@@ -1,0 +1,236 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Sumac';
+
+  @override
+  String greeting(String name) {
+    return 'Ahlan, $name';
+  }
+
+  @override
+  String get greetingSub => 'What are you craving today?';
+
+  @override
+  String get points => 'points';
+
+  @override
+  String pointsBalance(int points) {
+    return '$points points';
+  }
+
+  @override
+  String get tierGREEN => 'Green member';
+
+  @override
+  String get tierSILVER => 'Silver member';
+
+  @override
+  String get tierGOLD => 'Gold member';
+
+  @override
+  String toNextTier(int points, String tier) {
+    return '$points points to $tier';
+  }
+
+  @override
+  String get topTier => 'You\'re at the top tier';
+
+  @override
+  String get menuTab => 'Menu';
+
+  @override
+  String get ordersTab => 'Orders';
+
+  @override
+  String get rewardsTab => 'Rewards';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String addToOrder(String price) {
+    return 'Add to order ($price)';
+  }
+
+  @override
+  String kcal(int n) {
+    return '$n kcal';
+  }
+
+  @override
+  String get popular => 'Popular';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get yourOrder => 'Your order';
+
+  @override
+  String get cartEmpty => 'Your order is empty';
+
+  @override
+  String get cartEmptyHint => 'Pick something from the menu to get started.';
+
+  @override
+  String get pickupFrom => 'Pick up from';
+
+  @override
+  String get usePoints => 'Use points';
+
+  @override
+  String usePointsHint(int points) {
+    return 'Every 100 points takes ₪1 off. You have $points.';
+  }
+
+  @override
+  String get subtotal => 'Subtotal';
+
+  @override
+  String get discount => 'Points discount';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String earnPoints(int points) {
+    return 'You\'ll earn $points points when you pick it up';
+  }
+
+  @override
+  String get placeOrder => 'Place order';
+
+  @override
+  String get statusPLACED => 'Order received';
+
+  @override
+  String get statusPREPARING => 'Being prepared';
+
+  @override
+  String get statusREADY => 'Ready for pickup';
+
+  @override
+  String get statusPICKED_UP => 'Picked up';
+
+  @override
+  String get statusCANCELLED => 'Cancelled';
+
+  @override
+  String get hintPLACED => 'The kitchen has your order.';
+
+  @override
+  String get hintPREPARING => 'It\'s being made fresh right now.';
+
+  @override
+  String get hintREADY => 'Head to the counter and show this order number.';
+
+  @override
+  String get hintPICKED_UP => 'Enjoy your meal.';
+
+  @override
+  String get hintCANCELLED =>
+      'This order was cancelled. Any points you used were returned.';
+
+  @override
+  String get confirmPickup => 'I\'ve picked it up';
+
+  @override
+  String get cancelOrder => 'Cancel order';
+
+  @override
+  String pointsEarned(int points) {
+    return '+$points points';
+  }
+
+  @override
+  String get pointsEarnedSub => 'Added to your balance';
+
+  @override
+  String orderNumber(String id) {
+    return 'Order $id';
+  }
+
+  @override
+  String get noOrders => 'No orders yet';
+
+  @override
+  String get noOrdersHint =>
+      'Orders you place will show up here so you can track them.';
+
+  @override
+  String get browseMenu => 'Browse the menu';
+
+  @override
+  String get redeem => 'Redeem';
+
+  @override
+  String redeemedToast(String name) {
+    return 'Redeemed: $name. Show this screen at the counter.';
+  }
+
+  @override
+  String needMore(int points) {
+    return '$points more';
+  }
+
+  @override
+  String get pointsHistory => 'Points history';
+
+  @override
+  String get demoBanner =>
+      'Demo data: the server isn\'t reachable, so orders stay on this device.';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get errorLoad =>
+      'The menu didn\'t load. Check that the backend is running, then try again.';
+
+  @override
+  String get switchLanguage => 'العربية';
+
+  @override
+  String get trackOrder => 'Track order';
+
+  @override
+  String items(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String addedToOrder(String name) {
+    return '$name added';
+  }
+
+  @override
+  String get viewOrder => 'View order';
+
+  @override
+  String lifetime(int points) {
+    return '$points lifetime points';
+  }
+
+  @override
+  String get rewardsIntro =>
+      'Earn 10 points for every ₪1. Spend them here or at checkout.';
+}

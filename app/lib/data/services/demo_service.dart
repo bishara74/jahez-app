@@ -1,0 +1,172 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show rootBundle;
+
+import '../models/models.dart';
+import 'sumac_service.dart';
+
+/// In-memory stand-in for the Spring Boot API, so the deployed web demo keeps
+/// working when the backend is asleep or unreachable. It mirrors the server's
+/// rules: 10 points per ₪1, 100 points = ₪1 off, and the kitchen moves an
+/// order one step every [step].
+class DemoService implements SumacService {
+  DemoService({this.step = const Duration(seconds: 8)});
+
+  final Duration step;
+  Map<String, dynamic>? _catalog;
+  final List<_DemoOrder> _orders = [];
+  int _seq = 1040;
+
+  int _points = 1700;
+  int _lifetime = 4100;
+  late final List<LoyaltyEntry> _history = [
+    _entry(1260, 'Order at Thalj Creamery', 'طلب من ثلج', 3),
+    _entry(-2000, 'Redeemed: Free Main Dish', 'استبدال: طبق رئيسي مجاني', 8),
+    _entry(-400, 'Redeemed: Free Arabic Coffee', 'استبدال: قهوة عربية مجانية', 15),
+    _entry(1840, 'Family order at Taboon House', 'طلب عائلي من بيت الطابون', 21),
+    _entry(1000, 'Welcome bonus', 'مكافأة ترحيبية', 40),
+  ];
+
+  static LoyaltyEntry _entry(int p, String en, String ar, int daysAgo) => LoyaltyEntry(
+    points: p,
+    reasonEn: en,
+    reasonAr: ar,
+    at: DateTime.now().subtract(Duration(days: daysAgo)),
+  );
+
+  Future<Map<String, dynamic>> _load() async =>
+      _catalog ??= jsonDecode(await rootBundle.loadString('assets/demo/catalog.json')) as Map<String, dynamic>;
+
+  Future<List<T>> _list<T>(String key, T Function(Map<String, dynamic>) f) async =>
+      ((await _load())[key] as List).map((e) => f(e as Map<String, dynamic>)).toList();
+
+  @override
+  Future<List<Brand>> brands() => _list('brands', Brand.fromJson);
+
+  @override
+  Future<List<MenuItem>> menu() => _list('menu', MenuItem.fromJson);
+
+  @override
+  Future<List<Branch>> branches() => _list('branches', Branch.fromJson);
+
+  @override
+  Future<List<Reward>> rewards() => _list('rewards', Reward.fromJson);
+
+  @override
+  Future<LoyaltyAccount> loyalty(String customerId) async {
+    const tiers = [('GREEN', 0), ('SILVER', 2000), ('GOLD', 5000)];
+    var current = 0;
+    for (var i = 0; i < tiers.length; i++) {
+      if (_lifetime >= tiers[i].$2) current = i;
+    }
+    final next = current + 1 < tiers.length ? tiers[current + 1] : null;
+    return LoyaltyAccount(
+      customerName: 'Layla',
+      points: _points,
+      lifetimePoints: _lifetime,
+      tier: tiers[current].$1,
+      nextTier: next?.$1,
+      pointsToNextTier: next == null ? 0 : next.$2 - _lifetime,
+      tierProgress: next == null ? 1 : (_lifetime - tiers[current].$2) / (next.$2 - tiers[current].$2),
+      history: List.unmodifiable(_history),
+    );
+  }
+
+  void _add(int points, String en, String ar) {
+    _points += points;
+    if (points > 0) _lifetime += points;
+    _history.insert(0, LoyaltyEntry(points: points, reasonEn: en, reasonAr: ar, at: DateTime.now()));
+  }
+
+  @override
+  Future<LoyaltyAccount> redeem(String customerId, String rewardId) async {
+    final reward = (await rewards()).firstWhere((r) => r.id == rewardId);
+    if (_points < reward.cost) throw ApiException('Not enough points');
+    _add(-reward.cost, 'Redeemed: ${reward.nameEn}', 'استبدال: ${reward.nameAr}');
+    return loyalty(customerId);
+  }
+
+  @override
+  Future<Order> placeOrder(String customerId, String branchId, List<CartLineRequest> lines, int redeemPoints) async {
+    final menuById = {for (final m in await menu()) m.id: m};
+    final orderLines = [
+      for (final l in lines)
+        OrderLine(
+          menuItemId: l.menuItemId,
+          nameEn: menuById[l.menuItemId]!.nameEn,
+          nameAr: menuById[l.menuItemId]!.nameAr,
+          emoji: menuById[l.menuItemId]!.emoji,
+          quantity: l.quantity,
+          lineTotal: menuById[l.menuItemId]!.price * l.quantity,
+        ),
+    ];
+    final subtotal = orderLines.fold<double>(0, (s, l) => s + l.lineTotal);
+    final discount = (redeemPoints ~/ 100).toDouble();
+    if (discount > subtotal) throw ApiException('Discount is larger than the order');
+    if (redeemPoints > _points) throw ApiException('Not enough points');
+    final total = subtotal - discount;
+    final id = 'S-${++_seq}';
+    if (redeemPoints > 0) _add(-redeemPoints, 'Discount on order $id', 'خصم على الطلب $id');
+    final order = Order(
+      id: id,
+      branchId: branchId,
+      lines: orderLines,
+      subtotal: subtotal,
+      discount: discount,
+      total: total,
+      pointsEarned: (total * 10).floor(),
+      createdAt: DateTime.now(),
+      status: OrderStatus.placed,
+    );
+    _orders.insert(0, _DemoOrder(order, DateTime.now()));
+    return order;
+  }
+
+  _DemoOrder _find(String id) =>
+      _orders.firstWhere((o) => o.order.id == id, orElse: () => throw ApiException('Order not found: $id'));
+
+  /// Status follows elapsed time like the server's scheduler, until the
+  /// customer picks the order up or cancels it.
+  Order _current(_DemoOrder d) {
+    if (d.manual != null) return d.order.copyWith(status: d.manual);
+    final steps = DateTime.now().difference(d.since).inMilliseconds ~/ step.inMilliseconds;
+    final status = switch (steps) {
+      0 => OrderStatus.placed,
+      1 => OrderStatus.preparing,
+      _ => OrderStatus.ready,
+    };
+    return d.order.copyWith(status: status);
+  }
+
+  @override
+  Future<Order> order(String id) async => _current(_find(id));
+
+  @override
+  Future<List<Order>> orders(String customerId) async => _orders.map(_current).toList();
+
+  @override
+  Future<Order> pickUp(String id) async {
+    final d = _find(id);
+    if (_current(d).status != OrderStatus.ready) throw ApiException('Order is not ready yet');
+    d.manual = OrderStatus.pickedUp;
+    _add(d.order.pointsEarned, 'Order $id', 'الطلب $id');
+    return _current(d);
+  }
+
+  @override
+  Future<Order> cancel(String id) async {
+    final d = _find(id);
+    if (_current(d).status != OrderStatus.placed) throw ApiException('Only new orders can be cancelled');
+    d.manual = OrderStatus.cancelled;
+    final refund = (d.order.discount * 100).round();
+    if (refund > 0) _add(refund, 'Refund for $id', 'استرداد للطلب $id');
+    return _current(d);
+  }
+}
+
+class _DemoOrder {
+  _DemoOrder(this.order, this.since);
+  final Order order;
+  final DateTime since;
+  OrderStatus? manual;
+}

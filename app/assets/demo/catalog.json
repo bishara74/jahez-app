@@ -1,0 +1,371 @@
+{
+ "brands": [
+  {
+   "id": "taboon",
+   "nameEn": "Taboon House",
+   "nameAr": "بيت الطابون",
+   "taglineEn": "Home-style meals, baked fresh",
+   "taglineAr": "أكل بيتي مخبوز طازج",
+   "color": "#A3243B",
+   "emoji": "🫓"
+  },
+  {
+   "id": "thalj",
+   "nameEn": "Thalj Creamery",
+   "nameAr": "ثلج",
+   "taglineEn": "Hand-churned ice cream & sweets",
+   "taglineAr": "بوظة وحلويات مصنوعة يدويًا",
+   "color": "#2F7F95",
+   "emoji": "🍨"
+  },
+  {
+   "id": "zaytoun",
+   "nameEn": "Zaytoun Café",
+   "nameAr": "مقهى زيتون",
+   "taglineEn": "Coffee, tea and light bites",
+   "taglineAr": "قهوة وشاي ووجبات خفيفة",
+   "color": "#5E7B3A",
+   "emoji": "☕"
+  }
+ ],
+ "menu": [
+  {
+   "id": "tb-musakhan",
+   "brandId": "taboon",
+   "category": "Mains",
+   "nameEn": "Musakhan Roll",
+   "nameAr": "مسخن رول",
+   "descriptionEn": "Taboon bread, sumac onions and roast chicken",
+   "descriptionAr": "خبز طابون وبصل بالسماق ودجاج مشوي",
+   "price": 28,
+   "emoji": "🌯",
+   "calories": 640,
+   "popular": true,
+   "tags": [
+    "chicken"
+   ]
+  },
+  {
+   "id": "tb-maqluba",
+   "brandId": "taboon",
+   "category": "Mains",
+   "nameEn": "Maqluba Bowl",
+   "nameAr": "صحن مقلوبة",
+   "descriptionEn": "Upside-down rice with eggplant and cauliflower",
+   "descriptionAr": "أرز مقلوب مع باذنجان وزهرة",
+   "price": 34,
+   "emoji": "🍛",
+   "calories": 720,
+   "popular": true,
+   "tags": [
+    "rice"
+   ]
+  },
+  {
+   "id": "tb-manakish",
+   "brandId": "taboon",
+   "category": "Bakery",
+   "nameEn": "Za'atar Manakish",
+   "nameAr": "مناقيش زعتر",
+   "descriptionEn": "Stone-baked flatbread with za'atar and olive oil",
+   "descriptionAr": "خبز مخبوز بالزعتر وزيت الزيتون",
+   "price": 12,
+   "emoji": "🫓",
+   "calories": 410,
+   "popular": false,
+   "tags": [
+    "vegetarian"
+   ]
+  },
+  {
+   "id": "tb-falafel",
+   "brandId": "taboon",
+   "category": "Mains",
+   "nameEn": "Falafel Plate",
+   "nameAr": "صحن فلافل",
+   "descriptionEn": "Crispy falafel, hummus, pickles and salad",
+   "descriptionAr": "فلافل مقرمشة وحمص ومخللات وسلطة",
+   "price": 22,
+   "emoji": "🧆",
+   "calories": 560,
+   "popular": false,
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "tb-fatteh",
+   "brandId": "taboon",
+   "category": "Mains",
+   "nameEn": "Hummus Fatteh",
+   "nameAr": "فتة حمص",
+   "descriptionEn": "Warm chickpeas, yogurt, toasted bread and pine nuts",
+   "descriptionAr": "حمص دافئ ولبن وخبز محمص وصنوبر",
+   "price": 24,
+   "emoji": "🥣",
+   "calories": 590,
+   "popular": false,
+   "tags": [
+    "vegetarian"
+   ]
+  },
+  {
+   "id": "tb-lentil",
+   "brandId": "taboon",
+   "category": "Soups",
+   "nameEn": "Lentil Soup",
+   "nameAr": "شوربة عدس",
+   "descriptionEn": "Red lentils with cumin and lemon",
+   "descriptionAr": "عدس أحمر بالكمون والليمون",
+   "price": 14,
+   "emoji": "🍲",
+   "calories": 280,
+   "popular": false,
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "th-pistachio",
+   "brandId": "thalj",
+   "category": "Ice cream",
+   "nameEn": "Pistachio Booza",
+   "nameAr": "بوظة فستق",
+   "descriptionEn": "Stretchy mastic ice cream rolled in pistachio",
+   "descriptionAr": "بوظة بالمستكة مغطاة بالفستق",
+   "price": 16,
+   "emoji": "🍨",
+   "calories": 320,
+   "popular": true,
+   "tags": [
+    "classic"
+   ]
+  },
+  {
+   "id": "th-knafeh",
+   "brandId": "thalj",
+   "category": "Sweets",
+   "nameEn": "Knafeh Slice",
+   "nameAr": "قطعة كنافة",
+   "descriptionEn": "Warm cheese knafeh with orange-blossom syrup",
+   "descriptionAr": "كنافة بالجبنة الساخنة مع القطر",
+   "price": 18,
+   "emoji": "🧀",
+   "calories": 450,
+   "popular": true,
+   "tags": [
+    "warm"
+   ]
+  },
+  {
+   "id": "th-mango",
+   "brandId": "thalj",
+   "category": "Ice cream",
+   "nameEn": "Mango Sorbet",
+   "nameAr": "سوربيه مانجا",
+   "descriptionEn": "Dairy-free mango sorbet",
+   "descriptionAr": "سوربيه مانجا بدون حليب",
+   "price": 14,
+   "emoji": "🥭",
+   "calories": 180,
+   "popular": false,
+   "tags": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "th-cone",
+   "brandId": "thalj",
+   "category": "Ice cream",
+   "nameEn": "Double Cone",
+   "nameAr": "كون دبل",
+   "descriptionEn": "Two scoops of your choice in a waffle cone",
+   "descriptionAr": "كرتين من اختيارك بكون وافل",
+   "price": 15,
+   "emoji": "🍦",
+   "calories": 380,
+   "popular": false,
+   "tags": [
+    "classic"
+   ]
+  },
+  {
+   "id": "th-shake",
+   "brandId": "thalj",
+   "category": "Drinks",
+   "nameEn": "Date Milkshake",
+   "nameAr": "ميلك شيك تمر",
+   "descriptionEn": "Medjool dates blended with vanilla ice cream",
+   "descriptionAr": "تمر مجهول مع بوظة فانيلا",
+   "price": 19,
+   "emoji": "🥤",
+   "calories": 520,
+   "popular": false,
+   "tags": [
+    "cold"
+   ]
+  },
+  {
+   "id": "th-waffle",
+   "brandId": "thalj",
+   "category": "Sweets",
+   "nameEn": "Waffle Stack",
+   "nameAr": "وافل",
+   "descriptionEn": "Belgian waffle, chocolate and strawberries",
+   "descriptionAr": "وافل بلجيكي مع شوكولاتة وفراولة",
+   "price": 22,
+   "emoji": "🧇",
+   "calories": 610,
+   "popular": false,
+   "tags": [
+    "sweet"
+   ]
+  },
+  {
+   "id": "zt-qahwa",
+   "brandId": "zaytoun",
+   "category": "Coffee",
+   "nameEn": "Arabic Coffee",
+   "nameAr": "قهوة عربية",
+   "descriptionEn": "Cardamom-spiced coffee, freshly ground",
+   "descriptionAr": "قهوة بالهيل مطحونة طازجة",
+   "price": 9,
+   "emoji": "☕",
+   "calories": 10,
+   "popular": true,
+   "tags": [
+    "hot"
+   ]
+  },
+  {
+   "id": "zt-latte",
+   "brandId": "zaytoun",
+   "category": "Coffee",
+   "nameEn": "Rose Latte",
+   "nameAr": "لاتيه ورد",
+   "descriptionEn": "Espresso, steamed milk and rose syrup",
+   "descriptionAr": "إسبريسو وحليب وشراب ورد",
+   "price": 16,
+   "emoji": "🌹",
+   "calories": 190,
+   "popular": true,
+   "tags": [
+    "hot"
+   ]
+  },
+  {
+   "id": "zt-mint",
+   "brandId": "zaytoun",
+   "category": "Tea",
+   "nameEn": "Mint Tea",
+   "nameAr": "شاي بالنعنع",
+   "descriptionEn": "Black tea with fresh mint leaves",
+   "descriptionAr": "شاي أسود بأوراق النعنع الطازجة",
+   "price": 8,
+   "emoji": "🍵",
+   "calories": 40,
+   "popular": false,
+   "tags": [
+    "hot"
+   ]
+  },
+  {
+   "id": "zt-lemonade",
+   "brandId": "zaytoun",
+   "category": "Cold drinks",
+   "nameEn": "Lemon Mint",
+   "nameAr": "ليمون ونعنع",
+   "descriptionEn": "Frozen lemonade with mint",
+   "descriptionAr": "ليمونادة مثلجة بالنعنع",
+   "price": 13,
+   "emoji": "🍋",
+   "calories": 150,
+   "popular": false,
+   "tags": [
+    "cold"
+   ]
+  },
+  {
+   "id": "zt-croissant",
+   "brandId": "zaytoun",
+   "category": "Bites",
+   "nameEn": "Za'atar Croissant",
+   "nameAr": "كرواسون زعتر",
+   "descriptionEn": "Butter croissant with za'atar and cheese",
+   "descriptionAr": "كرواسون بالزبدة مع زعتر وجبنة",
+   "price": 12,
+   "emoji": "🥐",
+   "calories": 340,
+   "popular": false,
+   "tags": [
+    "bakery"
+   ]
+  },
+  {
+   "id": "zt-cake",
+   "brandId": "zaytoun",
+   "category": "Bites",
+   "nameEn": "Olive Oil Cake",
+   "nameAr": "كيكة زيت الزيتون",
+   "descriptionEn": "Moist orange and olive oil cake",
+   "descriptionAr": "كيكة برتقال وزيت زيتون طرية",
+   "price": 14,
+   "emoji": "🍰",
+   "calories": 360,
+   "popular": false,
+   "tags": [
+    "sweet"
+   ]
+  }
+ ],
+ "branches": [
+  {
+   "id": "rmh-center",
+   "nameEn": "Ramallah Center",
+   "nameAr": "رام الله - المركز",
+   "city": "Ramallah"
+  },
+  {
+   "id": "bth-old",
+   "nameEn": "Bethlehem Old City",
+   "nameAr": "بيت لحم - البلدة القديمة",
+   "city": "Bethlehem"
+  },
+  {
+   "id": "nbl-rafidia",
+   "nameEn": "Nablus Rafidia",
+   "nameAr": "نابلس - رفيديا",
+   "city": "Nablus"
+  }
+ ],
+ "rewards": [
+  {
+   "id": "rw-coffee",
+   "nameEn": "Free Arabic Coffee",
+   "nameAr": "قهوة عربية مجانية",
+   "cost": 400,
+   "emoji": "☕"
+  },
+  {
+   "id": "rw-scoop",
+   "nameEn": "Free Booza Scoop",
+   "nameAr": "كرة بوظة مجانية",
+   "cost": 600,
+   "emoji": "🍨"
+  },
+  {
+   "id": "rw-manakish",
+   "nameEn": "Free Manakish",
+   "nameAr": "مناقيش مجانية",
+   "cost": 800,
+   "emoji": "🫓"
+  },
+  {
+   "id": "rw-meal",
+   "nameEn": "Free Main Dish",
+   "nameAr": "طبق رئيسي مجاني",
+   "cost": 2000,
+   "emoji": "🍛"
+  }
+ ]
+}

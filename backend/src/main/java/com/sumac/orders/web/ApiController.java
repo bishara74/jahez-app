@@ -1,0 +1,92 @@
+package com.sumac.orders.web;
+
+import com.sumac.orders.model.*;
+import com.sumac.orders.service.CatalogService;
+import com.sumac.orders.service.LoyaltyService;
+import com.sumac.orders.service.NotFoundException;
+import com.sumac.orders.service.OrderService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api")
+public class ApiController {
+
+    public record OrderLineRequest(@NotBlank String menuItemId, @Min(1) int quantity) {}
+
+    public record PlaceOrderRequest(String customerId, @NotBlank String branchId,
+                                    @NotEmpty List<@Valid OrderLineRequest> items, @Min(0) int redeemPoints) {}
+
+    public record RedeemRequest(@NotBlank String rewardId) {}
+
+    private final CatalogService catalog;
+    private final OrderService orders;
+    private final LoyaltyService loyalty;
+
+    public ApiController(CatalogService catalog, OrderService orders, LoyaltyService loyalty) {
+        this.catalog = catalog;
+        this.orders = orders;
+        this.loyalty = loyalty;
+    }
+
+    @GetMapping("/health")
+    public Map<String, String> health() { return Map.of("status", "ok"); }
+
+    @GetMapping("/brands")
+    public List<Brand> brands() { return catalog.brands(); }
+
+    @GetMapping("/branches")
+    public List<Branch> branches() { return catalog.branches(); }
+
+    @GetMapping("/menu")
+    public List<MenuItem> menu(@RequestParam(required = false) String brandId) { return catalog.menu(brandId); }
+
+    @GetMapping("/menu/{id}")
+    public MenuItem menuItem(@PathVariable String id) {
+        return catalog.item(id).orElseThrow(() -> new NotFoundException("Menu item not found: " + id));
+    }
+
+    @PostMapping("/orders")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Order placeOrder(@Valid @RequestBody PlaceOrderRequest req) {
+        String customer = req.customerId() == null || req.customerId().isBlank()
+                ? LoyaltyService.DEMO_CUSTOMER : req.customerId();
+        List<OrderService.LineRequest> lines = req.items().stream()
+                .map(l -> new OrderService.LineRequest(l.menuItemId(), l.quantity())).toList();
+        return orders.place(customer, req.branchId(), lines, req.redeemPoints());
+    }
+
+    @GetMapping("/orders")
+    public List<Order> ordersFor(@RequestParam(defaultValue = LoyaltyService.DEMO_CUSTOMER) String customerId) {
+        return orders.forCustomer(customerId);
+    }
+
+    @GetMapping("/orders/{id}")
+    public Order order(@PathVariable String id) { return orders.get(id); }
+
+    @PostMapping("/orders/{id}/pickup")
+    public Order pickUp(@PathVariable String id) { return orders.pickUp(id); }
+
+    @PostMapping("/orders/{id}/cancel")
+    public Order cancel(@PathVariable String id) { return orders.cancel(id); }
+
+    @GetMapping("/rewards")
+    public List<Reward> rewards() { return catalog.rewards(); }
+
+    @GetMapping("/loyalty/{customerId}")
+    public LoyaltyAccount loyalty(@PathVariable String customerId) { return loyalty.account(customerId); }
+
+    @PostMapping("/loyalty/{customerId}/redeem")
+    public LoyaltyAccount redeem(@PathVariable String customerId, @Valid @RequestBody RedeemRequest req) {
+        Reward reward = catalog.reward(req.rewardId())
+                .orElseThrow(() -> new NotFoundException("Reward not found: " + req.rewardId()));
+        return loyalty.redeem(customerId, reward);
+    }
+}

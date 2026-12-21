@@ -1,0 +1,503 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sumac'**
+  String get appTitle;
+
+  /// No description provided for @greeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Ahlan, {name}'**
+  String greeting(String name);
+
+  /// No description provided for @greetingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you craving today?'**
+  String get greetingSub;
+
+  /// No description provided for @points.
+  ///
+  /// In en, this message translates to:
+  /// **'points'**
+  String get points;
+
+  /// No description provided for @pointsBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points'**
+  String pointsBalance(int points);
+
+  /// No description provided for @tierGREEN.
+  ///
+  /// In en, this message translates to:
+  /// **'Green member'**
+  String get tierGREEN;
+
+  /// No description provided for @tierSILVER.
+  ///
+  /// In en, this message translates to:
+  /// **'Silver member'**
+  String get tierSILVER;
+
+  /// No description provided for @tierGOLD.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold member'**
+  String get tierGOLD;
+
+  /// No description provided for @toNextTier.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points to {tier}'**
+  String toNextTier(int points, String tier);
+
+  /// No description provided for @topTier.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re at the top tier'**
+  String get topTier;
+
+  /// No description provided for @menuTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get menuTab;
+
+  /// No description provided for @ordersTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get ordersTab;
+
+  /// No description provided for @rewardsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards'**
+  String get rewardsTab;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @addToOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to order ({price})'**
+  String addToOrder(String price);
+
+  /// No description provided for @kcal.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} kcal'**
+  String kcal(int n);
+
+  /// No description provided for @popular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get popular;
+
+  /// No description provided for @quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantity;
+
+  /// No description provided for @yourOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order'**
+  String get yourOrder;
+
+  /// No description provided for @cartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is empty'**
+  String get cartEmpty;
+
+  /// No description provided for @cartEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick something from the menu to get started.'**
+  String get cartEmptyHint;
+
+  /// No description provided for @pickupFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up from'**
+  String get pickupFrom;
+
+  /// No description provided for @usePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Use points'**
+  String get usePoints;
+
+  /// No description provided for @usePointsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 100 points takes ₪1 off. You have {points}.'**
+  String usePointsHint(int points);
+
+  /// No description provided for @subtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get subtotal;
+
+  /// No description provided for @discount.
+  ///
+  /// In en, this message translates to:
+  /// **'Points discount'**
+  String get discount;
+
+  /// No description provided for @total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @earnPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll earn {points} points when you pick it up'**
+  String earnPoints(int points);
+
+  /// No description provided for @placeOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Place order'**
+  String get placeOrder;
+
+  /// No description provided for @statusPLACED.
+  ///
+  /// In en, this message translates to:
+  /// **'Order received'**
+  String get statusPLACED;
+
+  /// No description provided for @statusPREPARING.
+  ///
+  /// In en, this message translates to:
+  /// **'Being prepared'**
+  String get statusPREPARING;
+
+  /// No description provided for @statusREADY.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for pickup'**
+  String get statusREADY;
+
+  /// No description provided for @statusPICKED_UP.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get statusPICKED_UP;
+
+  /// No description provided for @statusCANCELLED.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusCANCELLED;
+
+  /// No description provided for @hintPLACED.
+  ///
+  /// In en, this message translates to:
+  /// **'The kitchen has your order.'**
+  String get hintPLACED;
+
+  /// No description provided for @hintPREPARING.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s being made fresh right now.'**
+  String get hintPREPARING;
+
+  /// No description provided for @hintREADY.
+  ///
+  /// In en, this message translates to:
+  /// **'Head to the counter and show this order number.'**
+  String get hintREADY;
+
+  /// No description provided for @hintPICKED_UP.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoy your meal.'**
+  String get hintPICKED_UP;
+
+  /// No description provided for @hintCANCELLED.
+  ///
+  /// In en, this message translates to:
+  /// **'This order was cancelled. Any points you used were returned.'**
+  String get hintCANCELLED;
+
+  /// No description provided for @confirmPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve picked it up'**
+  String get confirmPickup;
+
+  /// No description provided for @cancelOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get cancelOrder;
+
+  /// No description provided for @pointsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'+{points} points'**
+  String pointsEarned(int points);
+
+  /// No description provided for @pointsEarnedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your balance'**
+  String get pointsEarnedSub;
+
+  /// No description provided for @orderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {id}'**
+  String orderNumber(String id);
+
+  /// No description provided for @noOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders yet'**
+  String get noOrders;
+
+  /// No description provided for @noOrdersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders you place will show up here so you can track them.'**
+  String get noOrdersHint;
+
+  /// No description provided for @browseMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse the menu'**
+  String get browseMenu;
+
+  /// No description provided for @redeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem'**
+  String get redeem;
+
+  /// No description provided for @redeemedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeemed: {name}. Show this screen at the counter.'**
+  String redeemedToast(String name);
+
+  /// No description provided for @needMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} more'**
+  String needMore(int points);
+
+  /// No description provided for @pointsHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Points history'**
+  String get pointsHistory;
+
+  /// No description provided for @demoBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo data: the server isn\'t reachable, so orders stay on this device.'**
+  String get demoBanner;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @errorLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'The menu didn\'t load. Check that the backend is running, then try again.'**
+  String get errorLoad;
+
+  /// No description provided for @switchLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'العربية'**
+  String get switchLanguage;
+
+  /// No description provided for @trackOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Track order'**
+  String get trackOrder;
+
+  /// No description provided for @items.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String items(int count);
+
+  /// No description provided for @addedToOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added'**
+  String addedToOrder(String name);
+
+  /// No description provided for @viewOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'View order'**
+  String get viewOrder;
+
+  /// No description provided for @lifetime.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} lifetime points'**
+  String lifetime(int points);
+
+  /// No description provided for @rewardsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn 10 points for every ₪1. Spend them here or at checkout.'**
+  String get rewardsIntro;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}
