@@ -4,6 +4,8 @@
 
 A full-stack portfolio project: a customer app for a (fictional) Palestinian food group with three brands — **Taboon House** (home-style meals), **Thalj Creamery** (ice cream and sweets) and **Zaytoun Café**. Customers browse menus, order for **pickup or delivery**, watch the kitchen work on their order, follow the **driver live on a map**, and earn and spend loyalty points. The whole app works in **English and Arabic (right-to-left)**.
 
+**Live demo:** [jahez-app.vercel.app](https://jahez-app.vercel.app) · API: [jahez-api.onrender.com/api/health](https://jahez-api.onrender.com/api/health) (free tier, so the first request after a quiet spell can take up to a minute while the server wakes)
+
 - **Frontend:** Flutter (Dart) — runs in Chrome, as a Windows desktop app, or on a phone
 - **Backend:** Java 17+ / Spring Boot 3 REST API — menu, orders, order status, delivery tracking, loyalty points
 
