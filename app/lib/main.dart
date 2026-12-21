@@ -59,14 +59,14 @@ Future<void> main() async {
   );
   if (AppConfig.sentryDsn.isEmpty) {
     runApp(app);
-    return;
+  } else {
+    await SentryFlutter.init((o) {
+      o.dsn = AppConfig.sentryDsn;
+      o.environment = AppConfig.forceDemo ? 'demo' : 'production';
+      o.tracesSampleRate = 0.1;
+      o.sendDefaultPii = false;
+    }, appRunner: () => runApp(SentryWidget(child: app)));
   }
-  await SentryFlutter.init((o) {
-    o.dsn = AppConfig.sentryDsn;
-    o.environment = AppConfig.forceDemo ? 'demo' : 'production';
-    o.tracesSampleRate = 0.1;
-    o.sendDefaultPii = false;
-  }, appRunner: () => runApp(SentryWidget(child: app)));
   await session.restore();
 }
 
