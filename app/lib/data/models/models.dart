@@ -74,6 +74,14 @@ class GeoPoint {
   int get hashCode => Object.hash(lat, lng);
 }
 
+/// A street name in both languages.
+class StreetName {
+  const StreetName(this.en, this.ar);
+  final String en, ar;
+
+  factory StreetName.fromJson(Map<String, dynamic> j) => StreetName(j['en'] as String, j['ar'] as String);
+}
+
 class Branch {
   const Branch({required this.id, required this.nameEn, required this.nameAr, required this.location});
   final String id, nameEn, nameAr;
@@ -140,6 +148,7 @@ class DeliveryTracking {
     required this.heading,
     required this.progress,
     required this.etaSeconds,
+    this.street,
   });
 
   final OrderStatus status;
@@ -148,6 +157,9 @@ class DeliveryTracking {
   final List<GeoPoint> route;
   final double heading, progress;
   final int etaSeconds;
+
+  /// The street the driver is on, for routes traced from real map data.
+  final StreetName? street;
 
   factory DeliveryTracking.fromJson(Map<String, dynamic> j) => DeliveryTracking(
     status: _status(j['status']),
@@ -159,6 +171,7 @@ class DeliveryTracking {
     heading: _num(j['heading']),
     progress: _num(j['progress']),
     etaSeconds: (j['etaSeconds'] as num).toInt(),
+    street: j['street'] == null ? null : StreetName.fromJson(j['street'] as Map<String, dynamic>),
   );
 }
 

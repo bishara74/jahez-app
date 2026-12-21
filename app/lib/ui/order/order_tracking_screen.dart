@@ -531,6 +531,7 @@ class _DriverCard extends StatelessWidget {
     final name = context.tr(d.nameEn, d.nameAr);
     // Times are compressed for the demo, so show a precise m:ss countdown.
     final secs = tracking.etaSeconds;
+    final street = tracking.status == OrderStatus.outForDelivery ? tracking.street : null;
     final eta = tracking.status == OrderStatus.delivered
         ? l.etaArrived
         : '${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}';
@@ -564,6 +565,28 @@ class _DriverCard extends StatelessWidget {
                   '${context.tr(d.vehicleEn, d.vehicleAr)}, ${d.plate}',
                   style: text.bodySmall?.copyWith(color: Jz.muted),
                 ),
+                if (street != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.near_me_rounded, size: 14, color: Jz.sumac),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: AnimatedSwitcher(
+                            duration: Jz.motion(context, 250),
+                            child: Text(
+                              l.onStreet(context.tr(street.en, street.ar)),
+                              key: ValueKey(street.en),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.labelMedium?.copyWith(color: Jz.ink, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),

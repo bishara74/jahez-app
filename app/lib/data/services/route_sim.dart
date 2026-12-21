@@ -2,6 +2,47 @@ import 'dart:math' as math;
 
 import '../models/models.dart';
 
+/// Routes traced from real streets (OpenStreetMap via OSRM), the same file the backend ships.
+class TracedRoutes {
+  TracedRoutes(Map<String, dynamic> json) {
+    for (final r in json['routes'] as List) {
+      final m = r as Map<String, dynamic>;
+      _routes['${m['branchId']}>${m['addressId']}'] = (
+        points: [for (final p in m['points'] as List) GeoPoint(_d(p[0]), _d(p[1]))],
+        streets: [
+          for (final s in m['streets'] as List)
+            (at: _d(s['at']), name: StreetName(s['en'] as String, s['ar'] as String)),
+        ],
+      );
+    }
+  }
+
+  static double _d(Object? v) => (v as num).toDouble();
+
+  final _routes = <String, ({List<GeoPoint> points, List<({double at, StreetName name})> streets})>{};
+
+  List<GeoPoint>? route(String branchId, String addressId) => _routes['$branchId>$addressId']?.points;
+
+  StreetName? street(String branchId, String addressId, double progress) {
+    final r = _routes['$branchId>$addressId'];
+    if (r == null || r.streets.isEmpty) return null;
+    final at = progress.clamp(0.0, 1.0) * routeLength(r.points);
+    var current = r.streets.first.name;
+    for (final s in r.streets) {
+      if (s.at <= at) current = s.name;
+    }
+    return current;
+  }
+}
+
+double routeLength(List<GeoPoint> route) {
+  var total = 0.0;
+  for (var i = 0; i < route.length - 1; i++) {
+    total += metresBetween(route[i], route[i + 1]);
+  }
+  return total;
+}
+
 /// Dart port of the backend's RouteService, used by demo mode: a street-like
 /// path that alternates north-south and east-west legs, densified for smooth motion.
 List<GeoPoint> simulateRoute(GeoPoint from, GeoPoint to, int seed) {

@@ -101,6 +101,21 @@ class OrderServiceTest {
     }
 
     @Test
+    void beitJalaDeliveryFollowsRealStreets() {
+        Order o = orders.place("t6", "bjl-old", Fulfillment.DELIVERY, "family",
+                List.of(new OrderService.LineRequest("tb-falafel", 1)), 0);
+        var t = orders.tracking(o.getId());
+        assertThat(t.route().size()).isGreaterThan(50);
+        assertThat(t.route().get(0)).isEqualTo(t.origin());
+        assertThat(t.route().get(t.route().size() - 1)).isEqualTo(t.destination());
+        assertThat(t.street().en()).isEqualTo("Old Town lanes");
+        var routes = new RouteService();
+        assertThat(routes.street("bjl-old", "family", 0.2).en()).isEqualTo("Virgin Mary Street");
+        assertThat(routes.street("bjl-old", "family", 0.9).ar()).isEqualTo("طريق طاليثا قومي");
+        assertThat(routes.street("rmh-center", "family", 0.5)).isNull();
+    }
+
+    @Test
     void deliveryNeedsAnAddress() {
         assertThatThrownBy(() -> orders.place("t5", "rmh-center", Fulfillment.DELIVERY, null,
                 List.of(new OrderService.LineRequest("zt-mint", 1)), 0)).isInstanceOf(BadRequestException.class);

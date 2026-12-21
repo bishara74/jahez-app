@@ -84,6 +84,8 @@ public class CatalogService {
                     "14", "🍰", 360, false, "sweet"));
 
     private final List<Branch> branches = List.of(
+            new Branch("bjl-old", "Beit Jala Old Town", "بيت جالا - البلدة القديمة", "Beit Jala",
+                    new GeoPoint(31.714912, 35.187313)),
             new Branch("rmh-center", "Ramallah Center", "رام الله - المركز", "Ramallah",
                     new GeoPoint(31.9040, 35.2042)),
             new Branch("bth-old", "Bethlehem Old City", "بيت لحم - البلدة القديمة", "Bethlehem",
@@ -91,13 +93,14 @@ public class CatalogService {
             new Branch("nbl-rafidia", "Nablus Rafidia", "نابلس - رفيديا", "Nablus",
                     new GeoPoint(32.2238, 35.2405)));
 
+    // Delivery addresses around Beit Jala, snapped to the nearest road on OpenStreetMap.
     private final List<Address> addresses = List.of(
-            new Address("home", "Home", "البيت", "Al-Masyoun, Ramallah", "الماصيون، رام الله", "Ramallah",
-                    new GeoPoint(31.8962, 35.1925)),
-            new Address("work", "Work", "الشغل", "Al-Irsal Street, Ramallah", "شارع الإرسال، رام الله", "Ramallah",
-                    new GeoPoint(31.9127, 35.2118)),
-            new Address("family", "Family", "بيت الأهل", "Beit Sahour", "بيت ساحور", "Bethlehem",
-                    new GeoPoint(31.6985, 35.2245)));
+            new Address("home", "Home", "البيت", "Al-Madares Street, Beit Jala", "شارع المدارس، بيت جالا",
+                    "Beit Jala", new GeoPoint(31.711475, 35.193965)),
+            new Address("work", "Work", "الشغل", "Near Beit Jala Hospital", "قرب مستشفى بيت جالا",
+                    "Beit Jala", new GeoPoint(31.710666, 35.197654)),
+            new Address("family", "Family", "بيت الأهل", "Talitha Kumi, Beit Jala", "طاليثا قومي، بيت جالا",
+                    "Beit Jala", new GeoPoint(31.716184, 35.176338)));
 
     private final List<Driver> drivers = List.of(
             new Driver("Omar", "عمر", "Scooter", "سكوتر", "J-482", 4.9),

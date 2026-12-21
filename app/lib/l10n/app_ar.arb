@@ -72,13 +72,10 @@
   "hintOUT_FOR_DELIVERY": "{name} استلم طلبك وهو بالطريق إليك.",
   "hintDELIVERED": "وصل طلبك. صحتين وعافية.",
   "hintPREPARINGDelivery": "عم نحضّره طازة، وبعدها بيستلمه السائق.",
-  "etaMinutes": "{minutes} د",
-  "etaUnderMinute": "أقل من دقيقة",
   "etaArrived": "وصل",
   "arrivingIn": "الوصول خلال",
   "yourDriver": "السائق",
   "recenter": "عرض المسار كاملًا",
   "pointsOnDelivery": "رح تكسب {points} نقطة عند التوصيل",
-  "mapFrom": "الفرع",
-  "mapTo": "أنت"
+  "onStreet": "في {street}"
 }

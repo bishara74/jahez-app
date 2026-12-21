@@ -320,6 +320,16 @@
  ],
  "branches": [
   {
+   "id": "bjl-old",
+   "nameEn": "Beit Jala Old Town",
+   "nameAr": "بيت جالا - البلدة القديمة",
+   "city": "Beit Jala",
+   "location": {
+    "lat": 31.714912,
+    "lng": 35.187313
+   }
+  },
+  {
    "id": "rmh-center",
    "nameEn": "Ramallah Center",
    "nameAr": "رام الله - المركز",
@@ -385,36 +395,36 @@
    "id": "home",
    "labelEn": "Home",
    "labelAr": "البيت",
-   "detailEn": "Al-Masyoun, Ramallah",
-   "detailAr": "الماصيون، رام الله",
-   "city": "Ramallah",
+   "detailEn": "Al-Madares Street, Beit Jala",
+   "detailAr": "شارع المدارس، بيت جالا",
+   "city": "Beit Jala",
    "location": {
-    "lat": 31.8962,
-    "lng": 35.1925
+    "lat": 31.711475,
+    "lng": 35.193965
    }
   },
   {
    "id": "work",
    "labelEn": "Work",
    "labelAr": "الشغل",
-   "detailEn": "Al-Irsal Street, Ramallah",
-   "detailAr": "شارع الإرسال، رام الله",
-   "city": "Ramallah",
+   "detailEn": "Near Beit Jala Hospital",
+   "detailAr": "قرب مستشفى بيت جالا",
+   "city": "Beit Jala",
    "location": {
-    "lat": 31.9127,
-    "lng": 35.2118
+    "lat": 31.710666,
+    "lng": 35.197654
    }
   },
   {
    "id": "family",
    "labelEn": "Family",
    "labelAr": "بيت الأهل",
-   "detailEn": "Beit Sahour",
-   "detailAr": "بيت ساحور",
-   "city": "Bethlehem",
+   "detailEn": "Talitha Kumi, Beit Jala",
+   "detailAr": "طاليثا قومي، بيت جالا",
+   "city": "Beit Jala",
    "location": {
-    "lat": 31.6985,
-    "lng": 35.2245
+    "lat": 31.716184,
+    "lng": 35.176338
    }
   }
  ]

@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/models/models.dart';
+import '../../data/services/route_sim.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/tokens.dart';
 
@@ -24,8 +25,10 @@ class _DeliveryMapState extends State<DeliveryMap> with SingleTickerProviderStat
   final _map = MapController();
   // Updates arrive about once a second; gliding over the same interval keeps motion continuous.
   late final _glide = AnimationController(vsync: this, duration: const Duration(milliseconds: 1000));
-  late LatLng _from = _ll(widget.tracking.position);
-  late LatLng _to = _from;
+  // The marker glides along the route itself (not in a straight line), so it follows
+  // the street around corners between updates.
+  late double _from = widget.tracking.progress;
+  late double _to = _from;
   bool _mapReady = false;
 
   List<LatLng> get _route => widget.tracking.route.map(_ll).toList();
@@ -33,9 +36,9 @@ class _DeliveryMapState extends State<DeliveryMap> with SingleTickerProviderStat
   @override
   void didUpdateWidget(DeliveryMap old) {
     super.didUpdateWidget(old);
-    final next = _ll(widget.tracking.position);
+    final next = widget.tracking.progress;
     if (next != _to) {
-      _from = _current;
+      _from = next < _to ? next : _progress;
       _to = next;
       if (Jz.motion(context, 1) == Duration.zero) {
         _from = next;
@@ -45,13 +48,14 @@ class _DeliveryMapState extends State<DeliveryMap> with SingleTickerProviderStat
     }
   }
 
-  LatLng get _current {
+  double get _progress {
     final t = _glide.isAnimating ? _glide.value : 1.0;
-    return LatLng(
-      _from.latitude + (_to.latitude - _from.latitude) * t,
-      _from.longitude + (_to.longitude - _from.longitude) * t,
-    );
+    return _from + (_to - _from) * t;
   }
+
+  (GeoPoint, double) get _driver => pointAlong(widget.tracking.route, _progress);
+
+  LatLng get _current => _ll(_driver.$1);
 
   void _fitRoute() {
     if (!_mapReady) return;
@@ -153,7 +157,7 @@ class _DeliveryMapState extends State<DeliveryMap> with SingleTickerProviderStat
                                 moving: moving,
                                 vehicle: t.driver.vehicleEn == 'Car' ? '🚗' : '🛵',
                                 // The emoji faces left; mirror it when heading east so it drives forwards.
-                                facingEast: t.heading > 0 && t.heading < 180,
+                                facingEast: _driver.$2 > 0 && _driver.$2 < 180,
                               ),
                             ),
                           ],

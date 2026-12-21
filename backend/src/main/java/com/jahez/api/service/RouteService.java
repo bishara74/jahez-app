@@ -1,20 +1,83 @@
 package com.jahez.api.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jahez.api.model.GeoPoint;
+import com.jahez.api.model.StreetName;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
- * Builds a believable street-like route between two points without calling a routing API:
- * the path alternates between mostly north-south and mostly east-west legs, with a little
- * deterministic jitter, then gets densified so the driver moves smoothly.
+ * Driving routes for deliveries. Routes from the Beit Jala branch follow real streets: they were
+ * traced once from OpenStreetMap with OSRM (see tools/streets) and ship in
+ * resources/streets/beit-jala.json, so the server never calls a routing API at runtime.
+ * Any other branch/address pair gets a generated street-like path instead.
  */
 @Service
 public class RouteService {
 
+    /** A street the route follows from {@code atMetres} along it. */
+    record Street(double atMetres, StreetName name) {}
+
+    record Traced(List<GeoPoint> points, List<Street> streets) {}
+
+    private final Map<String, Traced> traced = new HashMap<>();
+
+    public RouteService() {
+        try (InputStream in = getClass().getResourceAsStream("/streets/beit-jala.json")) {
+            if (in == null) return;
+            JsonNode root = new ObjectMapper().readTree(in);
+            for (JsonNode r : root.get("routes")) {
+                List<GeoPoint> pts = new ArrayList<>();
+                for (JsonNode p : r.get("points")) pts.add(new GeoPoint(p.get(0).asDouble(), p.get(1).asDouble()));
+                List<Street> streets = new ArrayList<>();
+                for (JsonNode st : r.get("streets")) {
+                    streets.add(new Street(st.get("at").asDouble(), new StreetName(st.get("en").asText(), st.get("ar").asText())));
+                }
+                traced.put(key(r.get("branchId").asText(), r.get("addressId").asText()), new Traced(pts, streets));
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static String key(String branchId, String addressId) {
+        return branchId + ">" + addressId;
+    }
+
+    /** The real street route when one was traced for this pair, otherwise a generated one. */
+    public List<GeoPoint> route(String branchId, String addressId, GeoPoint from, GeoPoint to, long seed) {
+        Traced t = traced.get(key(branchId, addressId));
+        return t != null ? t.points() : route(from, to, seed);
+    }
+
+    /** The street the driver is on at {@code progress} (0..1), or null when the route is generated. */
+    public StreetName street(String branchId, String addressId, double progress) {
+        Traced t = traced.get(key(branchId, addressId));
+        if (t == null || t.streets().isEmpty()) return null;
+        double at = Math.max(0, Math.min(1, progress)) * length(t.points());
+        StreetName current = t.streets().get(0).name();
+        for (Street s : t.streets()) {
+            if (s.atMetres() <= at) current = s.name();
+        }
+        return current;
+    }
+
+    static double length(List<GeoPoint> route) {
+        double total = 0;
+        for (int i = 0; i < route.size() - 1; i++) total += metres(route.get(i), route.get(i + 1));
+        return total;
+    }
+
+    /** A generated street-like path: alternating north-south and east-west legs with a little jitter. */
     public List<GeoPoint> route(GeoPoint from, GeoPoint to, long seed) {
         Random rnd = new Random(seed);
         int legs = 6;

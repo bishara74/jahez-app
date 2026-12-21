@@ -187,15 +187,6 @@
   },
   "hintDELIVERED": "Delivered. Enjoy your meal.",
   "hintPREPARINGDelivery": "It's being made fresh. A driver will pick it up next.",
-  "etaMinutes": "{minutes} min",
-  "@etaMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "etaUnderMinute": "Under 1 min",
   "etaArrived": "Arrived",
   "arrivingIn": "Arriving in",
   "yourDriver": "Your driver",
@@ -208,6 +199,12 @@
       }
     }
   },
-  "mapFrom": "Branch",
-  "mapTo": "You"
+  "onStreet": "On {street}",
+  "@onStreet": {
+    "placeholders": {
+      "street": {
+        "type": "String"
+      }
+    }
+  }
 }

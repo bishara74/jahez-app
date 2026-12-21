@@ -170,11 +170,12 @@ public class OrderService {
         }
         RouteService.Position pos = RouteService.along(route, progress);
         return new DeliveryTracking(o.getId(), o.getStatus(), catalog.driverFor(o.getId()), branch.location(),
-                address.location(), route, pos.point(), pos.heading(), progress, eta);
+                address.location(), route, pos.point(), pos.heading(), progress, eta,
+                routes.street(branch.id(), address.id(), progress));
     }
 
     private List<GeoPoint> plannedRoute(Order o, Branch branch, Address address) {
-        return routes.route(branch.location(), address.location(), o.getId().hashCode());
+        return routes.route(branch.id(), address.id(), branch.location(), address.location(), o.getId().hashCode());
     }
 
     /** Simulates the kitchen and the driver, one step per interval. */

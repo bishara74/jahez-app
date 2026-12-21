@@ -188,15 +188,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pointsHistory => 'سجل النقاط';
 
   @override
-  String get demoBanner =>
-      'بيانات تجريبية: الخادم غير متاح، فالطلبات محفوظة على هذا الجهاز.';
+  String get demoBanner => 'بيانات تجريبية: الخادم غير متاح، فالطلبات محفوظة على هذا الجهاز.';
 
   @override
   String get retry => 'حاول مرة ثانية';
 
   @override
-  String get errorLoad =>
-      'ما قدرنا نحمّل القائمة. تأكد أن الخادم شغال وحاول مرة ثانية.';
+  String get errorLoad => 'ما قدرنا نحمّل القائمة. تأكد أن الخادم شغال وحاول مرة ثانية.';
 
   @override
   String get switchLanguage => 'English';
@@ -231,8 +229,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get rewardsIntro =>
-      'اكسب 10 نقاط عن كل ₪1، واستبدلها هنا أو عند الدفع.';
+  String get rewardsIntro => 'اكسب 10 نقاط عن كل ₪1، واستبدلها هنا أو عند الدفع.';
 
   @override
   String get pickup => 'استلام';
@@ -269,14 +266,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hintPREPARINGDelivery => 'عم نحضّره طازة، وبعدها بيستلمه السائق.';
 
   @override
-  String etaMinutes(int minutes) {
-    return '$minutes د';
-  }
-
-  @override
-  String get etaUnderMinute => 'أقل من دقيقة';
-
-  @override
   String get etaArrived => 'وصل';
 
   @override
@@ -294,8 +283,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get mapFrom => 'الفرع';
-
-  @override
-  String get mapTo => 'أنت';
+  String onStreet(String street) {
+    return 'في $street';
+  }
 }

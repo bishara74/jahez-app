@@ -141,8 +141,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hintPICKED_UP => 'Enjoy your meal.';
 
   @override
-  String get hintCANCELLED =>
-      'This order was cancelled. Any points you used were returned.';
+  String get hintCANCELLED => 'This order was cancelled. Any points you used were returned.';
 
   @override
   String get confirmPickup => 'I\'ve picked it up';
@@ -167,8 +166,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noOrders => 'No orders yet';
 
   @override
-  String get noOrdersHint =>
-      'Orders you place will show up here so you can track them.';
+  String get noOrdersHint => 'Orders you place will show up here so you can track them.';
 
   @override
   String get browseMenu => 'Browse the menu';
@@ -190,15 +188,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pointsHistory => 'Points history';
 
   @override
-  String get demoBanner =>
-      'Demo data: the server isn\'t reachable, so orders stay on this device.';
+  String get demoBanner => 'Demo data: the server isn\'t reachable, so orders stay on this device.';
 
   @override
   String get retry => 'Try again';
 
   @override
-  String get errorLoad =>
-      'The menu didn\'t load. Check that the backend is running, then try again.';
+  String get errorLoad => 'The menu didn\'t load. Check that the backend is running, then try again.';
 
   @override
   String get switchLanguage => 'العربية';
@@ -208,12 +204,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String items(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items',
-      one: '1 item',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '1 item');
     return '$_temp0';
   }
 
@@ -231,8 +222,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rewardsIntro =>
-      'Earn 10 points for every ₪1. Spend them here or at checkout.';
+  String get rewardsIntro => 'Earn 10 points for every ₪1. Spend them here or at checkout.';
 
   @override
   String get pickup => 'Pickup';
@@ -266,16 +256,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hintDELIVERED => 'Delivered. Enjoy your meal.';
 
   @override
-  String get hintPREPARINGDelivery =>
-      'It\'s being made fresh. A driver will pick it up next.';
-
-  @override
-  String etaMinutes(int minutes) {
-    return '$minutes min';
-  }
-
-  @override
-  String get etaUnderMinute => 'Under 1 min';
+  String get hintPREPARINGDelivery => 'It\'s being made fresh. A driver will pick it up next.';
 
   @override
   String get etaArrived => 'Arrived';
@@ -295,8 +276,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mapFrom => 'Branch';
-
-  @override
-  String get mapTo => 'You';
+  String onStreet(String street) {
+    return 'On $street';
+  }
 }

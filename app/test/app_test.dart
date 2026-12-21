@@ -30,7 +30,7 @@ void main() {
       final before = (await demo.loyalty('demo')).points;
       final order = await demo.placeOrder(
         'demo',
-        'rmh-center',
+        'bjl-old',
         const [CartLineRequest('tb-falafel', 1)],
         0,
         fulfillment: Fulfillment.delivery,
@@ -44,6 +44,9 @@ void main() {
       expect(start.progress, 0);
       expect(start.position, start.origin);
       expect(start.route.last, start.destination);
+      // Beit Jala routes follow real streets traced from OpenStreetMap.
+      expect(start.route.length, greaterThan(50));
+      expect(start.street?.en, 'Old Town lanes');
 
       await Future<void>.delayed(const Duration(milliseconds: 120));
       final mid = await demo.delivery(order.id);

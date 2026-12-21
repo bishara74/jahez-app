@@ -36,6 +36,12 @@ class DemoService implements JahezService {
     at: DateTime.now().subtract(Duration(days: daysAgo)),
   );
 
+  TracedRoutes? _traced;
+
+  Future<TracedRoutes> _streets() async => _traced ??= TracedRoutes(
+    jsonDecode(await rootBundle.loadString('assets/demo/beit-jala.json')) as Map<String, dynamic>,
+  );
+
   Future<Map<String, dynamic>> _load() async =>
       _catalog ??= jsonDecode(await rootBundle.loadString('assets/demo/catalog.json')) as Map<String, dynamic>;
 
@@ -182,7 +188,9 @@ class DemoService implements JahezService {
     if (!order.isDelivery) throw ApiException('Not a delivery order');
     final origin = (await branches()).firstWhere((b) => b.id == order.branchId).location;
     final destination = (await addresses()).firstWhere((a) => a.id == order.addressId).location;
-    final route = simulateRoute(origin, destination, order.id.hashCode);
+    final streets = await _streets();
+    final route =
+        streets.route(order.branchId, order.addressId ?? '') ?? simulateRoute(origin, destination, order.id.hashCode);
     final driveStart = d.since.add(step * 2);
     final now = DateTime.now();
     final double progress;
@@ -217,6 +225,7 @@ class DemoService implements JahezService {
       heading: heading,
       progress: progress,
       etaSeconds: eta,
+      street: streets.street(order.branchId, order.addressId ?? '', progress),
     );
   }
 
