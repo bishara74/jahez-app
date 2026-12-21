@@ -159,7 +159,7 @@ class _MenuScreenState extends State<MenuScreen> {
                   crossAxisCount: columns,
                   mainAxisSpacing: 14,
                   crossAxisSpacing: 14,
-                  mainAxisExtent: 248,
+                  mainAxisExtent: 292,
                 ),
                 itemCount: items.length,
                 itemBuilder: (context, i) => _MenuCard(item: items[i], color: brandColor),
@@ -233,43 +233,70 @@ class _BrandTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Jz.brandColor(brand.color);
+    final photo = foodPhoto('brand-${brand.id}');
     return Semantics(
       selected: selected,
       button: true,
       child: AnimatedContainer(
         duration: Jz.motion(context, 300),
         curve: Curves.easeOutCubic,
+        height: 92,
+        padding: EdgeInsets.all(selected ? 3 : 0),
         decoration: BoxDecoration(
-          color: selected ? color : Jz.surface,
-          borderRadius: BorderRadius.circular(Jz.radiusMd),
-          border: Border.all(color: selected ? color : Jz.line),
+          color: selected ? color : Colors.transparent,
+          borderRadius: BorderRadius.circular(Jz.radiusMd + 3),
         ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(Jz.radiusMd),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-              child: Column(
-                children: [
-                  AnimatedScale(
-                    scale: selected ? 1.15 : 1,
-                    duration: Jz.motion(context, 300),
-                    curve: Curves.easeOutBack,
-                    child: Text(brand.emoji, style: const TextStyle(fontSize: 26)),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(Jz.radiusMd),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (photo != null)
+                AnimatedScale(
+                  scale: selected ? 1.06 : 1,
+                  duration: Jz.motion(context, 500),
+                  curve: Curves.easeOutCubic,
+                  child: Image.asset(photo, fit: BoxFit.cover, cacheWidth: 600),
+                )
+              else
+                ColoredBox(color: color),
+              // Darken toward the bottom so the name stays readable on any photo.
+              AnimatedContainer(
+                duration: Jz.motion(context, 300),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: selected ? 0.05 : 0.25),
+                      Colors.black.withValues(alpha: selected ? 0.7 : 0.78),
+                    ],
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    context.tr(brand.nameEn, brand.nameAr),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelLarge
-                        ?.copyWith(color: selected ? Colors.white : Jz.ink, fontWeight: FontWeight.w600),
-                  ),
-                ],
+                ),
               ),
-            ),
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: onTap,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          context.tr(brand.nameEn, brand.nameAr),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700, height: 1.15),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -288,92 +315,113 @@ class _MenuCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Material(
       color: Jz.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: const BorderSide(color: Jz.line),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => Navigator.of(context).push(ItemScreen.route(item)),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: Hero(
-                        tag: 'item-${item.id}',
-                        child: EmojiTile(emoji: item.emoji, color: color, size: double.infinity, radius: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Hero(
+                      tag: 'item-${item.id}',
+                      child: EmojiTile(
+                        emoji: item.emoji,
+                        photoId: item.id,
+                        color: color,
+                        size: double.infinity,
+                        radius: 0,
                       ),
                     ),
-                    if (item.soldOut)
-                      Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: Jz.limestone.withValues(alpha: 0.72),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Center(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(color: Jz.ink, borderRadius: BorderRadius.circular(10)),
-                              child: Text(
-                                l.soldOut,
-                                style: text.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
-                              ),
+                  ),
+                  if (item.soldOut)
+                    Positioned.fill(
+                      child: ColoredBox(
+                        color: Jz.limestone.withValues(alpha: 0.7),
+                        child: Center(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(color: Jz.ink, borderRadius: BorderRadius.circular(10)),
+                            child: Text(
+                              l.soldOut,
+                              style: text.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
                             ),
                           ),
                         ),
                       ),
-                    if (item.popular && !item.soldOut)
-                      PositionedDirectional(
-                        top: 8,
-                        start: 8,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(color: Jz.surface, borderRadius: BorderRadius.circular(10)),
-                          child: Text(
-                            l.popular,
-                            style: text.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700),
-                          ),
+                    ),
+                  if (item.popular && !item.soldOut)
+                    PositionedDirectional(
+                      top: 10,
+                      start: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: Jz.surface,
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 6)],
+                        ),
+                        child: Text(
+                          l.popular,
+                          style: text.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700),
                         ),
                       ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                context.tr(item.nameEn, item.nameAr),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 2),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(shekels(item.price), style: text.titleSmall?.copyWith(color: Jz.muted)),
-                  ),
-                  Builder(
-                    builder: (buttonContext) => IconButton.filledTonal(
-                      tooltip: item.soldOut ? l.soldOut : l.add,
-                      onPressed: item.soldOut
-                          ? null
-                          : () {
-                              context.read<CartModel>().add(item);
-                              flyToCart(buttonContext, item.emoji);
-                            },
-                      style: IconButton.styleFrom(
-                        backgroundColor: color.withValues(alpha: 0.14),
-                        foregroundColor: color,
-                      ),
-                      icon: const Icon(Icons.add),
                     ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 8, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.tr(item.nameEn, item.nameAr),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    context.tr(item.descriptionEn, item.descriptionAr),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall?.copyWith(color: Jz.muted),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          shekels(item.price),
+                          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      Builder(
+                        builder: (buttonContext) => IconButton.filled(
+                          tooltip: item.soldOut ? l.soldOut : l.add,
+                          onPressed: item.soldOut
+                              ? null
+                              : () {
+                                  context.read<CartModel>().add(item);
+                                  flyToCart(buttonContext, item.emoji);
+                                },
+                          style: IconButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white),
+                          icon: const Icon(Icons.add),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -549,7 +597,7 @@ class _PickCard extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             child: Row(
               children: [
-                EmojiTile(emoji: item.emoji, color: color, size: 84, radius: 14),
+                EmojiTile(emoji: item.emoji, photoId: item.id, color: color, size: 96, radius: 14),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

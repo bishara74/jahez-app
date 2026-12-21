@@ -434,50 +434,65 @@ class _HeroPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return ColoredBox(
-      color: Jz.ink,
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(56, 48, 56, 32),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const JahezMark(size: 48),
-                        const SizedBox(width: 14),
-                        Text(l.appTitle, style: Jz.display(28, color: Colors.white)),
-                      ],
-                    ),
-                    const Spacer(),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 520),
-                      child: Text(l.welcomeTitle, style: Jz.display(48, color: Colors.white)),
-                    ),
-                    const SizedBox(height: 16),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 460),
-                      child: Text(
-                        l.welcomeBody,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(color: Colors.white.withValues(alpha: 0.78), height: 1.5),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: Jz.ink),
+        Image.asset('assets/food/welcome-spread.webp', fit: BoxFit.cover, cacheWidth: 1400),
+        // Ink wash: the photo shows through at the top, the words sit on near-solid ink.
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: [0, 0.45, 0.8],
+              colors: [Color(0x6617301F), Color(0xC717301F), Color(0xF517301F)],
+            ),
+          ),
+        ),
+        SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(56, 48, 56, 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const JahezMark(size: 48),
+                          const SizedBox(width: 14),
+                          Text(l.appTitle, style: Jz.display(28, color: Colors.white)),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 40),
-                  ],
+                      const Spacer(),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 520),
+                        child: Text(l.welcomeTitle, style: Jz.display(48, color: Colors.white)),
+                      ),
+                      const SizedBox(height: 16),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 460),
+                        child: Text(
+                          l.welcomeBody,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(color: Colors.white.withValues(alpha: 0.78), height: 1.5),
+                        ),
+                      ),
+                      const SizedBox(height: 40),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const ClipRect(
-              child: TatreezBand(height: 40, color: Jz.pomegranate, accent: Jz.saffron),
-            ),
-          ],
+              const ClipRect(
+                child: TatreezBand(height: 40, color: Jz.pomegranate, accent: Jz.saffron),
+              ),
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }

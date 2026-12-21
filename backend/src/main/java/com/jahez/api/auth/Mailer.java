@@ -51,6 +51,7 @@ public class Mailer {
         try {
             http.post().uri("/emails")
                     .header("Authorization", "Bearer " + apiKey)
+                    .header("User-Agent", "jahez-api/1.0")
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(Map.of("from", from, "to", List.of(to), "subject", subject, "text", text, "html", html))
                     .retrieve().toBodilessEntity();

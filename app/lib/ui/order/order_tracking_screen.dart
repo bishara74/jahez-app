@@ -237,7 +237,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(
             children: [
-              Text(line.emoji, style: const TextStyle(fontSize: 24)),
+              EmojiTile(emoji: line.emoji, photoId: line.menuItemId, color: Jz.saffron, size: 44, radius: 12),
               const SizedBox(width: 12),
               Expanded(
                 child: Text('${line.quantity} × ${context.tr(line.nameEn, line.nameAr)}', style: text.bodyLarge),

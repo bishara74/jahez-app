@@ -96,6 +96,8 @@ class _CartScreenState extends State<CartScreen> {
                             children: [
                               EmojiTile(
                                 emoji: line.item.emoji,
+                                photoId: line.item.id,
+                                radius: 14,
                                 color: Jz.brandColor(repo.brand(line.item.brandId).color),
                                 size: 56,
                               ),

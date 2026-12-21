@@ -51,7 +51,7 @@ class OrdersScreen extends StatelessWidget {
                         padding: const EdgeInsets.all(16),
                         child: Row(
                           children: [
-                            Text(o.lines.map((x) => x.emoji).take(3).join(), style: const TextStyle(fontSize: 26)),
+                            DishStack(lines: o.lines),
                             const SizedBox(width: 14),
                             Expanded(
                               child: Column(

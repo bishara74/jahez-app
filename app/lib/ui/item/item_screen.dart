@@ -69,7 +69,16 @@ class _ItemScreenState extends State<ItemScreen> {
                       const SizedBox(height: 8),
                       Hero(
                         tag: 'item-${item.id}',
-                        child: EmojiTile(emoji: item.emoji, color: color, size: 260, radius: Jz.radiusLg),
+                        child: AspectRatio(
+                          aspectRatio: 4 / 3,
+                          child: EmojiTile(
+                            emoji: item.emoji,
+                            photoId: item.id,
+                            color: color,
+                            size: double.infinity,
+                            radius: Jz.radiusLg,
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 24),
                       Text(

@@ -9,7 +9,7 @@ A full-stack portfolio project: a customer app for a (fictional) Palestinian foo
 - **Frontend:** Flutter (Dart) — runs in Chrome, as a Windows desktop app, or on a phone
 - **Backend:** Java 17+ / Spring Boot 3 REST API — menu, orders, order status, delivery tracking, loyalty points
 
-> A demo project. "Jahez" (Arabic for "ready") is used here as a demo name only; this project is not affiliated with the Jahez delivery app or any company, and its logo and design are original. Inspired by the kind of group-wide app a company like Jala Group could offer its brands. All brands, people and data are made up; food is shown as emoji.
+> A demo project. "Jahez" (Arabic for "ready") is used here as a demo name only; this project is not affiliated with the Jahez delivery app or any company, and its logo and design are original. Inspired by the kind of group-wide app a company like Jala Group could offer its brands. All brands, people and data are made up. Food photos are from Unsplash ([credits](docs/CREDITS.md)).
 
 | Menu | Item | Cart with points | Live status | Points earned | Rewards | Arabic (RTL) |
 |---|---|---|---|---|---|---|

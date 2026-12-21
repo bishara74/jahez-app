@@ -14,6 +14,7 @@ import '../core/app_settings.dart';
 import '../core/jahez_mark.dart';
 import '../core/tokens.dart';
 import '../order/delivery_map.dart';
+import '../core/widgets.dart';
 
 /// The driver's app: take a ready delivery, drive it (optionally sharing real GPS), hand it over.
 class DriverScreen extends StatefulWidget {
@@ -351,7 +352,13 @@ class _ActiveJob extends StatelessWidget {
               for (final line in order.lines)
                 ListTile(
                   dense: true,
-                  leading: Text(line.emoji, style: const TextStyle(fontSize: 22)),
+                  leading: EmojiTile(
+                    emoji: line.emoji,
+                    photoId: line.menuItemId,
+                    color: Jz.saffron,
+                    size: 36,
+                    radius: 9,
+                  ),
                   title: Text('${line.quantity}× ${context.tr(line.nameEn, line.nameAr)}'),
                 ),
             ],

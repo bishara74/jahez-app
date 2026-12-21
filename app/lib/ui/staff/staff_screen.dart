@@ -435,8 +435,8 @@ class _OrderCard extends StatelessWidget {
                       width: 30,
                       child: Text('${line.quantity}×', style: const TextStyle(fontWeight: FontWeight.w700)),
                     ),
-                    Text(line.emoji),
-                    const SizedBox(width: 6),
+                    EmojiTile(emoji: line.emoji, photoId: line.menuItemId, color: Jz.saffron, size: 26, radius: 6),
+                    const SizedBox(width: 8),
                     Expanded(child: Text(context.tr(line.nameEn, line.nameAr), style: text.bodyMedium)),
                   ],
                 ),
@@ -568,7 +568,13 @@ class _MenuSwitchesState extends State<_MenuSwitches> {
                     SwitchListTile(
                       value: !item.soldOut,
                       onChanged: _saving.contains(item.id) ? null : (v) => _toggle(item, v),
-                      secondary: Text(item.emoji, style: const TextStyle(fontSize: 26)),
+                      secondary: EmojiTile(
+                        emoji: item.emoji,
+                        photoId: item.id,
+                        color: Jz.saffron,
+                        size: 44,
+                        radius: 10,
+                      ),
                       title: Text(
                         context.tr(item.nameEn, item.nameAr),
                         style: TextStyle(

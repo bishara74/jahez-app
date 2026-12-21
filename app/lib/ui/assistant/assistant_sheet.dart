@@ -307,6 +307,7 @@ class _AssistantBubble extends StatelessWidget {
                     children: [
                       EmojiTile(
                         emoji: item.emoji,
+                        photoId: item.id,
                         color: Jz.brandColor(repo.brand(item.brandId).color),
                         size: 40,
                         radius: 10,
