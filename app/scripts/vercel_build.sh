@@ -5,8 +5,10 @@ set -euo pipefail
 FLUTTER="$HOME/flutter/bin/flutter"
 "$FLUTTER" config --no-analytics
 "$FLUTTER" pub get
+# Optional: SENTRY_DSN (a Sentry Flutter project's DSN) turns on error reports.
+SENTRY=(--dart-define=SENTRY_DSN="${SENTRY_DSN:-}")
 if [ -n "${API_BASE_URL:-}" ]; then
-  "$FLUTTER" build web --release --no-web-resources-cdn --dart-define=API_BASE_URL="$API_BASE_URL"
+  "$FLUTTER" build web --release --no-web-resources-cdn --dart-define=API_BASE_URL="$API_BASE_URL" "${SENTRY[@]}"
 else
-  "$FLUTTER" build web --release --no-web-resources-cdn --dart-define=DEMO_MODE=true
+  "$FLUTTER" build web --release --no-web-resources-cdn --dart-define=DEMO_MODE=true "${SENTRY[@]}"
 fi

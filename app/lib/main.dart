@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'config/app_config.dart';
 import 'data/auth/auth_session.dart';
@@ -45,19 +46,27 @@ Future<void> main() async {
       if (e.data['status'] == 'DELIVERED' || e.data['status'] == 'CANCELLED') repo.refreshLoyalty().catchError((_) {});
     });
   });
-  runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => AppSettings()),
-        ChangeNotifierProvider(create: (_) => CartModel()),
-        ChangeNotifierProvider.value(value: session),
-        Provider.value(value: RoleApi(api)),
-        Provider.value(value: live),
-        ChangeNotifierProvider.value(value: repo),
-      ],
-      child: const JahezApp(),
-    ),
+  final app = MultiProvider(
+    providers: [
+      ChangeNotifierProvider(create: (_) => AppSettings()),
+      ChangeNotifierProvider(create: (_) => CartModel()),
+      ChangeNotifierProvider.value(value: session),
+      Provider.value(value: RoleApi(api)),
+      Provider.value(value: live),
+      ChangeNotifierProvider.value(value: repo),
+    ],
+    child: const JahezApp(),
   );
+  if (AppConfig.sentryDsn.isEmpty) {
+    runApp(app);
+    return;
+  }
+  await SentryFlutter.init((o) {
+    o.dsn = AppConfig.sentryDsn;
+    o.environment = AppConfig.forceDemo ? 'demo' : 'production';
+    o.tracesSampleRate = 0.1;
+    o.sendDefaultPii = false;
+  }, appRunner: () => runApp(SentryWidget(child: app)));
   await session.restore();
 }
 

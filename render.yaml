@@ -29,3 +29,6 @@ services:
       # Password reset emails through Resend. Leave empty to log reset links instead.
       - key: RESEND_API_KEY
         sync: false
+      # Error tracking: the DSN of a Sentry project (platform Spring Boot). Leave empty to turn it off.
+      - key: SENTRY_DSN
+        sync: false

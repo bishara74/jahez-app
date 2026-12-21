@@ -6,4 +6,7 @@ class AppConfig {
   static const apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://localhost:8080');
   static const forceDemo = bool.fromEnvironment('DEMO_MODE');
   static const customerId = 'demo';
+
+  /// Sentry project DSN for error reports. Empty = off.
+  static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
 }

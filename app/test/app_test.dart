@@ -134,7 +134,7 @@ void main() {
     // Brand names are always on screen (the picks above the menu change with the time of day).
     expect(find.text('Taboon House'), findsWidgets);
     expect(find.text('L'), findsOneWidget); // Layla's avatar opens the account page
-    await tester.tap(find.text('العربية'));
+    await tester.tap(find.byTooltip('العربية')); // the language button (an icon on narrow screens)
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('بيت الطابون'), findsWidgets);
     expect(Directionality.of(tester.element(find.text('بيت الطابون').first)), TextDirection.rtl);
