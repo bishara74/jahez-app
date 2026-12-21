@@ -434,9 +434,12 @@ class _OrderCard extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 6),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: Text(shekels(o.total), style: text.titleSmall?.copyWith(color: Jz.muted)),
+            Row(
+              children: [
+                _PayBadge(order: o),
+                const Spacer(),
+                Text(shekels(o.total), style: text.titleSmall?.copyWith(color: Jz.muted)),
+              ],
             ),
             if (footer != null) ...[const SizedBox(height: 10), footer],
           ],
@@ -584,6 +587,35 @@ class _MenuSwitchesState extends State<_MenuSwitches> {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Paid by card, or cash still to collect: what the counter needs to know.
+class _PayBadge extends StatelessWidget {
+  const _PayBadge({required this.order});
+  final Order order;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final (label, color, icon) = switch (order.paymentStatus) {
+      PaymentStatus.paid => (l.paidBadge, Jz.sage, Icons.check),
+      PaymentStatus.due => (l.cashBadge(shekels(order.total)), Jz.saffron, Icons.payments_outlined),
+      PaymentStatus.refunded => (l.refundedTo(order.cardLast4 ?? ''), Jz.muted, Icons.undo),
+      _ => (l.paymentVoid, Jz.muted, Icons.block),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(8)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: Jz.ink),
+          const SizedBox(width: 4),
+          Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700)),
+        ],
+      ),
     );
   }
 }

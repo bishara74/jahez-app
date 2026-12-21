@@ -255,9 +255,20 @@ class Order {
     required this.createdAt,
     required this.status,
     this.driverName,
+    this.paymentMethod = PaymentMethod.cash,
+    this.paymentStatus = PaymentStatus.due,
+    this.cardBrand,
+    this.cardLast4,
+    this.paymentUrl,
   });
 
   final String id, branchId;
+  final PaymentMethod paymentMethod;
+  final PaymentStatus paymentStatus;
+  final String? cardBrand, cardLast4;
+
+  /// Only right after placing: the card provider's page where the customer finishes paying.
+  final String? paymentUrl;
 
   /// Set when a driver account (not the simulated driver) took the delivery.
   final String? driverName;
@@ -292,9 +303,14 @@ class Order {
     createdAt: DateTime.parse(j['createdAt']),
     status: _status(j['status']),
     driverName: j['driverName'] as String?,
+    paymentMethod: j['paymentMethod'] == 'CARD' ? PaymentMethod.card : PaymentMethod.cash,
+    paymentStatus: PaymentStatus.parse(j['paymentStatus'] as String?),
+    cardBrand: j['cardBrand'] as String?,
+    cardLast4: j['cardLast4'] as String?,
+    paymentUrl: j['paymentUrl'] as String?,
   );
 
-  Order copyWith({OrderStatus? status}) => Order(
+  Order copyWith({OrderStatus? status, PaymentStatus? paymentStatus}) => Order(
     id: id,
     branchId: branchId,
     fulfillment: fulfillment,
@@ -308,7 +324,64 @@ class Order {
     createdAt: createdAt,
     status: status ?? this.status,
     driverName: driverName,
+    paymentMethod: paymentMethod,
+    paymentStatus: paymentStatus ?? this.paymentStatus,
+    cardBrand: cardBrand,
+    cardLast4: cardLast4,
   );
+}
+
+enum PaymentMethod { card, cash }
+
+enum PaymentStatus {
+  pending,
+  paid,
+  due,
+  refunded,
+  voided,
+  failed;
+
+  static PaymentStatus parse(String? s) => switch (s) {
+    'PENDING' => pending,
+    'PAID' => paid,
+    'REFUNDED' => refunded,
+    'VOID' => voided,
+    'FAILED' => failed,
+    _ => due,
+  };
+}
+
+/// A card saved on this device: only the brand, last four digits and the token the card form made.
+/// The full number never leaves the card form.
+class SavedCard {
+  const SavedCard({required this.brand, required this.last4, required this.token});
+  final String brand, last4, token;
+
+  Map<String, dynamic> toJson() => {'brand': brand, 'last4': last4, 'token': token};
+  factory SavedCard.fromJson(Map<String, dynamic> j) =>
+      SavedCard(brand: j['brand'] as String, last4: j['last4'] as String, token: j['token'] as String);
+
+  String get label => '${brandLabel(brand)} •••• $last4';
+}
+
+String brandLabel(String brand) => switch (brand) {
+  'visa' => 'Visa',
+  'mastercard' => 'Mastercard',
+  'amex' => 'Amex',
+  _ => 'Card',
+};
+
+/// How the customer chose to pay at checkout.
+class PaymentChoice {
+  const PaymentChoice.cash() : method = PaymentMethod.cash, card = null;
+  const PaymentChoice.card(SavedCard this.card) : method = PaymentMethod.card;
+  final PaymentMethod method;
+  final SavedCard? card;
+
+  Map<String, dynamic> toJson() => {
+    'method': method == PaymentMethod.card ? 'CARD' : 'CASH',
+    if (card != null) 'cardToken': card!.token,
+  };
 }
 
 class Reward {

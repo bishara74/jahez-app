@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/models/models.dart';
 
@@ -17,7 +20,53 @@ class CartModel extends ChangeNotifier {
   Fulfillment fulfillment = Fulfillment.pickup;
   String? addressId;
 
+  /// The card saved on this device, if any (brand, last four and token only).
+  SavedCard? card;
+
+  /// Card is the default once a card is saved; otherwise cash.
+  bool payByCard = false;
+
   static const deliveryFeeAmount = 8.0;
+  static const _cardKey = 'jahez.card';
+
+  CartModel() {
+    _loadCard();
+  }
+
+  Future<void> _loadCard() async {
+    try {
+      final raw = (await SharedPreferences.getInstance()).getString(_cardKey);
+      if (raw == null) return;
+      card = SavedCard.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      payByCard = true;
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  PaymentChoice get payment => payByCard && card != null ? PaymentChoice.card(card!) : const PaymentChoice.cash();
+
+  void setPayByCard(bool value) {
+    payByCard = value && card != null;
+    notifyListeners();
+  }
+
+  Future<void> saveCard(SavedCard value) async {
+    card = value;
+    payByCard = true;
+    notifyListeners();
+    try {
+      (await SharedPreferences.getInstance()).setString(_cardKey, jsonEncode(value.toJson()));
+    } catch (_) {}
+  }
+
+  Future<void> removeCard() async {
+    card = null;
+    payByCard = false;
+    notifyListeners();
+    try {
+      (await SharedPreferences.getInstance()).remove(_cardKey);
+    } catch (_) {}
+  }
 
   List<CartLine> get lines => List.unmodifiable(_lines);
   bool get isEmpty => _lines.isEmpty;

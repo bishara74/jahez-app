@@ -1,6 +1,9 @@
 package com.jahez.api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.jahez.api.payments.PaymentMethod;
+import com.jahez.api.payments.PaymentStatus;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -28,6 +31,13 @@ public class Order {
     private boolean kitchenManual;
     private String driverUserId;
     private String driverName;
+    private PaymentMethod paymentMethod = PaymentMethod.CASH;
+    private PaymentStatus paymentStatus = PaymentStatus.DUE;
+    private String paymentRef;
+    private String cardBrand;
+    private String cardLast4;
+    /** Only right after placing a hosted-checkout card order: where the customer pays. Not stored. */
+    private String paymentUrl;
 
     /** A new order, just placed. */
     public Order(String id, String customerId, String branchId, Fulfillment fulfillment, String addressId,
@@ -88,6 +98,31 @@ public class Order {
         this.driverName = driverName;
         return this;
     }
+
+    /** Sets how the order is paid and where that stands. */
+    public Order withPayment(PaymentMethod method, PaymentStatus status, String ref, String brand, String last4) {
+        this.paymentMethod = method;
+        this.paymentStatus = status;
+        this.paymentRef = ref;
+        this.cardBrand = brand;
+        this.cardLast4 = last4;
+        return this;
+    }
+
+    public void setPaymentStatus(PaymentStatus status) { this.paymentStatus = status; }
+
+    public void setPaymentUrl(String url) { this.paymentUrl = url; }
+
+    public PaymentMethod getPaymentMethod() { return paymentMethod; }
+    public PaymentStatus getPaymentStatus() { return paymentStatus; }
+    public String getCardBrand() { return cardBrand; }
+    public String getCardLast4() { return cardLast4; }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public String getPaymentUrl() { return paymentUrl; }
+
+    @JsonIgnore
+    public String getPaymentRef() { return paymentRef; }
 
     @JsonIgnore
     public boolean isKitchenManual() { return kitchenManual; }

@@ -17,12 +17,16 @@ abstract interface class JahezService {
     int redeemPoints, {
     Fulfillment fulfillment = Fulfillment.pickup,
     String? addressId,
+    PaymentChoice payment = const PaymentChoice.cash(),
   });
   Future<DeliveryTracking> delivery(String orderId);
   Future<Order> order(String id);
   Future<List<Order>> orders(String customerId);
   Future<Order> pickUp(String id);
   Future<Order> cancel(String id);
+
+  /// Asks the server whether a card payment finished on the provider's page.
+  Future<Order> confirmPayment(String id);
 
   /// Whether the server has an AI model configured.
   Future<AiStatus> aiStatus();

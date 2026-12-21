@@ -88,6 +88,7 @@ class ApiService implements JahezService {
     int redeemPoints, {
     Fulfillment fulfillment = Fulfillment.pickup,
     String? addressId,
+    PaymentChoice payment = const PaymentChoice.cash(),
   }) async => Order.fromJson(
     await _post('/orders', {
       'branchId': branchId,
@@ -95,8 +96,12 @@ class ApiService implements JahezService {
       'addressId': addressId,
       'items': lines.map((l) => l.toJson()).toList(),
       'redeemPoints': redeemPoints,
+      'payment': payment.toJson(),
     }),
   );
+
+  @override
+  Future<Order> confirmPayment(String id) async => Order.fromJson(await _post('/orders/$id/payment'));
 
   @override
   Future<Order> order(String id) async => Order.fromJson(await _get('/orders/$id'));

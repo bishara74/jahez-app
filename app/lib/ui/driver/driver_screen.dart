@@ -15,6 +15,7 @@ import '../core/jahez_mark.dart';
 import '../core/live_refresh.dart';
 import '../core/tokens.dart';
 import '../order/delivery_map.dart';
+import '../order/order_tracking_screen.dart' show paymentSummary;
 import '../core/widgets.dart';
 
 /// The driver's app: take a ready delivery, drive it (optionally sharing real GPS), hand it over.
@@ -359,6 +360,28 @@ class _ActiveJob extends StatelessWidget {
                   ),
                   title: Text('${line.quantity}× ${context.tr(line.nameEn, line.nameAr)}'),
                 ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: (order.paymentStatus == PaymentStatus.due ? Jz.saffron : Jz.sage).withValues(alpha: 0.2),
+            borderRadius: BorderRadius.circular(Jz.radiusSm),
+          ),
+          child: Row(
+            children: [
+              Icon(order.paymentStatus == PaymentStatus.due ? Icons.payments_outlined : Icons.check_circle, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  order.paymentStatus == PaymentStatus.due
+                      ? l.collectCash(shekels(order.total))
+                      : paymentSummary(l, order).$2,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
             ],
           ),
         ),

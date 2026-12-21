@@ -253,6 +253,28 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> with LiveRefr
           Text(shekels(order.total), style: Jz.display(20)),
         ],
       ),
+      const SizedBox(height: 10),
+      Builder(
+        builder: (context) {
+          final (icon, label) = paymentSummary(l, order);
+          return Row(
+            children: [
+              Icon(icon, size: 18, color: Jz.muted),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Jz.muted)),
+              ),
+            ],
+          );
+        },
+      ),
+      if (order.paymentStatus == PaymentStatus.pending) ...[
+        const SizedBox(height: 12),
+        FilledButton.tonal(
+          onPressed: _busy ? null : () => _act(() => repo.confirmPayment(order.id)),
+          child: Text(l.finishPayment),
+        ),
+      ],
       const SizedBox(height: 28),
       if (order.status == OrderStatus.ready && !order.isDelivery)
         FilledButton.icon(
@@ -622,4 +644,20 @@ class _DriverCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One line on how the order is paid, for receipts, the kitchen board and drivers.
+(IconData, String) paymentSummary(AppLocalizations l, Order o) {
+  final card = o.cardLast4 == null ? l.payCard : '${brandLabel(o.cardBrand ?? '')} •••• ${o.cardLast4}';
+  return switch (o.paymentStatus) {
+    PaymentStatus.paid when o.paymentMethod == PaymentMethod.card => (Icons.credit_card, l.paidWith(card)),
+    PaymentStatus.paid => (Icons.payments_outlined, l.paidCash),
+    PaymentStatus.due => (
+      Icons.payments_outlined,
+      o.isDelivery ? l.cashOnDelivery(shekels(o.total)) : l.cashAtCounter(shekels(o.total)),
+    ),
+    PaymentStatus.refunded => (Icons.undo, l.refundedTo(card)),
+    PaymentStatus.pending => (Icons.hourglass_top, l.paymentPending),
+    PaymentStatus.voided || PaymentStatus.failed => (Icons.block, l.paymentVoid),
+  };
 }

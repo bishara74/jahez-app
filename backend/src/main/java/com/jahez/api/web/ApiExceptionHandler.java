@@ -30,6 +30,12 @@ public class ApiExceptionHandler {
         return Map.of("error", field == null ? "Invalid request" : field.getField() + " " + field.getDefaultMessage());
     }
 
+    @ExceptionHandler(com.jahez.api.payments.PaymentException.class)
+    @ResponseStatus(HttpStatus.PAYMENT_REQUIRED)
+    public Map<String, String> payment(com.jahez.api.payments.PaymentException e) {
+        return Map.of("error", e.getMessage());
+    }
+
     @ExceptionHandler(AuthException.class)
     public ResponseEntity<Map<String, String>> auth(AuthException e) {
         return ResponseEntity.status(e.status()).body(Map.of("error", e.getMessage()));

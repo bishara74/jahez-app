@@ -1162,6 +1162,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delivered. Nice work!'**
   String get deliveredThanks;
+
+  /// No description provided for @paymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get paymentTitle;
+
+  /// No description provided for @payCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get payCard;
+
+  /// No description provided for @payCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get payCash;
+
+  /// No description provided for @payCashDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the driver when your order arrives'**
+  String get payCashDelivery;
+
+  /// No description provided for @payCashPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at the counter when you collect'**
+  String get payCashPickup;
+
+  /// No description provided for @addCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a card'**
+  String get addCard;
+
+  /// No description provided for @changeCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeCard;
+
+  /// No description provided for @cardNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Card number'**
+  String get cardNumber;
+
+  /// No description provided for @cardExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'MM/YY'**
+  String get cardExpiry;
+
+  /// No description provided for @cardCvc.
+  ///
+  /// In en, this message translates to:
+  /// **'CVC'**
+  String get cardCvc;
+
+  /// No description provided for @cardSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save card'**
+  String get cardSave;
+
+  /// No description provided for @cardInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the card number'**
+  String get cardInvalidNumber;
+
+  /// No description provided for @cardInvalidExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the expiry date'**
+  String get cardInvalidExpiry;
+
+  /// No description provided for @cardInvalidCvc.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the security code'**
+  String get cardInvalidCvc;
+
+  /// No description provided for @cardTestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Test mode, no real money moves. Use 4242 4242 4242 4242 with any future date. A card ending in 0002 is declined.'**
+  String get cardTestNote;
+
+  /// No description provided for @cardUseTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in a test card'**
+  String get cardUseTest;
+
+  /// No description provided for @cardKeptLocally.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the card type and last four digits are kept on this device.'**
+  String get cardKeptLocally;
+
+  /// No description provided for @removeCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove card'**
+  String get removeCard;
+
+  /// No description provided for @paidWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid with {card}'**
+  String paidWith(String card);
+
+  /// No description provided for @cashOnDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in cash to the driver'**
+  String cashOnDelivery(String amount);
+
+  /// No description provided for @cashAtCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to pay at the counter'**
+  String cashAtCounter(String amount);
+
+  /// No description provided for @paidCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in cash'**
+  String get paidCash;
+
+  /// No description provided for @refundedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded to {card}'**
+  String refundedTo(String card);
+
+  /// No description provided for @paymentVoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was charged'**
+  String get paymentVoid;
+
+  /// No description provided for @paymentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your payment'**
+  String get paymentPending;
+
+  /// No description provided for @finishPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish paying'**
+  String get finishPayment;
+
+  /// No description provided for @collectCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect {amount} in cash'**
+  String collectCash(String amount);
+
+  /// No description provided for @paidBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paidBadge;
+
+  /// No description provided for @cashBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash {amount}'**
+  String cashBadge(String amount);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

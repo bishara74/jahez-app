@@ -3,6 +3,10 @@ package com.jahez.api.service;
 import com.jahez.api.ai.DriverUpdates;
 import com.jahez.api.data.OrderStore;
 import com.jahez.api.model.*;
+import com.jahez.api.payments.PaymentException;
+import com.jahez.api.payments.PaymentMethod;
+import com.jahez.api.payments.PaymentService;
+import com.jahez.api.payments.PaymentStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -45,6 +49,8 @@ public class OrderService {
     private final OrderStore store;
     private final DriverUpdates updates;
     private OrderEvents events = OrderEvents.NONE;
+    /** Null in plain unit tests: every order is then cash. */
+    private PaymentService payments;
     /** Lets the once-a-second simulator skip the database when nothing is in progress. */
     private volatile boolean mightHaveActive = true;
 
@@ -74,8 +80,13 @@ public class OrderService {
         this.clock = clock;
     }
 
-    public synchronized Order place(String customerId, String branchId, Fulfillment fulfillment, String addressId,
+    public Order place(String customerId, String branchId, Fulfillment fulfillment, String addressId,
                        List<LineRequest> requested, int redeemPoints) {
+        return place(customerId, branchId, fulfillment, addressId, requested, redeemPoints, PaymentMethod.CASH, null);
+    }
+
+    public synchronized Order place(String customerId, String branchId, Fulfillment fulfillment, String addressId,
+                       List<LineRequest> requested, int redeemPoints, PaymentMethod method, String cardToken) {
         if (requested == null || requested.isEmpty()) throw new BadRequestException("Order has no items");
         if (!catalog.branchExists(branchId)) throw new BadRequestException("Unknown branch: " + branchId);
         if (fulfillment == null) fulfillment = Fulfillment.PICKUP;
@@ -113,6 +124,16 @@ public class OrderService {
                 fulfillment == Fulfillment.DELIVERY ? addressId : null, lines,
                 subtotal.setScale(2, RoundingMode.HALF_UP), discount.setScale(2, RoundingMode.HALF_UP),
                 fee.setScale(2, RoundingMode.HALF_UP), total, redeemPoints, earned, clock.instant());
+        if (payments != null) {
+            try {
+                payments.pay(order, method == null ? PaymentMethod.CASH : method, cardToken);
+            } catch (PaymentException e) {
+                if (redeemPoints > 0) {
+                    loyalty.earn(customerId, redeemPoints, "Refund for " + id, "استرداد للطلب " + id);
+                }
+                throw e;
+            }
+        }
         store.insert(order, seq);
         mightHaveActive = true;
         publish(order);
@@ -133,6 +154,7 @@ public class OrderService {
         if (o.getFulfillment() != Fulfillment.PICKUP || o.getStatus() != OrderStatus.READY)
             throw new BadRequestException("Order is not ready for pickup");
         o.setStatus(OrderStatus.PICKED_UP, clock.instant());
+        if (payments != null) payments.handedOver(o);
         save(o);
         credit(o);
         return o;
@@ -146,9 +168,30 @@ public class OrderService {
 
     private Order cancelNow(Order o) {
         o.setStatus(OrderStatus.CANCELLED, clock.instant());
+        if (payments != null) payments.cancelled(o);
         save(o);
         if (o.getPointsRedeemed() > 0) {
             loyalty.earn(o.getCustomerId(), o.getPointsRedeemed(), "Refund for " + o.getId(), "استرداد للطلب " + o.getId());
+        }
+        return o;
+    }
+
+    /**
+     * The customer is back from the card provider's page. Paid: the kitchen starts. Declined or abandoned:
+     * the order is cancelled and any points are returned.
+     */
+    public synchronized Order confirmPayment(String id) {
+        Order o = get(id);
+        if (payments == null || o.getPaymentStatus() != PaymentStatus.PENDING) return o;
+        PaymentStatus result = payments.confirm(o);
+        if (result == PaymentStatus.PAID) {
+            store.savePayment(o);
+            mightHaveActive = true;
+            publish(o);
+        } else if (result == PaymentStatus.FAILED) {
+            cancelNow(o);
+            o.setPaymentStatus(PaymentStatus.FAILED);
+            store.savePayment(o);
         }
         return o;
     }
@@ -219,6 +262,7 @@ public class OrderService {
             throw new BadRequestException("Order " + id + " isn't yours to deliver");
         }
         o.setStatus(OrderStatus.DELIVERED, clock.instant());
+        if (payments != null) payments.handedOver(o);
         save(o);
         shared.remove(id);
         credit(o);
@@ -237,6 +281,11 @@ public class OrderService {
         } catch (RuntimeException e) {
             // Best effort; tracking still answers from the shared map.
         }
+    }
+
+    @Autowired(required = false)
+    public void setPayments(PaymentService payments) {
+        this.payments = payments;
     }
 
     @Autowired(required = false)
@@ -341,6 +390,7 @@ public class OrderService {
                 Duration limit = o.getDriverUserId() == null ? drive : drive.plus(DRIVER_GRACE);
                 if (!now.isBefore(o.getDeliveryStartedAt().plus(limit))) {
                     o.setStatus(OrderStatus.DELIVERED, now);
+                    if (payments != null) payments.handedOver(o);
                     save(o);
                     shared.remove(o.getId());
                     credit(o);

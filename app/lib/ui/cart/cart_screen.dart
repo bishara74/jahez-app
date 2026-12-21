@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/models/models.dart';
 import '../../data/repositories/jahez_repository.dart';
@@ -10,6 +11,7 @@ import '../core/app_settings.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../order/order_tracking_screen.dart';
+import 'card_sheet.dart';
 import 'cart_model.dart';
 
 class CartScreen extends StatefulWidget {
@@ -40,8 +42,14 @@ class _CartScreenState extends State<CartScreen> {
         cart.redeemPoints,
         fulfillment: cart.fulfillment,
         addressId: delivery ? addressId : null,
+        payment: cart.payment,
       );
       cart.clear();
+      final payUrl = order.paymentUrl;
+      if (payUrl != null) {
+        // Hosted checkout (Lahza): pay on the provider's page, which sends the customer back to ?payment=<id>.
+        await launchUrl(Uri.parse(payUrl), webOnlyWindowName: '_self');
+      }
       if (!mounted) return;
       Navigator.of(context).pushReplacement(OrderTrackingScreen.route(order.id));
     } catch (e) {
@@ -134,6 +142,8 @@ class _CartScreenState extends State<CartScreen> {
                           ? _DeliveryOptions(cart: cart, repo: repo)
                           : _PickupOptions(cart: cart, repo: repo),
                     ),
+                    const SizedBox(height: 24),
+                    _PaymentOptions(cart: cart),
                     const SizedBox(height: 24),
                     if (maxRedeem >= 100) ...[
                       Row(
@@ -395,6 +405,91 @@ class _DeliveryOptions extends StatelessWidget {
         Text(
           l.nearestBranch(context.tr(branch.nameEn, branch.nameAr)),
           style: text.bodySmall?.copyWith(color: Jz.muted),
+        ),
+      ],
+    );
+  }
+}
+
+/// Card or cash, with the saved card shown and a way to add or change it.
+class _PaymentOptions extends StatelessWidget {
+  const _PaymentOptions({required this.cart});
+  final CartModel cart;
+
+  Future<void> _addCard(BuildContext context) async {
+    final card = await showCardSheet(context);
+    if (card != null) await cart.saveCard(card);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final card = cart.card;
+    final delivery = cart.fulfillment == Fulfillment.delivery;
+    Widget option({
+      required bool selected,
+      required IconData icon,
+      required String title,
+      required String subtitle,
+      required VoidCallback onTap,
+      Widget? trailing,
+    }) => Material(
+      color: Jz.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Jz.radiusSm),
+        side: BorderSide(color: selected ? Jz.ink : Jz.line, width: selected ? 1.6 : 1),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+          child: Row(
+            children: [
+              Icon(icon, color: selected ? Jz.ink : Jz.muted),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                    Text(subtitle, style: text.bodySmall?.copyWith(color: Jz.muted)),
+                  ],
+                ),
+              ),
+              ?trailing,
+              Icon(
+                selected ? Icons.radio_button_checked : Icons.radio_button_off,
+                color: selected ? Jz.pomegranate : Jz.line,
+              ),
+              const SizedBox(width: 6),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l.paymentTitle, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 10),
+        option(
+          selected: cart.payByCard && card != null,
+          icon: Icons.credit_card,
+          title: l.payCard,
+          subtitle: card?.label ?? l.addCard,
+          onTap: () => card == null ? _addCard(context) : cart.setPayByCard(true),
+          trailing: card == null ? null : TextButton(onPressed: () => _addCard(context), child: Text(l.changeCard)),
+        ),
+        const SizedBox(height: 8),
+        option(
+          selected: !cart.payByCard || card == null,
+          icon: Icons.payments_outlined,
+          title: l.payCash,
+          subtitle: delivery ? l.payCashDelivery : l.payCashPickup,
+          onTap: () => cart.setPayByCard(false),
         ),
       ],
     );

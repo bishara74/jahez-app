@@ -597,4 +597,104 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deliveredThanks => 'Delivered. Nice work!';
+
+  @override
+  String get paymentTitle => 'Payment';
+
+  @override
+  String get payCard => 'Card';
+
+  @override
+  String get payCash => 'Cash';
+
+  @override
+  String get payCashDelivery => 'Pay the driver when your order arrives';
+
+  @override
+  String get payCashPickup => 'Pay at the counter when you collect';
+
+  @override
+  String get addCard => 'Add a card';
+
+  @override
+  String get changeCard => 'Change';
+
+  @override
+  String get cardNumber => 'Card number';
+
+  @override
+  String get cardExpiry => 'MM/YY';
+
+  @override
+  String get cardCvc => 'CVC';
+
+  @override
+  String get cardSave => 'Save card';
+
+  @override
+  String get cardInvalidNumber => 'Check the card number';
+
+  @override
+  String get cardInvalidExpiry => 'Check the expiry date';
+
+  @override
+  String get cardInvalidCvc => 'Check the security code';
+
+  @override
+  String get cardTestNote =>
+      'Test mode, no real money moves. Use 4242 4242 4242 4242 with any future date. A card ending in 0002 is declined.';
+
+  @override
+  String get cardUseTest => 'Fill in a test card';
+
+  @override
+  String get cardKeptLocally => 'Only the card type and last four digits are kept on this device.';
+
+  @override
+  String get removeCard => 'Remove card';
+
+  @override
+  String paidWith(String card) {
+    return 'Paid with $card';
+  }
+
+  @override
+  String cashOnDelivery(String amount) {
+    return '$amount in cash to the driver';
+  }
+
+  @override
+  String cashAtCounter(String amount) {
+    return '$amount to pay at the counter';
+  }
+
+  @override
+  String get paidCash => 'Paid in cash';
+
+  @override
+  String refundedTo(String card) {
+    return 'Refunded to $card';
+  }
+
+  @override
+  String get paymentVoid => 'Nothing was charged';
+
+  @override
+  String get paymentPending => 'Waiting for your payment';
+
+  @override
+  String get finishPayment => 'Finish paying';
+
+  @override
+  String collectCash(String amount) {
+    return 'Collect $amount in cash';
+  }
+
+  @override
+  String get paidBadge => 'Paid';
+
+  @override
+  String cashBadge(String amount) {
+    return 'Cash $amount';
+  }
 }

@@ -156,6 +156,7 @@ class JahezRepository extends ChangeNotifier {
     int redeemPoints, {
     Fulfillment fulfillment = Fulfillment.pickup,
     String? addressId,
+    PaymentChoice payment = const PaymentChoice.cash(),
   }) async {
     final order = await _service.placeOrder(
       customerId,
@@ -164,10 +165,18 @@ class JahezRepository extends ChangeNotifier {
       redeemPoints,
       fulfillment: fulfillment,
       addressId: addressId,
+      payment: payment,
     );
     orders = [order, ...orders.where((o) => o.id != order.id)];
     if (redeemPoints > 0) loyalty = await _service.loyalty(customerId);
     notifyListeners();
+    return order;
+  }
+
+  /// The customer came back from the card provider's page.
+  Future<Order> confirmPayment(String id) async {
+    final order = await _service.confirmPayment(id);
+    _replace(order);
     return order;
   }
 
@@ -206,7 +215,7 @@ class JahezRepository extends ChangeNotifier {
 
   void _replace(Order order) {
     final i = orders.indexWhere((o) => o.id == order.id);
-    if (i >= 0 && orders[i].status == order.status) return;
+    if (i >= 0 && orders[i].status == order.status && orders[i].paymentStatus == order.paymentStatus) return;
     orders = i < 0 ? [order, ...orders] : ([...orders]..[i] = order);
     notifyListeners();
   }

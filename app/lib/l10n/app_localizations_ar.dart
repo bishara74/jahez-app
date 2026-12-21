@@ -611,4 +611,104 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deliveredThanks => 'تم التسليم. أحسنت!';
+
+  @override
+  String get paymentTitle => 'الدفع';
+
+  @override
+  String get payCard => 'بطاقة';
+
+  @override
+  String get payCash => 'نقدًا';
+
+  @override
+  String get payCashDelivery => 'ادفع للسائق عند وصول طلبك';
+
+  @override
+  String get payCashPickup => 'ادفع عند الاستلام من الفرع';
+
+  @override
+  String get addCard => 'أضف بطاقة';
+
+  @override
+  String get changeCard => 'تغيير';
+
+  @override
+  String get cardNumber => 'رقم البطاقة';
+
+  @override
+  String get cardExpiry => 'شهر/سنة';
+
+  @override
+  String get cardCvc => 'رمز الأمان';
+
+  @override
+  String get cardSave => 'احفظ البطاقة';
+
+  @override
+  String get cardInvalidNumber => 'تأكد من رقم البطاقة';
+
+  @override
+  String get cardInvalidExpiry => 'تأكد من تاريخ الانتهاء';
+
+  @override
+  String get cardInvalidCvc => 'تأكد من رمز الأمان';
+
+  @override
+  String get cardTestNote =>
+      'وضع تجريبي، لا تُدفع أموال حقيقية. استخدم 4242 4242 4242 4242 مع أي تاريخ قادم. البطاقة المنتهية بـ 0002 تُرفض.';
+
+  @override
+  String get cardUseTest => 'املأ بطاقة تجريبية';
+
+  @override
+  String get cardKeptLocally => 'نحتفظ بنوع البطاقة وآخر أربعة أرقام فقط على هذا الجهاز.';
+
+  @override
+  String get removeCard => 'احذف البطاقة';
+
+  @override
+  String paidWith(String card) {
+    return 'مدفوع بـ $card';
+  }
+
+  @override
+  String cashOnDelivery(String amount) {
+    return '$amount نقدًا للسائق';
+  }
+
+  @override
+  String cashAtCounter(String amount) {
+    return '$amount تُدفع عند الاستلام';
+  }
+
+  @override
+  String get paidCash => 'مدفوع نقدًا';
+
+  @override
+  String refundedTo(String card) {
+    return 'أُعيد المبلغ إلى $card';
+  }
+
+  @override
+  String get paymentVoid => 'لم يُخصم أي مبلغ';
+
+  @override
+  String get paymentPending => 'بانتظار إتمام الدفع';
+
+  @override
+  String get finishPayment => 'أكمل الدفع';
+
+  @override
+  String collectCash(String amount) {
+    return 'استلم $amount نقدًا';
+  }
+
+  @override
+  String get paidBadge => 'مدفوع';
+
+  @override
+  String cashBadge(String amount) {
+    return 'نقدًا $amount';
+  }
 }

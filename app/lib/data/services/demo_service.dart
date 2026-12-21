@@ -106,6 +106,7 @@ class DemoService implements JahezService {
     int redeemPoints, {
     Fulfillment fulfillment = Fulfillment.pickup,
     String? addressId,
+    PaymentChoice payment = const PaymentChoice.cash(),
   }) async {
     final menuById = {for (final m in await menu()) m.id: m};
     final orderLines = [
@@ -129,6 +130,15 @@ class DemoService implements JahezService {
     if (redeemPoints > _points) throw ApiException('Not enough points');
     final food = subtotal - discount;
     final fee = delivery ? 8.0 : 0.0;
+    final card = payment.card;
+    // Same test cards as the server: ...0002 is declined, ...9995 has no funds.
+    if (card != null && (card.last4 == '0002' || card.last4 == '9995')) {
+      throw ApiException(
+        card.last4 == '0002'
+            ? 'Your card was declined. Try another card or pay cash.'
+            : 'Your card has insufficient funds.',
+      );
+    }
     final id = 'J-${++_seq}';
     if (redeemPoints > 0) _add(-redeemPoints, 'Discount on order $id', 'خصم على الطلب $id');
     final order = Order(
@@ -144,10 +154,27 @@ class DemoService implements JahezService {
       pointsEarned: (food * 10).floor(),
       createdAt: DateTime.now(),
       status: OrderStatus.placed,
+      paymentMethod: payment.method,
+      paymentStatus: card != null ? PaymentStatus.paid : PaymentStatus.due,
+      cardBrand: card?.brand,
+      cardLast4: card?.last4,
     );
     _orders.insert(0, _DemoOrder(order, DateTime.now()));
     return order;
   }
+
+  /// Payment follows the order like on the server: cash is paid on hand-over, card refunded on cancel.
+  static Order _paid(Order o, OrderStatus status) {
+    final pay = switch (status) {
+      OrderStatus.cancelled => o.paymentStatus == PaymentStatus.paid ? PaymentStatus.refunded : PaymentStatus.voided,
+      OrderStatus.delivered || OrderStatus.pickedUp => PaymentStatus.paid,
+      _ => o.paymentStatus,
+    };
+    return o.copyWith(status: status, paymentStatus: pay);
+  }
+
+  @override
+  Future<Order> confirmPayment(String id) async => _current(_find(id));
 
   _DemoOrder _find(String id) =>
       _orders.firstWhere((o) => o.order.id == id, orElse: () => throw ApiException('Order not found: $id'));
@@ -155,7 +182,7 @@ class DemoService implements JahezService {
   /// Status follows elapsed time like the server's scheduler. Pickup orders wait at
   /// READY for the customer; delivery orders drive for [drive] and then arrive.
   Order _current(_DemoOrder d) {
-    if (d.manual != null) return d.order.copyWith(status: d.manual);
+    if (d.manual != null) return _paid(d.order, d.manual!);
     final elapsed = DateTime.now().difference(d.since);
     final OrderStatus status;
     if (elapsed < step) {
@@ -173,7 +200,7 @@ class DemoService implements JahezService {
         _add(d.order.pointsEarned, 'Order ${d.order.id}', 'الطلب ${d.order.id}');
       }
     }
-    return d.order.copyWith(status: status);
+    return _paid(d.order, status);
   }
 
   @override

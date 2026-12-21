@@ -2,6 +2,7 @@ package com.jahez.api.web;
 
 import com.jahez.api.auth.CurrentUser;
 import com.jahez.api.model.*;
+import com.jahez.api.payments.PaymentMethod;
 import com.jahez.api.service.CatalogService;
 import com.jahez.api.service.LoyaltyService;
 import com.jahez.api.service.NotFoundException;
@@ -26,7 +27,10 @@ public class ApiController {
 
     public record PlaceOrderRequest(@NotBlank String branchId, Fulfillment fulfillment,
                                     String addressId, @NotEmpty List<@Valid OrderLineRequest> items,
-                                    @Min(0) int redeemPoints) {}
+                                    @Min(0) int redeemPoints, PaymentRequest payment) {}
+
+    /** How to pay. cardToken comes from the app's card form (never a card number). Missing means cash. */
+    public record PaymentRequest(PaymentMethod method, String cardToken) {}
 
     public record RedeemRequest(@NotBlank String rewardId) {}
 
@@ -63,7 +67,17 @@ public class ApiController {
         String customer = CurrentUser.of(jwt).id();
         List<OrderService.LineRequest> lines = req.items().stream()
                 .map(l -> new OrderService.LineRequest(l.menuItemId(), l.quantity())).toList();
-        return orders.place(customer, req.branchId(), req.fulfillment(), req.addressId(), lines, req.redeemPoints());
+        PaymentMethod method = req.payment() == null || req.payment().method() == null
+                ? PaymentMethod.CASH : req.payment().method();
+        return orders.place(customer, req.branchId(), req.fulfillment(), req.addressId(), lines, req.redeemPoints(),
+                method, req.payment() == null ? null : req.payment().cardToken());
+    }
+
+    /** Called when the customer returns from the card provider's page. */
+    @PostMapping("/orders/{id}/payment")
+    public Order confirmPayment(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
+        visible(jwt, id);
+        return orders.confirmPayment(id);
     }
 
     @GetMapping("/orders")

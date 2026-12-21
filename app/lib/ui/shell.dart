@@ -10,6 +10,7 @@ import 'core/jahez_mark.dart';
 import 'core/tokens.dart';
 import 'core/widgets.dart';
 import 'menu/menu_screen.dart';
+import 'order/order_tracking_screen.dart';
 import 'orders/orders_screen.dart';
 import 'rewards/rewards_screen.dart';
 
@@ -23,6 +24,23 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int _tab = 0;
+
+  /// Set when the card provider's page sent the customer back here (`/?payment=J-1048`). Read once.
+  static String? _returningFrom = Uri.base.queryParameters['payment'];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final id = _returningFrom;
+    if (id == null || context.read<JahezRepository>().state != LoadState.ready) return;
+    _returningFrom = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        await context.read<JahezRepository>().confirmPayment(id);
+      } catch (_) {}
+      if (mounted) Navigator.of(context).push(OrderTrackingScreen.route(id));
+    });
+  }
 
   void _openCart() {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
