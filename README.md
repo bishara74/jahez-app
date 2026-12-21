@@ -29,7 +29,7 @@ A full-stack portfolio project: a customer app for a (fictional) Palestinian foo
 
 - **Tatreez design system.** The visual identity comes from Palestinian cross-stitch embroidery: tier progress and the order timeline are drawn as rows of cross-stitches that get "sewn" as progress grows, and the loyalty card has an embroidered border, all painted with `CustomPainter` (`app/lib/ui/core/tatreez.dart`). Palette: olive ink, pomegranate red, limestone, saffron.
 - **Motion that answers the user:** Hero transition from menu card to item page, items fly along an arc into the bag and the badge pops, the "View order" bar slides in, totals tween, a pulsing marker on the live order timeline, and a points count-up when you collect your order. All motion turns off when the OS asks for reduced motion.
-- **Live order status:** the backend simulates the kitchen (Placed → Preparing → Ready, one step every 8 s); the app polls while the order is active. Points are credited when the customer confirms pickup.
+- **Live order status over WebSockets:** every order change is pushed to the customer, the kitchen board and drivers through one socket per app (`/ws`, `backend/.../live/LiveHub.java`). The socket only carries small nudges ("order J-1048 is PREPARING"); the app then fetches through the normal API, so permissions stay in one place. It signs in with its first message instead of a token in the URL, reconnects with backoff, and slow polling remains as a fallback. When no staff member steps in, the backend runs the kitchen itself (Placed → Preparing → Ready, one step every 8 s). Points are credited when the customer confirms pickup.
 - **Delivery with a live driver on real Beit Jala streets:** choose a saved address (Al-Madares Street, near Beit Jala Hospital, or Talitha Kumi) and the order is made at the nearest branch (haversine distance). Once it's cooked, a simulated driver (name, rating, vehicle, plate) drives from the Old Town branch along the real streets, traced once from OpenStreetMap with OSRM and bundled in `backend/src/main/resources/streets/beit-jala.json` (scripts in `tools/streets/`), so nothing calls a routing API at runtime. The driver card names the street they're on ("On Virgin Mary Street"), and the trip takes about 45 s. The app shows it on an OpenStreetMap map (`flutter_map`): the driven part of the route is solid, the rest dashed, the driver marker glides along the road between position updates and turns with the heading, and an "Arriving in m:ss" countdown runs until it lands. Points (food only, not the ₪8 fee) are credited on delivery.
 - **Loyalty rules on the server:** 10 points per ₪1, 100 points = ₪1 off at checkout, tiers by lifetime points (Green 0, Silver 2,000, Gold 5,000), reward redemption, refunds on cancel.
 - **Bilingual + RTL** with Flutter's `gen-l10n` (`app/lib/l10n/*.arb`); one tap switches the whole layout to right-to-left.
@@ -146,6 +146,7 @@ Requests for private data carry `Authorization: Bearer <access token>`. Menus, b
 | GET | `/api/rewards` | Reward catalogue |
 | GET | `/api/loyalty` | Your balance, tier, progress and history |
 | POST | `/api/loyalty/redeem` | Redeem a reward `{rewardId}` |
+| WS | `/ws` | Live updates. Send `{type:"auth", token}` first, then receive `order`, `board`, `jobs` and `location` nudges |
 
 ### How sign-in works
 

@@ -9,6 +9,7 @@ import '../../data/services/jahez_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/app_settings.dart';
 import '../core/tatreez.dart';
+import '../core/live_refresh.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import 'delivery_map.dart';
@@ -58,34 +59,30 @@ class OrderTrackingScreen extends StatefulWidget {
   State<OrderTrackingScreen> createState() => _OrderTrackingScreenState();
 }
 
-class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
-  Timer? _poll;
+class _OrderTrackingScreenState extends State<OrderTrackingScreen> with LiveRefresh {
   bool _busy = false;
   int? _celebrate;
   DeliveryTracking? _tracking;
   OrderStatus? _lastStatus;
-  int _tick = 0;
 
   @override
   void initState() {
     super.initState();
-    // One timer: order status every 2 s, driver position every second while on the road.
-    _poll = Timer.periodic(const Duration(seconds: 1), (_) => _refresh());
-    _refresh();
-  }
-
-  @override
-  void dispose() {
-    _poll?.cancel();
-    super.dispose();
+    // Status changes arrive over the live connection; the driver's position is still sampled
+    // every second while on the road so the scooter glides along the route.
+    startLive(
+      refresh: _refresh,
+      wants: (e) => e.orderId == widget.orderId && (e.type == 'order' || e.type == 'location'),
+      fast: const Duration(seconds: 1),
+      slow: const Duration(seconds: 15),
+      keepFast: () => _lastStatus == OrderStatus.outForDelivery,
+    );
   }
 
   Future<void> _refresh() async {
     final repo = context.read<JahezRepository>();
     try {
-      final driving = _lastStatus == OrderStatus.outForDelivery;
-      final delivery = repo.orders.where((o) => o.id == widget.orderId).firstOrNull?.isDelivery ?? false;
-      if (_tick++ % 2 == 0 || driving || delivery || _lastStatus == null) {
+      {
         final order = await repo.fetchOrder(widget.orderId);
         final wasActive = _lastStatus != null && _lastStatus != OrderStatus.delivered;
         if (order.status == OrderStatus.delivered && wasActive && mounted) {
@@ -96,7 +93,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           final tracking = await repo.fetchDelivery(order.id);
           if (mounted) setState(() => _tracking = tracking);
         }
-        if (!order.isActive) _poll?.cancel();
+        if (!order.isActive) stopLive();
       }
     } catch (_) {
       // Keep polling; a transient network error shouldn't break the screen.

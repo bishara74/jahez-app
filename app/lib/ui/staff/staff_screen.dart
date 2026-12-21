@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../auth/account_screen.dart';
 import '../core/app_settings.dart';
 import '../core/jahez_mark.dart';
+import '../core/live_refresh.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../order/order_tracking_screen.dart' show statusColor;
@@ -26,7 +27,7 @@ class StaffScreen extends StatefulWidget {
 
 enum _Col { fresh, cooking, ready, onTheWay, done }
 
-class _StaffScreenState extends State<StaffScreen> {
+class _StaffScreenState extends State<StaffScreen> with LiveRefresh {
   List<BoardOrder> _orders = const [];
   bool _loaded = false;
   String? _error;
@@ -34,19 +35,10 @@ class _StaffScreenState extends State<StaffScreen> {
   int _tab = 0;
   _Col _mobileCol = _Col.fresh;
   final Set<String> _busy = {};
-  Timer? _poll;
-
   @override
   void initState() {
     super.initState();
-    _refresh();
-    _poll = Timer.periodic(const Duration(seconds: 3), (_) => _refresh());
-  }
-
-  @override
-  void dispose() {
-    _poll?.cancel();
-    super.dispose();
+    startLive(refresh: _refresh, wants: (e) => e.type == 'board', fast: const Duration(seconds: 3));
   }
 
   Future<void> _refresh() async {

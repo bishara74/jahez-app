@@ -43,7 +43,7 @@ public class SecurityConfig {
                 .formLogin(f -> f.disable())
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/health", "/error", "/v3/api-docs/**", "/swagger-ui/**",
+                        .requestMatchers("/api/health", "/ws", "/error", "/v3/api-docs/**", "/swagger-ui/**",
                                 "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/brands", "/api/branches", "/api/menu", "/api/menu/**",
                                 "/api/addresses", "/api/rewards", "/api/ai").permitAll()

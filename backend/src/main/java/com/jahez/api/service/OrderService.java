@@ -44,6 +44,7 @@ public class OrderService {
     private final Clock clock;
     private final OrderStore store;
     private final DriverUpdates updates;
+    private OrderEvents events = OrderEvents.NONE;
     /** Lets the once-a-second simulator skip the database when nothing is in progress. */
     private volatile boolean mightHaveActive = true;
 
@@ -114,6 +115,7 @@ public class OrderService {
                 fee.setScale(2, RoundingMode.HALF_UP), total, redeemPoints, earned, clock.instant());
         store.insert(order, seq);
         mightHaveActive = true;
+        publish(order);
         return order;
     }
 
@@ -131,7 +133,7 @@ public class OrderService {
         if (o.getFulfillment() != Fulfillment.PICKUP || o.getStatus() != OrderStatus.READY)
             throw new BadRequestException("Order is not ready for pickup");
         o.setStatus(OrderStatus.PICKED_UP, clock.instant());
-        store.saveStatus(o);
+        save(o);
         credit(o);
         return o;
     }
@@ -144,7 +146,7 @@ public class OrderService {
 
     private Order cancelNow(Order o) {
         o.setStatus(OrderStatus.CANCELLED, clock.instant());
-        store.saveStatus(o);
+        save(o);
         if (o.getPointsRedeemed() > 0) {
             loyalty.earn(o.getCustomerId(), o.getPointsRedeemed(), "Refund for " + o.getId(), "استرداد للطلب " + o.getId());
         }
@@ -168,7 +170,7 @@ public class OrderService {
         if (o.getStatus() != OrderStatus.PLACED) throw new BadRequestException("Order " + id + " was already accepted");
         o.takeOverKitchen();
         o.setStatus(OrderStatus.PREPARING, clock.instant());
-        store.saveStatus(o);
+        save(o);
         return o;
     }
 
@@ -178,7 +180,7 @@ public class OrderService {
         if (o.getStatus() != OrderStatus.PREPARING) throw new BadRequestException("Order " + id + " isn't being prepared");
         o.takeOverKitchen();
         o.setStatus(OrderStatus.READY, clock.instant());
-        store.saveStatus(o);
+        save(o);
         mightHaveActive = true;
         return o;
     }
@@ -206,7 +208,7 @@ public class OrderService {
         }
         o.assignDriver(driverUserId, driverName);
         o.startDelivery(clock.instant());
-        store.saveStatus(o);
+        save(o);
         mightHaveActive = true;
         return o;
     }
@@ -217,7 +219,7 @@ public class OrderService {
             throw new BadRequestException("Order " + id + " isn't yours to deliver");
         }
         o.setStatus(OrderStatus.DELIVERED, clock.instant());
-        store.saveStatus(o);
+        save(o);
         shared.remove(id);
         credit(o);
         return o;
@@ -230,6 +232,30 @@ public class OrderService {
             throw new BadRequestException("Order " + id + " isn't yours to deliver");
         }
         shared.put(id, new SharedLocation(point, clock.instant()));
+        try {
+            events.driverLocation(o, point);
+        } catch (RuntimeException e) {
+            // Best effort; tracking still answers from the shared map.
+        }
+    }
+
+    @Autowired(required = false)
+    public void setEvents(OrderEvents events) {
+        this.events = events == null ? OrderEvents.NONE : events;
+    }
+
+    /** Persists a status change and tells open apps about it. */
+    private void save(Order o) {
+        store.saveStatus(o);
+        publish(o);
+    }
+
+    private void publish(Order o) {
+        try {
+            events.changed(o);
+        } catch (RuntimeException e) {
+            // A dropped socket must never undo an order change.
+        }
     }
 
     private void credit(Order o) {
@@ -306,16 +332,16 @@ public class OrderService {
             Duration wait = o.isKitchenManual() ? MANUAL_GRACE : step;
             if ((s == OrderStatus.PLACED || s == OrderStatus.PREPARING) && !now.isBefore(last.plus(wait))) {
                 o.setStatus(s.next(o.getFulfillment()), now);
-                store.saveStatus(o);
+                save(o);
             } else if (s == OrderStatus.READY && o.getFulfillment() == Fulfillment.DELIVERY
                     && o.getDriverUserId() == null && !now.isBefore(last.plus(driverWait))) {
                 o.startDelivery(now); // no driver account took it: the simulated driver goes
-                store.saveStatus(o);
+                save(o);
             } else if (s == OrderStatus.OUT_FOR_DELIVERY) {
                 Duration limit = o.getDriverUserId() == null ? drive : drive.plus(DRIVER_GRACE);
                 if (!now.isBefore(o.getDeliveryStartedAt().plus(limit))) {
                     o.setStatus(OrderStatus.DELIVERED, now);
-                    store.saveStatus(o);
+                    save(o);
                     shared.remove(o.getId());
                     credit(o);
                 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +9,7 @@ import 'data/auth/auth_session.dart';
 import 'data/repositories/jahez_repository.dart';
 import 'data/services/api_service.dart';
 import 'data/services/demo_service.dart';
+import 'data/services/live_socket.dart';
 import 'data/services/role_api.dart';
 import 'l10n/app_localizations.dart';
 import 'ui/cart/cart_model.dart';
@@ -30,6 +33,17 @@ Future<void> main() async {
   } catch (_) {}
   final session = AuthSession(AppConfig.apiBaseUrl, offline: AppConfig.forceDemo);
   final api = ApiService(AppConfig.apiBaseUrl, auth: session);
+  final live = LiveSocket(session, AppConfig.apiBaseUrl, enabled: !AppConfig.forceDemo);
+  final repo = JahezRepository(api: api, demo: DemoService(), session: session);
+  // Order history and points follow the customer's orders as they change.
+  Timer? pending;
+  live.events.where((e) => e.type == 'order').listen((e) {
+    pending?.cancel();
+    pending = Timer(const Duration(milliseconds: 300), () {
+      repo.refreshOrders().catchError((_) {});
+      if (e.data['status'] == 'DELIVERED' || e.data['status'] == 'CANCELLED') repo.refreshLoyalty().catchError((_) {});
+    });
+  });
   runApp(
     MultiProvider(
       providers: [
@@ -37,10 +51,8 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => CartModel()),
         ChangeNotifierProvider.value(value: session),
         Provider.value(value: RoleApi(api)),
-        ChangeNotifierProvider(
-          lazy: false,
-          create: (_) => JahezRepository(api: api, demo: DemoService(), session: session),
-        ),
+        Provider.value(value: live),
+        ChangeNotifierProvider.value(value: repo),
       ],
       child: const JahezApp(),
     ),

@@ -12,6 +12,7 @@ import '../../l10n/app_localizations.dart';
 import '../auth/account_screen.dart';
 import '../core/app_settings.dart';
 import '../core/jahez_mark.dart';
+import '../core/live_refresh.dart';
 import '../core/tokens.dart';
 import '../order/delivery_map.dart';
 import '../core/widgets.dart';
@@ -24,7 +25,7 @@ class DriverScreen extends StatefulWidget {
   State<DriverScreen> createState() => _DriverScreenState();
 }
 
-class _DriverScreenState extends State<DriverScreen> {
+class _DriverScreenState extends State<DriverScreen> with LiveRefresh {
   List<Order> _jobs = const [];
   DeliveryTracking? _tracking;
   bool _loaded = false;
@@ -33,20 +34,17 @@ class _DriverScreenState extends State<DriverScreen> {
   String? _locationNote;
   StreamSubscription<Position>? _gps;
   DateTime _lastSent = DateTime.fromMillisecondsSinceEpoch(0);
-  Timer? _poll;
 
   Order? get _active => _jobs.where((o) => o.status == OrderStatus.outForDelivery).firstOrNull;
 
   @override
   void initState() {
     super.initState();
-    _refresh();
-    _poll = Timer.periodic(const Duration(seconds: 2), (_) => _refresh());
+    startLive(refresh: _refresh, wants: (e) => e.type == 'jobs');
   }
 
   @override
   void dispose() {
-    _poll?.cancel();
     _gps?.cancel();
     super.dispose();
   }
