@@ -341,4 +341,145 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get askTry => 'جرّب';
+
+  @override
+  String get welcomeTitle => 'مطابخ بيت جالا، جاهزة متى أردت';
+
+  @override
+  String get welcomeBody => 'اطلب مسبقًا، وتابع السائق مباشرة، واجمع النقاط مع كل طلب.';
+
+  @override
+  String get continueGuest => 'جرّب كضيف';
+
+  @override
+  String get guestHint => 'بنقرة واحدة ومن دون تسجيل. تحصل على حساب تجريبي فيه نقاط.';
+
+  @override
+  String get tryOtherRoles => 'أو تجوّل بصفة';
+
+  @override
+  String get tryStaff => 'موظف الفرع';
+
+  @override
+  String get tryDriver => 'سائق';
+
+  @override
+  String get signIn => 'تسجيل الدخول';
+
+  @override
+  String get createAccount => 'إنشاء حساب';
+
+  @override
+  String get orDivider => 'أو';
+
+  @override
+  String get emailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get passwordLabel => 'كلمة المرور';
+
+  @override
+  String get nameLabel => 'اسمك';
+
+  @override
+  String get passwordHint => '8 أحرف على الأقل';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة المرور؟';
+
+  @override
+  String get noAccount => 'جديد على جاهز؟ أنشئ حسابًا';
+
+  @override
+  String get haveAccount => 'لديك حساب؟ سجّل الدخول';
+
+  @override
+  String get welcomeBonus => 'الحسابات الجديدة تبدأ بـ 500 نقطة ترحيبية.';
+
+  @override
+  String get wakingServer => 'نوقظ الخادم. قد يستغرق ذلك حتى دقيقة على الخطة المجانية.';
+
+  @override
+  String get resetTitle => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get resetBody => 'أدخل بريد حسابك وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.';
+
+  @override
+  String get sendLink => 'أرسل الرابط';
+
+  @override
+  String get resetSent => 'إذا كان هناك حساب بهذا البريد فالرابط في طريقه إليك، وهو صالح لمدة 30 دقيقة.';
+
+  @override
+  String get newPasswordTitle => 'اختر كلمة مرور جديدة';
+
+  @override
+  String get newPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get savePassword => 'احفظ وسجّل الدخول';
+
+  @override
+  String get account => 'الحساب';
+
+  @override
+  String get signedInGoogle => 'مسجّل الدخول عبر Google';
+
+  @override
+  String get signedInEmail => 'مسجّل الدخول بالبريد الإلكتروني';
+
+  @override
+  String get demoAccountNote => 'أنت تستخدم حسابًا تجريبيًا. أنشئ حسابك لتحتفظ بنقاطك وطلباتك.';
+
+  @override
+  String get createOwnAccount => 'أنشئ حسابي';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get nameSaved => 'تم تحديث الاسم';
+
+  @override
+  String get changePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get setPassword => 'تعيين كلمة مرور';
+
+  @override
+  String get currentPassword => 'كلمة المرور الحالية';
+
+  @override
+  String get passwordChanged => 'حُفظت كلمة المرور وسُجّل الخروج من أجهزتك الأخرى.';
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get signOutEverywhere => 'تسجيل الخروج من كل الأجهزة';
+
+  @override
+  String get signOutEverywhereBody => 'سينهي هذا جلستك على كل هاتف وحاسوب، بما فيها هذا الجهاز.';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get roleCustomer => 'زبون';
+
+  @override
+  String get roleStaff => 'موظف الفرع';
+
+  @override
+  String get roleDriver => 'سائق';
+
+  @override
+  String get roleAdmin => 'مدير';
+
+  @override
+  String get offlineDemo => 'عرض تجريبي دون اتصال';
 }

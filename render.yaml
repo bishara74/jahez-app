@@ -17,3 +17,15 @@ services:
         sync: false
       - key: AI_MODEL
         value: anthropic/claude-haiku-5.5
+      # Signs sign-in tokens. Render generates a random value once.
+      - key: JWT_SECRET
+        generateValue: true
+      # Where password reset links point.
+      - key: APP_URL
+        value: https://jahez-app.vercel.app
+      # Google sign-in: the OAuth Web client id from Google Cloud. Leave empty to hide the Google button.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      # Password reset emails through Resend. Leave empty to log reset links instead.
+      - key: RESEND_API_KEY
+        sync: false

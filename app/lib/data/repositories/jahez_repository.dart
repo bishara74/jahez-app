@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../config/app_config.dart';
+import '../auth/auth_session.dart';
 import '../models/models.dart';
 import '../services/jahez_service.dart';
 
@@ -9,12 +10,47 @@ enum LoadState { loading, ready, error }
 /// Single source of truth for catalog, loyalty and orders. Talks to the API and
 /// falls back to [demo] once if the API can't be reached at startup.
 class JahezRepository extends ChangeNotifier {
-  JahezRepository({required this._api, required this._demo, bool forceDemo = AppConfig.forceDemo})
-    : _usingDemo = forceDemo;
+  JahezRepository({required this._api, required this._demo, this.session, bool forceDemo = AppConfig.forceDemo})
+    : _forceDemo = forceDemo,
+      _usingDemo = forceDemo {
+    session?.addListener(_onSession);
+  }
 
   final JahezService _api;
   final JahezService _demo;
+  final bool _forceDemo;
   bool _usingDemo;
+
+  /// The signed-in user. Data is loaded for them and cleared when they sign out.
+  final AuthSession? session;
+  String customerId = AppConfig.customerId;
+  String? _loadedFor;
+
+  void _onSession() {
+    final s = session!;
+    final id = s.signedIn ? (s.offline ? AppConfig.customerId : s.user!.id) : null;
+    if (id == _loadedFor) return;
+    _loadedFor = id;
+    _reset();
+    if (id == null) return;
+    customerId = id;
+    _usingDemo = _forceDemo || s.offline;
+    load();
+  }
+
+  void _reset() {
+    state = LoadState.loading;
+    loyalty = null;
+    orders = const [];
+    picks = null;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    session?.removeListener(_onSession);
+    super.dispose();
+  }
 
   JahezService get _service => _usingDemo ? _demo : _api;
   bool get isDemo => _usingDemo;
@@ -29,8 +65,6 @@ class JahezRepository extends ChangeNotifier {
   List<Order> orders = const [];
   AiStatus ai = const AiStatus(enabled: false);
   Picks? picks;
-
-  static const customerId = AppConfig.customerId;
 
   Future<void> load() async {
     state = LoadState.loading;

@@ -1,8 +1,10 @@
 package com.jahez.api.web;
 
+import com.jahez.api.auth.AuthException;
 import com.jahez.api.service.BadRequestException;
 import com.jahez.api.service.NotFoundException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -26,5 +28,10 @@ public class ApiExceptionHandler {
     public Map<String, String> invalid(MethodArgumentNotValidException e) {
         var field = e.getBindingResult().getFieldError();
         return Map.of("error", field == null ? "Invalid request" : field.getField() + " " + field.getDefaultMessage());
+    }
+
+    @ExceptionHandler(AuthException.class)
+    public ResponseEntity<Map<String, String>> auth(AuthException e) {
+        return ResponseEntity.status(e.status()).body(Map.of("error", e.getMessage()));
     }
 }

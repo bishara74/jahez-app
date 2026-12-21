@@ -1,4 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:jahez_app/data/auth/auth_session.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:jahez_app/data/models/models.dart';
@@ -107,25 +111,55 @@ void main() {
     });
   });
 
+  Widget app(AuthSession session, JahezRepository repo) => MultiProvider(
+    providers: [
+      ChangeNotifierProvider(create: (_) => AppSettings()),
+      ChangeNotifierProvider(create: (_) => CartModel()),
+      ChangeNotifierProvider.value(value: session),
+      ChangeNotifierProvider.value(value: repo),
+    ],
+    child: const JahezApp(),
+  );
+
   testWidgets('menu renders in English and switches to Arabic RTL', (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 900));
-    final repo = JahezRepository(api: DemoService(), demo: DemoService(), forceDemo: true);
-    await tester.runAsync(repo.load);
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => AppSettings()),
-          ChangeNotifierProvider(create: (_) => CartModel()),
-          ChangeNotifierProvider.value(value: repo),
-        ],
-        child: const JahezApp(),
-      ),
-    );
+    final session = AuthSession('http://test', offline: true);
+    final repo = JahezRepository(api: DemoService(), demo: DemoService(), session: session, forceDemo: true);
+    await tester.pumpWidget(app(session, repo));
+    await tester.runAsync(session.restore);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('Musakhan Roll'), findsOneWidget);
+    expect(find.text('L'), findsOneWidget); // Layla's avatar opens the account page
     await tester.tap(find.text('العربية'));
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('مسخن رول'), findsOneWidget);
     expect(Directionality.of(tester.element(find.text('مسخن رول'))), TextDirection.rtl);
+  });
+
+  testWidgets('signed-out visitors see the welcome screen with a one-tap guest demo', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    SharedPreferences.setMockInitialValues({});
+    final client = MockClient((req) async {
+      if (req.url.path.endsWith('/auth/config')) return http.Response('{"googleClientId":null}', 200);
+      return http.Response('{"error":"Wrong email or password."}', 401);
+    });
+    final session = AuthSession('http://test', client: client);
+    final repo = JahezRepository(api: DemoService(), demo: DemoService(), session: session, forceDemo: true);
+    await tester.pumpWidget(app(session, repo));
+    await tester.runAsync(session.restore);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Try it as a guest'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
+
+    await tester.tap(find.text('Sign in'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.enterText(find.byType(TextFormField).at(0), 'sami@example.com');
+    await tester.enterText(find.byType(TextFormField).at(1), 'wrong-password');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Wrong email or password.'), findsOneWidget);
+    expect(session.signedIn, isFalse);
   });
 }

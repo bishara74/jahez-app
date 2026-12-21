@@ -334,4 +334,145 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get askTry => 'Try it';
+
+  @override
+  String get welcomeTitle => 'Beit Jala\'s kitchens, ready when you are';
+
+  @override
+  String get welcomeBody => 'Order ahead, follow your driver live and earn points with every order.';
+
+  @override
+  String get continueGuest => 'Try it as a guest';
+
+  @override
+  String get guestHint => 'One tap, no sign-up. You get a demo account with points to spend.';
+
+  @override
+  String get tryOtherRoles => 'Or look around as';
+
+  @override
+  String get tryStaff => 'Branch staff';
+
+  @override
+  String get tryDriver => 'Driver';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get orDivider => 'or';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get nameLabel => 'Your name';
+
+  @override
+  String get passwordHint => 'At least 8 characters';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get noAccount => 'New to Jahez? Create an account';
+
+  @override
+  String get haveAccount => 'Already have an account? Sign in';
+
+  @override
+  String get welcomeBonus => 'New accounts start with 500 welcome points.';
+
+  @override
+  String get wakingServer => 'Waking the server. On the free plan this can take up to a minute.';
+
+  @override
+  String get resetTitle => 'Reset your password';
+
+  @override
+  String get resetBody => 'Enter your account email and we\'ll send you a link to choose a new password.';
+
+  @override
+  String get sendLink => 'Send link';
+
+  @override
+  String get resetSent => 'If an account uses that email, a reset link is on its way. It works for 30 minutes.';
+
+  @override
+  String get newPasswordTitle => 'Choose a new password';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get savePassword => 'Save and sign in';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get signedInGoogle => 'Signed in with Google';
+
+  @override
+  String get signedInEmail => 'Signed in with email';
+
+  @override
+  String get demoAccountNote => 'You\'re on a demo account. Create your own to keep your points and orders.';
+
+  @override
+  String get createOwnAccount => 'Create my account';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get nameSaved => 'Name updated';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get setPassword => 'Set a password';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get passwordChanged => 'Password saved. Your other devices were signed out.';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get signOutEverywhere => 'Sign out of all devices';
+
+  @override
+  String get signOutEverywhereBody => 'This ends your session on every phone and computer, including this one.';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get roleCustomer => 'Customer';
+
+  @override
+  String get roleStaff => 'Branch staff';
+
+  @override
+  String get roleDriver => 'Driver';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get offlineDemo => 'Offline demo';
 }

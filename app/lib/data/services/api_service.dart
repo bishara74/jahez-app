@@ -2,29 +2,41 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../auth/auth_session.dart';
 import '../models/models.dart';
 import 'jahez_service.dart';
 
 class ApiService implements JahezService {
-  ApiService(this.baseUrl, {http.Client? client}) : _client = client ?? http.Client();
+  ApiService(this.baseUrl, {this.auth, http.Client? client}) : _client = client ?? http.Client();
 
   final String baseUrl;
+
+  /// Adds the signed-in user's token to requests and renews it once if the server says it expired.
+  final AuthSession? auth;
   final http.Client _client;
   static const _timeout = Duration(seconds: 6);
 
   Uri _uri(String path, [Map<String, String>? query]) => Uri.parse('$baseUrl/api$path').replace(queryParameters: query);
 
-  Future<dynamic> _get(String path, [Map<String, String>? query]) async {
-    final res = await _client.get(_uri(path, query)).timeout(_timeout);
+  Future<Map<String, String>> _headers() async {
+    final token = await auth?.accessToken();
+    return {'Content-Type': 'application/json', 'Authorization': ?(token == null ? null : 'Bearer $token')};
+  }
+
+  /// Sends a request, and after a 401 renews the session once and tries again.
+  Future<dynamic> _send(Future<http.Response> Function(Map<String, String> headers) request) async {
+    var res = await request(await _headers());
+    if (res.statusCode == 401 && auth != null && await auth!.recover()) {
+      res = await request(await _headers());
+    }
     return _decode(res);
   }
 
-  Future<dynamic> _post(String path, [Object? body, Duration timeout = _timeout]) async {
-    final res = await _client
-        .post(_uri(path), headers: {'Content-Type': 'application/json'}, body: jsonEncode(body ?? {}))
-        .timeout(timeout);
-    return _decode(res);
-  }
+  Future<dynamic> _get(String path, [Map<String, String>? query, Duration timeout = _timeout]) =>
+      _send((h) => _client.get(_uri(path, query), headers: h).timeout(timeout));
+
+  Future<dynamic> _post(String path, [Object? body, Duration timeout = _timeout]) =>
+      _send((h) => _client.post(_uri(path), headers: h, body: jsonEncode(body ?? {})).timeout(timeout));
 
   dynamic _decode(http.Response res) {
     final body = res.body.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
@@ -56,12 +68,11 @@ class ApiService implements JahezService {
   Future<List<Reward>> rewards() async => _list(await _get('/rewards'), Reward.fromJson);
 
   @override
-  Future<LoyaltyAccount> loyalty(String customerId) async =>
-      LoyaltyAccount.fromJson(await _get('/loyalty/$customerId'));
+  Future<LoyaltyAccount> loyalty(String customerId) async => LoyaltyAccount.fromJson(await _get('/loyalty'));
 
   @override
   Future<LoyaltyAccount> redeem(String customerId, String rewardId) async =>
-      LoyaltyAccount.fromJson(await _post('/loyalty/$customerId/redeem', {'rewardId': rewardId}));
+      LoyaltyAccount.fromJson(await _post('/loyalty/redeem', {'rewardId': rewardId}));
 
   @override
   Future<Order> placeOrder(
@@ -73,7 +84,6 @@ class ApiService implements JahezService {
     String? addressId,
   }) async => Order.fromJson(
     await _post('/orders', {
-      'customerId': customerId,
       'branchId': branchId,
       'fulfillment': fulfillment == Fulfillment.delivery ? 'DELIVERY' : 'PICKUP',
       'addressId': addressId,
@@ -86,8 +96,7 @@ class ApiService implements JahezService {
   Future<Order> order(String id) async => Order.fromJson(await _get('/orders/$id'));
 
   @override
-  Future<List<Order>> orders(String customerId) async =>
-      _list(await _get('/orders', {'customerId': customerId}), Order.fromJson);
+  Future<List<Order>> orders(String customerId) async => _list(await _get('/orders'), Order.fromJson);
 
   @override
   Future<Order> pickUp(String id) async => Order.fromJson(await _post('/orders/$id/pickup'));
@@ -109,10 +118,6 @@ class ApiService implements JahezService {
   );
 
   @override
-  Future<Picks> aiPicks(String customerId, int hour) async {
-    final res = await _client
-        .get(_uri('/ai/picks', {'customerId': customerId, 'hour': '$hour'}))
-        .timeout(const Duration(seconds: 30));
-    return Picks.fromJson(_decode(res));
-  }
+  Future<Picks> aiPicks(String customerId, int hour) async =>
+      Picks.fromJson(await _get('/ai/picks', {'hour': '$hour'}, const Duration(seconds: 30)));
 }

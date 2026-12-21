@@ -104,34 +104,70 @@ Try it: add a few items and open the bag. For **Pickup**, slide **Use points**, 
 
 ## API
 
+Full interactive docs: **Swagger UI at `/swagger-ui.html`** (OpenAPI JSON at `/v3/api-docs`).
+
+Requests for private data carry `Authorization: Bearer <access token>`. Menus, branches and rewards are public.
+
+**Accounts**
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/auth/config` | Sign-in options this server offers (Google client id, reset emails) |
+| POST | `/api/auth/register` | `{name, email, password}` → tokens. New accounts get 500 welcome points |
+| POST | `/api/auth/login` | `{email, password}` → tokens |
+| POST | `/api/auth/google` | `{idToken}` from Google Identity Services → tokens (creates, reuses or links the account) |
+| POST | `/api/auth/demo` | `{role: CUSTOMER\|STAFF\|DRIVER}` → a fresh demo account, no sign-up |
+| POST | `/api/auth/refresh` | `{refreshToken}` → new access and refresh token (rotates) |
+| POST | `/api/auth/logout` | `{refreshToken}` → signs out this device |
+| POST | `/api/auth/logout-all` | Signs out every device |
+| POST | `/api/auth/forgot` | `{email}` → emails a reset link (same answer whether the account exists or not) |
+| POST | `/api/auth/reset` | `{token, password}` → sets the password, ends other sessions, signs in |
+| GET / PATCH | `/api/me` | The signed-in user; PATCH `{name}` |
+| POST | `/api/me/password` | `{currentPassword, newPassword}` |
+
+**Ordering**
+
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/brands` | Brands with colours and taglines (EN/AR) |
 | GET | `/api/menu?brandId=` | Menu items, optionally filtered by brand |
 | GET | `/api/menu/{id}` | One menu item |
 | GET | `/api/branches` | Branches with map location |
-| GET | `/api/addresses` | The demo customer's saved delivery addresses |
-| POST | `/api/orders` | Place an order `{customerId, branchId, fulfillment: PICKUP\|DELIVERY, addressId, items:[{menuItemId, quantity}], redeemPoints}` |
-| GET | `/api/orders?customerId=` | A customer's orders, newest first |
-| GET | `/api/orders/{id}` | One order with status history |
+| GET | `/api/addresses` | Saved Beit Jala delivery addresses |
+| POST | `/api/orders` | Place an order `{branchId, fulfillment: PICKUP\|DELIVERY, addressId, items:[{menuItemId, quantity}], redeemPoints}` |
+| GET | `/api/orders` | Your orders, newest first |
+| GET | `/api/orders/{id}` | One order with status history (yours only; staff see all) |
 | GET | `/api/orders/{id}/delivery` | Live delivery tracking: driver, route, current position, heading, progress, ETA |
 | POST | `/api/orders/{id}/pickup` | Confirm pickup (credits points; pickup order must be READY) |
 | POST | `/api/orders/{id}/cancel` | Cancel (only while PLACED; refunds points) |
 | GET | `/api/ai` | Whether AI is on, and which model |
 | POST | `/api/ai/chat` | Chat ordering `{locale, messages:[{role, text}]}` → `{text, items:[{menuItemId, quantity}], source}` |
-| GET | `/api/ai/picks?customerId=&hour=` | Three picks with reasons (`hour` is the customer's local hour) |
+| GET | `/api/ai/picks?hour=` | Three picks with reasons (`hour` is the customer's local hour) |
 | GET | `/api/rewards` | Reward catalogue |
-| GET | `/api/loyalty/{customerId}` | Balance, tier, progress and history |
-| POST | `/api/loyalty/{customerId}/redeem` | Redeem a reward `{rewardId}` |
+| GET | `/api/loyalty` | Your balance, tier, progress and history |
+| POST | `/api/loyalty/redeem` | Redeem a reward `{rewardId}` |
+
+### How sign-in works
+
+- **Passwords** are hashed with BCrypt (cost 12). Wrong emails take as long to check as wrong passwords, and the answer is the same, so accounts can't be discovered.
+- **Access tokens** are JWTs signed with HS256 (`JWT_SECRET`), valid for 15 minutes, checked by Spring Security's resource server. They carry the user id, role and name.
+- **Refresh tokens** are random 256-bit values, stored only as SHA-256 hashes, valid for 30 days and **rotated on every use**. Presenting an already-used refresh token is treated as theft and ends that whole session family.
+- **Google sign-in**: the web app shows Google's button; the server verifies the ID token's signature against Google's keys, plus issuer, expiry and audience (`GOOGLE_CLIENT_ID`).
+- **Limits**: sign-in, sign-up, demo and reset requests are rate limited per IP and per email (429 when exceeded).
+- **Roles**: `CUSTOMER`, `DRIVER`, `STAFF`, `ADMIN`. Customers only ever see their own orders and points (another customer's order id answers 404).
+- Schema changes are **Flyway** migrations in `backend/src/main/resources/db/migration`.
 
 Order flow: pickup goes `PLACED → PREPARING → READY → PICKED_UP`; delivery goes `PLACED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`. Delivery fee ₪8.
 
-Orders and points are saved in Postgres when `DATABASE_URL` is set, otherwise in memory (reset on restart). The demo customer is `demo` ("Layla").
+Orders, accounts and points are saved in Postgres when `DATABASE_URL` is set, otherwise in memory (reset on restart). Every "Try it as a guest" tap creates a separate demo account ("Layla") with some points history.
 
 ## Deploying (for a live link)
 
 - **Database → Neon (free):** create a project at [neon.tech](https://neon.tech), copy the connection string, and paste it as `DATABASE_URL` when Render asks. Tables are created on first start.
 - **AI → OpenRouter:** create a key at [openrouter.ai/keys](https://openrouter.ai/keys) and paste it as `OPENROUTER_API_KEY` in Render. `AI_MODEL` defaults to `anthropic/claude-haiku-5.5`; any OpenRouter model id works. `AI_MAX_CALLS_PER_MINUTE` (default 40) caps spend on the public demo.
+- **Accounts:** Render generates `JWT_SECRET` and sets `APP_URL` (where reset links point) from `render.yaml`.
+  - **Google sign-in:** in [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials), configure the OAuth consent screen, then *Create credentials → OAuth client ID → Web application*. Add your site (e.g. `https://jahez-app.vercel.app`) and `http://localhost:5000` under **Authorized JavaScript origins**. Paste the client id as `GOOGLE_CLIENT_ID` in Render. The app reads it from the server, so Vercel needs nothing.
+  - **Reset emails (optional):** create a key at [resend.com](https://resend.com) and set `RESEND_API_KEY` (and `MAIL_FROM` once you verify a domain). Without it, reset links are written to the server log.
 - **Backend → Render (free):** push the repo to GitHub, then in Render choose *New → Blueprint* and pick the repo; `render.yaml` builds `backend/Dockerfile`. Free instances sleep when idle and take ~1 minute to wake; the app's demo mode covers that.
 - **Web app → Vercel:** import the repo in Vercel, set **Root Directory** to `app`, and add an environment variable `API_BASE_URL` = your Render URL (e.g. `https://jahez-api.onrender.com`). `app/vercel.json` installs Flutter and runs the build. Without `API_BASE_URL` the site runs fully in demo mode.
 - Alternative: build locally with `flutter build web --release --no-web-resources-cdn --dart-define=API_BASE_URL=...` and deploy the `app/build/web` folder with `vercel deploy build/web`.

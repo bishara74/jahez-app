@@ -1,7 +1,9 @@
 package com.jahez.api.web;
 
 import com.jahez.api.ai.AiService;
-import com.jahez.api.service.LoyaltyService;
+import com.jahez.api.auth.CurrentUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -11,7 +13,7 @@ import java.util.List;
 @RequestMapping("/api/ai")
 public class AiController {
 
-    public record ChatRequest(String customerId, String locale, List<AiService.ChatMessage> messages) {}
+    public record ChatRequest(String locale, List<AiService.ChatMessage> messages) {}
 
     private final AiService ai;
 
@@ -29,8 +31,7 @@ public class AiController {
 
     /** hour is the customer's local hour (0-23), since the server runs in UTC. */
     @GetMapping("/picks")
-    public AiService.Picks picks(@RequestParam(defaultValue = LoyaltyService.DEMO_CUSTOMER) String customerId,
-                                 @RequestParam(defaultValue = "12") int hour) {
-        return ai.picks(customerId, hour);
+    public AiService.Picks picks(@AuthenticationPrincipal Jwt jwt, @RequestParam(defaultValue = "12") int hour) {
+        return ai.picks(CurrentUser.of(jwt).id(), hour);
     }
 }

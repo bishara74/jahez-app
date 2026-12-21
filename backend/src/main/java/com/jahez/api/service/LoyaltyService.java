@@ -35,23 +35,38 @@ public class LoyaltyService {
 
     private record Balance(String name, int points, int lifetime) {}
 
+    /** How a new loyalty account starts. */
+    public enum Start { EMPTY, WELCOME, DEMO_HISTORY }
+
+    public static final int WELCOME_BONUS = 500;
+
     /** Creates the customer on first use; the demo customer "Layla" starts with some history. */
     private Balance balanceRow(String customerId) {
         var row = db.sql("select name, points, lifetime from customers where id = ?").param(customerId)
                 .query((rs, n) -> new Balance(rs.getString(1), rs.getInt(2), rs.getInt(3))).optional();
         if (row.isPresent()) return row.get();
         boolean demo = DEMO_CUSTOMER.equals(customerId);
-        db.sql("insert into customers (id, name, points, lifetime) values (?, ?, 0, 0)")
-                .params(customerId, demo ? "Layla" : "Guest").update();
-        if (demo) {
-            Instant now = Instant.now();
-            add(customerId, 1000, "Welcome bonus", "مكافأة ترحيبية", now.minus(Duration.ofDays(40)));
-            add(customerId, 1840, "Family order at Taboon House", "طلب عائلي من بيت الطابون", now.minus(Duration.ofDays(21)));
-            add(customerId, -400, "Redeemed: Free Arabic Coffee", "استبدال: قهوة عربية مجانية", now.minus(Duration.ofDays(15)));
-            add(customerId, -2000, "Redeemed: Free Main Dish", "استبدال: طبق رئيسي مجاني", now.minus(Duration.ofDays(8)));
-            add(customerId, 1260, "Order at Thalj Creamery", "طلب من ثلج", now.minus(Duration.ofDays(3)));
-        }
+        open(customerId, demo ? "Layla" : "Guest", demo ? Start.DEMO_HISTORY : Start.EMPTY);
         return balanceRow(customerId);
+    }
+
+    /** Opens the loyalty account for a new user. Demo accounts get a believable history to explore. */
+    @Transactional
+    public synchronized void open(String customerId, String name, Start start) {
+        db.sql("insert into customers (id, name, points, lifetime) values (?, ?, 0, 0)").params(customerId, name)
+                .update();
+        Instant now = Instant.now();
+        switch (start) {
+            case EMPTY -> { }
+            case WELCOME -> add(customerId, WELCOME_BONUS, "Welcome bonus", "مكافأة ترحيبية", now);
+            case DEMO_HISTORY -> {
+                add(customerId, 1000, "Welcome bonus", "مكافأة ترحيبية", now.minus(Duration.ofDays(40)));
+                add(customerId, 1840, "Family order at Taboon House", "طلب عائلي من بيت الطابون", now.minus(Duration.ofDays(21)));
+                add(customerId, -400, "Redeemed: Free Arabic Coffee", "استبدال: قهوة عربية مجانية", now.minus(Duration.ofDays(15)));
+                add(customerId, -2000, "Redeemed: Free Main Dish", "استبدال: طبق رئيسي مجاني", now.minus(Duration.ofDays(8)));
+                add(customerId, 1260, "Order at Thalj Creamery", "طلب من ثلج", now.minus(Duration.ofDays(3)));
+            }
+        }
     }
 
     private void add(String customerId, int pts, String en, String ar, Instant at) {

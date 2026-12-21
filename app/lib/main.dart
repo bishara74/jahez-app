@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'config/app_config.dart';
+import 'data/auth/auth_session.dart';
 import 'data/repositories/jahez_repository.dart';
 import 'data/services/api_service.dart';
 import 'data/services/demo_service.dart';
@@ -10,7 +11,7 @@ import 'l10n/app_localizations.dart';
 import 'ui/cart/cart_model.dart';
 import 'ui/core/app_settings.dart';
 import 'ui/core/tokens.dart';
-import 'ui/shell.dart';
+import 'ui/auth/auth_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,18 +27,26 @@ Future<void> main() async {
       GoogleFonts.ibmPlexSansArabic(fontWeight: FontWeight.w700),
     ]).timeout(const Duration(seconds: 4));
   } catch (_) {}
+  final session = AuthSession(AppConfig.apiBaseUrl, offline: AppConfig.forceDemo);
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AppSettings()),
         ChangeNotifierProvider(create: (_) => CartModel()),
+        ChangeNotifierProvider.value(value: session),
         ChangeNotifierProvider(
-          create: (_) => JahezRepository(api: ApiService(AppConfig.apiBaseUrl), demo: DemoService())..load(),
+          lazy: false,
+          create: (_) => JahezRepository(
+            api: ApiService(AppConfig.apiBaseUrl, auth: session),
+            demo: DemoService(),
+            session: session,
+          ),
         ),
       ],
       child: const JahezApp(),
     ),
   );
+  await session.restore();
 }
 
 class JahezApp extends StatelessWidget {
@@ -53,7 +62,7 @@ class JahezApp extends StatelessWidget {
       locale: settings.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: const Shell(),
+      home: const AuthGate(),
     );
   }
 }

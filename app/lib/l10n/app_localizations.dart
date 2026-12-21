@@ -658,6 +658,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try it'**
   String get askTry;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Beit Jala\'s kitchens, ready when you are'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Order ahead, follow your driver live and earn points with every order.'**
+  String get welcomeBody;
+
+  /// No description provided for @continueGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it as a guest'**
+  String get continueGuest;
+
+  /// No description provided for @guestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap, no sign-up. You get a demo account with points to spend.'**
+  String get guestHint;
+
+  /// No description provided for @tryOtherRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Or look around as'**
+  String get tryOtherRoles;
+
+  /// No description provided for @tryStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch staff'**
+  String get tryStaff;
+
+  /// No description provided for @tryDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get tryDriver;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// No description provided for @orDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orDivider;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get nameLabel;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get passwordHint;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'New to Jahez? Create an account'**
+  String get noAccount;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
+  String get haveAccount;
+
+  /// No description provided for @welcomeBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'New accounts start with 500 welcome points.'**
+  String get welcomeBonus;
+
+  /// No description provided for @wakingServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Waking the server. On the free plan this can take up to a minute.'**
+  String get wakingServer;
+
+  /// No description provided for @resetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get resetTitle;
+
+  /// No description provided for @resetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your account email and we\'ll send you a link to choose a new password.'**
+  String get resetBody;
+
+  /// No description provided for @sendLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send link'**
+  String get sendLink;
+
+  /// No description provided for @resetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account uses that email, a reset link is on its way. It works for 30 minutes.'**
+  String get resetSent;
+
+  /// No description provided for @newPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password'**
+  String get newPasswordTitle;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @savePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and sign in'**
+  String get savePassword;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @signedInGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with Google'**
+  String get signedInGoogle;
+
+  /// No description provided for @signedInEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with email'**
+  String get signedInEmail;
+
+  /// No description provided for @demoAccountNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on a demo account. Create your own to keep your points and orders.'**
+  String get demoAccountNote;
+
+  /// No description provided for @createOwnAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create my account'**
+  String get createOwnAccount;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @nameSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Name updated'**
+  String get nameSaved;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePassword;
+
+  /// No description provided for @setPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a password'**
+  String get setPassword;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPassword;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password saved. Your other devices were signed out.'**
+  String get passwordChanged;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @signOutEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of all devices'**
+  String get signOutEverywhere;
+
+  /// No description provided for @signOutEverywhereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This ends your session on every phone and computer, including this one.'**
+  String get signOutEverywhereBody;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @roleCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get roleCustomer;
+
+  /// No description provided for @roleStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch staff'**
+  String get roleStaff;
+
+  /// No description provided for @roleDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get roleDriver;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get roleAdmin;
+
+  /// No description provided for @offlineDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline demo'**
+  String get offlineDemo;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

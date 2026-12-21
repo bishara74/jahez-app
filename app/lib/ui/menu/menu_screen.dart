@@ -7,10 +7,11 @@ import '../../data/models/models.dart';
 import '../../data/repositories/jahez_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../cart/cart_model.dart';
+import '../../data/auth/auth_session.dart';
+import '../auth/account_screen.dart';
 import '../core/app_settings.dart';
 import '../core/cart_button.dart';
 import '../core/fly_to_cart.dart';
-import '../core/jahez_mark.dart';
 import '../core/loyalty_card.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
@@ -40,6 +41,8 @@ class _MenuScreenState extends State<MenuScreen> {
     final categories = brandItems.map((m) => m.category).toSet().toList();
     final items = _category == null ? brandItems : brandItems.where((m) => m.category == _category).toList();
     final brandColor = Jz.brandColor(brand.color);
+    final user = context.watch<AuthSession>().user;
+    void openAccount() => Navigator.of(context).push(AccountScreen.route());
 
     return LayoutBuilder(
       builder: (context, outer) {
@@ -52,12 +55,18 @@ class _MenuScreenState extends State<MenuScreen> {
 
         final header = Row(
           children: [
-            if (!wide) ...[const JahezMark(size: 44), const SizedBox(width: 14)],
+            if (!wide && user != null) ...[
+              UserAvatar(user: user, onTap: openAccount, tooltip: l.account),
+              const SizedBox(width: 14),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.greeting(repo.loyalty!.customerName), style: Jz.display(wide ? 36 : 28)),
+                  Text(
+                    l.greeting(repo.loyalty!.customerName.trim().split(' ').first),
+                    style: Jz.display(wide ? 36 : 28),
+                  ),
                   const SizedBox(height: 2),
                   Text(l.greetingSub, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Jz.muted)),
                 ],
@@ -70,6 +79,10 @@ class _MenuScreenState extends State<MenuScreen> {
             ),
             const SizedBox(width: 4),
             CartButton(onPressed: widget.onOpenCart),
+            if (wide && user != null) ...[
+              const SizedBox(width: 10),
+              UserAvatar(user: user, onTap: openAccount, tooltip: l.account),
+            ],
           ],
         );
 

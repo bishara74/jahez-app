@@ -1,5 +1,6 @@
 package com.jahez.api.web;
 
+import com.jahez.api.auth.CurrentUser;
 import com.jahez.api.model.*;
 import com.jahez.api.service.CatalogService;
 import com.jahez.api.service.LoyaltyService;
@@ -10,6 +11,8 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,7 +24,7 @@ public class ApiController {
 
     public record OrderLineRequest(@NotBlank String menuItemId, @Min(1) int quantity) {}
 
-    public record PlaceOrderRequest(String customerId, @NotBlank String branchId, Fulfillment fulfillment,
+    public record PlaceOrderRequest(@NotBlank String branchId, Fulfillment fulfillment,
                                     String addressId, @NotEmpty List<@Valid OrderLineRequest> items,
                                     @Min(0) int redeemPoints) {}
 
@@ -56,44 +59,60 @@ public class ApiController {
 
     @PostMapping("/orders")
     @ResponseStatus(HttpStatus.CREATED)
-    public Order placeOrder(@Valid @RequestBody PlaceOrderRequest req) {
-        String customer = req.customerId() == null || req.customerId().isBlank()
-                ? LoyaltyService.DEMO_CUSTOMER : req.customerId();
+    public Order placeOrder(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody PlaceOrderRequest req) {
+        String customer = CurrentUser.of(jwt).id();
         List<OrderService.LineRequest> lines = req.items().stream()
                 .map(l -> new OrderService.LineRequest(l.menuItemId(), l.quantity())).toList();
         return orders.place(customer, req.branchId(), req.fulfillment(), req.addressId(), lines, req.redeemPoints());
     }
 
     @GetMapping("/orders")
-    public List<Order> ordersFor(@RequestParam(defaultValue = LoyaltyService.DEMO_CUSTOMER) String customerId) {
-        return orders.forCustomer(customerId);
+    public List<Order> myOrders(@AuthenticationPrincipal Jwt jwt) {
+        return orders.forCustomer(CurrentUser.of(jwt).id());
+    }
+
+    /** Loads an order the signed-in user may see. */
+    private Order visible(Jwt jwt, String id) {
+        Order o = orders.get(id);
+        CurrentUser.of(jwt).mustOwn(o.getCustomerId(), "Order");
+        return o;
     }
 
     @GetMapping("/orders/{id}")
-    public Order order(@PathVariable String id) { return orders.get(id); }
+    public Order order(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) { return visible(jwt, id); }
 
     @GetMapping("/orders/{id}/delivery")
-    public DeliveryTracking delivery(@PathVariable String id) { return orders.tracking(id); }
+    public DeliveryTracking delivery(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
+        visible(jwt, id);
+        return orders.tracking(id);
+    }
 
     @GetMapping("/addresses")
     public List<Address> addresses() { return catalog.addresses(); }
 
     @PostMapping("/orders/{id}/pickup")
-    public Order pickUp(@PathVariable String id) { return orders.pickUp(id); }
+    public Order pickUp(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
+        visible(jwt, id);
+        return orders.pickUp(id);
+    }
 
     @PostMapping("/orders/{id}/cancel")
-    public Order cancel(@PathVariable String id) { return orders.cancel(id); }
+    public Order cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
+        visible(jwt, id);
+        return orders.cancel(id);
+    }
 
     @GetMapping("/rewards")
     public List<Reward> rewards() { return catalog.rewards(); }
 
-    @GetMapping("/loyalty/{customerId}")
-    public LoyaltyAccount loyalty(@PathVariable String customerId) { return loyalty.account(customerId); }
+    /** The signed-in user's points. */
+    @GetMapping("/loyalty")
+    public LoyaltyAccount loyalty(@AuthenticationPrincipal Jwt jwt) { return loyalty.account(CurrentUser.of(jwt).id()); }
 
-    @PostMapping("/loyalty/{customerId}/redeem")
-    public LoyaltyAccount redeem(@PathVariable String customerId, @Valid @RequestBody RedeemRequest req) {
+    @PostMapping("/loyalty/redeem")
+    public LoyaltyAccount redeem(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody RedeemRequest req) {
         Reward reward = catalog.reward(req.rewardId())
                 .orElseThrow(() -> new NotFoundException("Reward not found: " + req.rewardId()));
-        return loyalty.redeem(customerId, reward);
+        return loyalty.redeem(CurrentUser.of(jwt).id(), reward);
     }
 }
