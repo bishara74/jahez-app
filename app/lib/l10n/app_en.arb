@@ -284,5 +284,70 @@
   "roleStaff": "Branch staff",
   "roleDriver": "Driver",
   "roleAdmin": "Admin",
-  "offlineDemo": "Offline demo"
+  "offlineDemo": "Offline demo",
+  "statusREADYDelivery": "Waiting for a driver",
+  "hintREADYDelivery": "Your food is packed and a driver is on the way to the branch.",
+  "soldOut": "Sold out",
+  "staffOrders": "Orders",
+  "staffMenu": "Menu",
+  "colNew": "New",
+  "colCooking": "In the kitchen",
+  "colReady": "Ready",
+  "colOnTheWay": "On the way",
+  "colDone": "Done today",
+  "accept": "Accept",
+  "reject": "Reject",
+  "markReady": "Mark ready",
+  "waitingCustomer": "Waiting for the customer",
+  "waitingDriver": "Waiting for a driver",
+  "drivenBy": "With {name}",
+  "@drivenBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "allBranches": "All branches",
+  "minutesAgo": "{minutes} min ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "justNow": "Just now",
+  "noOrdersHere": "Nothing here right now.",
+  "available": "Available",
+  "staffMenuHint": "Switch an item off when it runs out. Customers see it as sold out straight away, and the assistant stops suggesting it.",
+  "kitchenTitle": "Kitchen",
+  "staffTip": "Tip: place an order as a guest in another tab and watch it arrive here.",
+  "driverJobs": "Deliveries",
+  "availableJobs": "Ready for pickup at the branch",
+  "noJobs": "No deliveries waiting. New ones show up here when the kitchen marks them ready.",
+  "takeJob": "Take this delivery",
+  "yourDelivery": "Your delivery",
+  "markDelivered": "Mark delivered",
+  "shareLocation": "Share my live location",
+  "sharingLocation": "Sharing your location with the customer",
+  "locationDenied": "Location is off. The customer sees the planned route instead.",
+  "driveTo": "To {place}",
+  "@driveTo": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "driverTip": "Tip: order delivery as a guest in another tab. When the kitchen marks it ready you have 15 seconds to take it before the simulated driver does.",
+  "deliveredThanks": "Delivered. Nice work!"
 }

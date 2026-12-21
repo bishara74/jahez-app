@@ -7,6 +7,7 @@ import 'data/auth/auth_session.dart';
 import 'data/repositories/jahez_repository.dart';
 import 'data/services/api_service.dart';
 import 'data/services/demo_service.dart';
+import 'data/services/role_api.dart';
 import 'l10n/app_localizations.dart';
 import 'ui/cart/cart_model.dart';
 import 'ui/core/app_settings.dart';
@@ -28,19 +29,17 @@ Future<void> main() async {
     ]).timeout(const Duration(seconds: 4));
   } catch (_) {}
   final session = AuthSession(AppConfig.apiBaseUrl, offline: AppConfig.forceDemo);
+  final api = ApiService(AppConfig.apiBaseUrl, auth: session);
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AppSettings()),
         ChangeNotifierProvider(create: (_) => CartModel()),
         ChangeNotifierProvider.value(value: session),
+        Provider.value(value: RoleApi(api)),
         ChangeNotifierProvider(
           lazy: false,
-          create: (_) => JahezRepository(
-            api: ApiService(AppConfig.apiBaseUrl, auth: session),
-            demo: DemoService(),
-            session: session,
-          ),
+          create: (_) => JahezRepository(api: api, demo: DemoService(), session: session),
         ),
       ],
       child: const JahezApp(),

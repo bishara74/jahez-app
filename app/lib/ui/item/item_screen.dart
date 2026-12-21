@@ -116,11 +116,13 @@ class _ItemScreenState extends State<ItemScreen> {
                   child: SizedBox(
                     width: double.infinity,
                     child: FilledButton(
-                      onPressed: _add,
-                      child: AnimatedSwitcher(
-                        duration: Jz.motion(context, 200),
-                        child: Text(l.addToOrder(shekels(item.price * _qty)), key: ValueKey(_qty)),
-                      ),
+                      onPressed: item.soldOut ? null : _add,
+                      child: item.soldOut
+                          ? Text(l.soldOut)
+                          : AnimatedSwitcher(
+                              duration: Jz.motion(context, 200),
+                              child: Text(l.addToOrder(shekels(item.price * _qty)), key: ValueKey(_qty)),
+                            ),
                     ),
                   ),
                 ),

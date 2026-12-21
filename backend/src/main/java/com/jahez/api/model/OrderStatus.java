@@ -2,7 +2,7 @@ package com.jahez.api.model;
 
 /**
  * Pickup:   PLACED -> PREPARING -> READY -> PICKED_UP (customer confirms)
- * Delivery: PLACED -> PREPARING -> OUT_FOR_DELIVERY -> DELIVERED (driver arrives)
+ * Delivery: PLACED -> PREPARING -> READY (waiting for a driver) -> OUT_FOR_DELIVERY -> DELIVERED
  */
 public enum OrderStatus {
     PLACED, PREPARING, READY, PICKED_UP, OUT_FOR_DELIVERY, DELIVERED, CANCELLED;
@@ -11,7 +11,7 @@ public enum OrderStatus {
     public OrderStatus next(Fulfillment fulfillment) {
         return switch (this) {
             case PLACED -> PREPARING;
-            case PREPARING -> fulfillment == Fulfillment.DELIVERY ? OUT_FOR_DELIVERY : READY;
+            case PREPARING -> READY;
             default -> this;
         };
     }

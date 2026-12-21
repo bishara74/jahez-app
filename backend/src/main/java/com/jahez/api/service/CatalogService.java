@@ -17,6 +17,12 @@ import java.util.Optional;
 @Service
 public class CatalogService {
 
+    private final MenuAvailability availability;
+
+    public CatalogService(MenuAvailability availability) {
+        this.availability = availability;
+    }
+
     private final List<Brand> brands = List.of(
             new Brand("taboon", "Taboon House", "بيت الطابون",
                     "Home-style meals, baked fresh", "أكل بيتي مخبوز طازج", "#A3243B", "🫓"),
@@ -123,12 +129,16 @@ public class CatalogService {
     public List<Brand> brands() { return brands; }
 
     public List<MenuItem> menu(String brandId) {
-        if (brandId == null || brandId.isBlank()) return items;
-        return items.stream().filter(i -> i.brandId().equals(brandId)).toList();
+        var out = availability.soldOut();
+        return items.stream()
+                .filter(i -> brandId == null || brandId.isBlank() || i.brandId().equals(brandId))
+                .map(i -> out.contains(i.id()) ? i.withSoldOut(true) : i)
+                .toList();
     }
 
     public Optional<MenuItem> item(String id) {
-        return items.stream().filter(i -> i.id().equals(id)).findFirst();
+        return items.stream().filter(i -> i.id().equals(id)).findFirst()
+                .map(i -> availability.soldOut().contains(i.id()) ? i.withSoldOut(true) : i);
     }
 
     public List<Branch> branches() { return branches; }

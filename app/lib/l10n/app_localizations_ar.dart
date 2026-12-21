@@ -482,4 +482,133 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get offlineDemo => 'عرض تجريبي دون اتصال';
+
+  @override
+  String get statusREADYDelivery => 'بانتظار سائق';
+
+  @override
+  String get hintREADYDelivery => 'طعامك مغلّف والسائق في طريقه إلى الفرع.';
+
+  @override
+  String get soldOut => 'نفد';
+
+  @override
+  String get staffOrders => 'الطلبات';
+
+  @override
+  String get staffMenu => 'القائمة';
+
+  @override
+  String get colNew => 'جديدة';
+
+  @override
+  String get colCooking => 'في المطبخ';
+
+  @override
+  String get colReady => 'جاهزة';
+
+  @override
+  String get colOnTheWay => 'في الطريق';
+
+  @override
+  String get colDone => 'أُنجزت اليوم';
+
+  @override
+  String get accept => 'قبول';
+
+  @override
+  String get reject => 'رفض';
+
+  @override
+  String get markReady => 'جاهز';
+
+  @override
+  String get waitingCustomer => 'بانتظار الزبون';
+
+  @override
+  String get waitingDriver => 'بانتظار سائق';
+
+  @override
+  String drivenBy(String name) {
+    return 'مع $name';
+  }
+
+  @override
+  String get allBranches => 'كل الفروع';
+
+  @override
+  String minutesAgo(int minutes) {
+    return 'قبل $minutes دقيقة';
+  }
+
+  @override
+  String get justNow => 'الآن';
+
+  @override
+  String get noOrdersHere => 'لا شيء هنا الآن.';
+
+  @override
+  String get available => 'متوفر';
+
+  @override
+  String get staffMenuHint => 'أطفئ الصنف عندما ينفد. سيراه الزبائن نافدًا فورًا ولن يقترحه المساعد.';
+
+  @override
+  String get kitchenTitle => 'المطبخ';
+
+  @override
+  String get staffTip => 'نصيحة: اطلب كضيف في تبويب آخر وشاهد الطلب يصل هنا.';
+
+  @override
+  String get driverJobs => 'التوصيلات';
+
+  @override
+  String get availableJobs => 'جاهزة للاستلام من الفرع';
+
+  @override
+  String get noJobs => 'لا توجد توصيلات بانتظارك. ستظهر هنا عندما يجهّزها المطبخ.';
+
+  @override
+  String get takeJob => 'خذ هذا التوصيل';
+
+  @override
+  String get yourDelivery => 'توصيلتك';
+
+  @override
+  String get markDelivered => 'تم التسليم';
+
+  @override
+  String get shareLocation => 'شارك موقعي المباشر';
+
+  @override
+  String get sharingLocation => 'تتم مشاركة موقعك مع الزبون';
+
+  @override
+  String get locationDenied => 'الموقع مغلق. سيرى الزبون المسار المخطط بدلًا منه.';
+
+  @override
+  String driveTo(String place) {
+    return 'إلى $place';
+  }
+
+  @override
+  String itemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف',
+      many: '$count صنفًا',
+      few: '$count أصناف',
+      two: 'صنفان',
+      one: 'صنف واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get driverTip =>
+      'نصيحة: اطلب توصيلًا كضيف في تبويب آخر. عندما يجهّزه المطبخ لديك 15 ثانية لأخذه قبل السائق الافتراضي.';
+
+  @override
+  String get deliveredThanks => 'تم التسليم. أحسنت!';
 }

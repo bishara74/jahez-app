@@ -475,4 +475,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineDemo => 'Offline demo';
+
+  @override
+  String get statusREADYDelivery => 'Waiting for a driver';
+
+  @override
+  String get hintREADYDelivery => 'Your food is packed and a driver is on the way to the branch.';
+
+  @override
+  String get soldOut => 'Sold out';
+
+  @override
+  String get staffOrders => 'Orders';
+
+  @override
+  String get staffMenu => 'Menu';
+
+  @override
+  String get colNew => 'New';
+
+  @override
+  String get colCooking => 'In the kitchen';
+
+  @override
+  String get colReady => 'Ready';
+
+  @override
+  String get colOnTheWay => 'On the way';
+
+  @override
+  String get colDone => 'Done today';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get markReady => 'Mark ready';
+
+  @override
+  String get waitingCustomer => 'Waiting for the customer';
+
+  @override
+  String get waitingDriver => 'Waiting for a driver';
+
+  @override
+  String drivenBy(String name) {
+    return 'With $name';
+  }
+
+  @override
+  String get allBranches => 'All branches';
+
+  @override
+  String minutesAgo(int minutes) {
+    return '$minutes min ago';
+  }
+
+  @override
+  String get justNow => 'Just now';
+
+  @override
+  String get noOrdersHere => 'Nothing here right now.';
+
+  @override
+  String get available => 'Available';
+
+  @override
+  String get staffMenuHint =>
+      'Switch an item off when it runs out. Customers see it as sold out straight away, and the assistant stops suggesting it.';
+
+  @override
+  String get kitchenTitle => 'Kitchen';
+
+  @override
+  String get staffTip => 'Tip: place an order as a guest in another tab and watch it arrive here.';
+
+  @override
+  String get driverJobs => 'Deliveries';
+
+  @override
+  String get availableJobs => 'Ready for pickup at the branch';
+
+  @override
+  String get noJobs => 'No deliveries waiting. New ones show up here when the kitchen marks them ready.';
+
+  @override
+  String get takeJob => 'Take this delivery';
+
+  @override
+  String get yourDelivery => 'Your delivery';
+
+  @override
+  String get markDelivered => 'Mark delivered';
+
+  @override
+  String get shareLocation => 'Share my live location';
+
+  @override
+  String get sharingLocation => 'Sharing your location with the customer';
+
+  @override
+  String get locationDenied => 'Location is off. The customer sees the planned route instead.';
+
+  @override
+  String driveTo(String place) {
+    return 'To $place';
+  }
+
+  @override
+  String itemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '1 item');
+    return '$_temp0';
+  }
+
+  @override
+  String get driverTip =>
+      'Tip: order delivery as a guest in another tab. When the kitchen marks it ready you have 15 seconds to take it before the simulated driver does.';
+
+  @override
+  String get deliveredThanks => 'Delivered. Nice work!';
 }

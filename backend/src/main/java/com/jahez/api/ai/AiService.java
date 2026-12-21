@@ -167,7 +167,7 @@ public class AiService {
 
     private String searchTool(JsonNode args) {
         BigDecimal max = args.hasNonNull("max_price") ? args.get("max_price").decimalValue() : null;
-        List<MenuItem> found = MenuRules.search(catalog.menu(null), args.path("query").asText(null),
+        List<MenuItem> found = MenuRules.search(available(), args.path("query").asText(null),
                 args.path("brand").asText(null), max);
         ArrayNode out = ai.array();
         for (MenuItem m : found) {
@@ -187,7 +187,7 @@ public class AiService {
             for (JsonNode i : items) {
                 String id = i.path("menu_item_id").asText();
                 int q = Math.max(1, Math.min(10, i.path("quantity").asInt(1)));
-                if (catalog.item(id).isPresent()) lines.merge(id, q, Integer::sum);
+                if (catalog.item(id).filter(m -> !m.soldOut()).isPresent()) lines.merge(id, q, Integer::sum);
             }
         }
         return lines.entrySet().stream().map(e -> new BagLine(e.getKey(), e.getValue())).toList();
@@ -203,7 +203,7 @@ public class AiService {
 
     private ChatReply chatWithRules(String text, String locale) {
         MenuRules.Wish wish = MenuRules.read(text);
-        var bag = MenuRules.bag(catalog.menu(null), wish);
+        var bag = MenuRules.bag(available(), wish);
         boolean ar = "ar".equals(locale) || text.chars().anyMatch(c -> c >= 0x0600 && c <= 0x06FF);
         if (bag.isEmpty()) {
             return new ChatReply(ar ? "ما لقيت إشي بهالميزانية. جرّب ميزانية أعلى شوي؟"
@@ -254,7 +254,7 @@ public class AiService {
 
     private Picks picksWithAi(int hour, List<Order> past) {
         StringBuilder menu = new StringBuilder();
-        for (MenuItem m : catalog.menu(null)) {
+        for (MenuItem m : available()) {
             menu.append(m.id()).append(" | ").append(m.brandId()).append(" | ").append(m.nameEn()).append(" | ")
                     .append(m.category()).append(" | ₪").append(m.price()).append(" | ").append(String.join(",", m.tags()))
                     .append(m.popular() ? " | popular" : "").append('\n');
@@ -272,7 +272,7 @@ public class AiService {
         Set<String> seen = new HashSet<>();
         for (JsonNode p : answer.path("picks")) {
             String id = p.path("id").asText();
-            if (catalog.item(id).isPresent() && seen.add(id) && picks.size() < 3) {
+            if (catalog.item(id).filter(m -> !m.soldOut()).isPresent() && seen.add(id) && picks.size() < 3) {
                 picks.add(new Pick(id, p.path("reason_en").asText(""), p.path("reason_ar").asText("")));
             }
         }
@@ -323,5 +323,10 @@ public class AiService {
             default -> new Bilingual("Tonight's picks", "اختيارات الليلة");
         };
         return new Picks(title.en(), title.ar(), picks, "rules");
+    }
+
+    /** The assistant never suggests items staff marked as sold out. */
+    private List<MenuItem> available() {
+        return catalog.menu(null).stream().filter(m -> !m.soldOut()).toList();
     }
 }

@@ -15,7 +15,7 @@ import 'google_button.dart';
 enum _Mode { start, signIn, signUp, forgot }
 
 /// The staff and driver apps are offered as one-tap demos once they ship.
-const showRoleDemos = false;
+const showRoleDemos = true;
 
 /// First screen for anyone not signed in: a one-tap guest demo, Google, or email.
 class WelcomeScreen extends StatefulWidget {

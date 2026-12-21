@@ -25,6 +25,9 @@ public class Order {
     private final List<StatusChange> history;
     private OrderStatus status;
     private Instant deliveryStartedAt;
+    private boolean kitchenManual;
+    private String driverUserId;
+    private String driverName;
 
     /** A new order, just placed. */
     public Order(String id, String customerId, String branchId, Fulfillment fulfillment, String addressId,
@@ -68,6 +71,32 @@ public class Order {
         this.deliveryStartedAt = at;
         setStatus(OrderStatus.OUT_FOR_DELIVERY, at);
     }
+
+    /** Staff took over the kitchen steps for this order. */
+    public void takeOverKitchen() { this.kitchenManual = true; }
+
+    /** A driver account accepted the delivery. */
+    public void assignDriver(String userId, String name) {
+        this.driverUserId = userId;
+        this.driverName = name;
+    }
+
+    /** Restores staff and driver assignments read from the database. */
+    public Order withAssignments(boolean kitchenManual, String driverUserId, String driverName) {
+        this.kitchenManual = kitchenManual;
+        this.driverUserId = driverUserId;
+        this.driverName = driverName;
+        return this;
+    }
+
+    @JsonIgnore
+    public boolean isKitchenManual() { return kitchenManual; }
+
+    @JsonIgnore
+    public String getDriverUserId() { return driverUserId; }
+
+    /** Name of the driver account delivering this order, if a real driver took it. */
+    public String getDriverName() { return driverName; }
 
     public String getId() { return id; }
     public Fulfillment getFulfillment() { return fulfillment; }

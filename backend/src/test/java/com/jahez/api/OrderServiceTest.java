@@ -20,7 +20,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
-@TestPropertySource(properties = {"jahez.orders.step-seconds=0", "jahez.delivery.drive-seconds=0"})
+@TestPropertySource(properties = {"jahez.orders.step-seconds=0", "jahez.delivery.drive-seconds=0",
+        "jahez.delivery.driver-wait-seconds=0"})
 class OrderServiceTest {
 
     @Autowired OrderService orders;
@@ -91,7 +92,9 @@ class OrderServiceTest {
         assertThat(before.route().get(before.route().size() - 1)).isEqualTo(before.destination());
 
         orders.advance(); // PREPARING
-        orders.advance(); // OUT_FOR_DELIVERY
+        orders.advance(); // READY, waiting for a driver
+        assertThat(orders.get(o.getId()).getStatus()).isEqualTo(OrderStatus.READY);
+        orders.advance(); // nobody took it: the simulated driver sets off
         assertThat(orders.get(o.getId()).getStatus()).isEqualTo(OrderStatus.OUT_FOR_DELIVERY);
         var onTheWay = orders.tracking(o.getId());
         assertThat(onTheWay.update().en()).startsWith(onTheWay.driver().nameEn());

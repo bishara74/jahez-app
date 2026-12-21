@@ -38,9 +38,15 @@ class ApiService implements JahezService {
   Future<dynamic> _post(String path, [Object? body, Duration timeout = _timeout]) =>
       _send((h) => _client.post(_uri(path), headers: h, body: jsonEncode(body ?? {})).timeout(timeout));
 
+  /// For the staff and driver tools, which only exist on the real server.
+  Future<dynamic> getJson(String path) => _get(path);
+  Future<dynamic> postJson(String path, [Object? body]) => _post(path, body);
+  Future<dynamic> putJson(String path, Object body) =>
+      _send((h) => _client.put(_uri(path), headers: h, body: jsonEncode(body)).timeout(_timeout));
+
   dynamic _decode(http.Response res) {
     final body = res.body.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
-    if (res.statusCode == 200 || res.statusCode == 201) return body;
+    if (res.statusCode >= 200 && res.statusCode < 300) return body;
     final message = body is Map && body['error'] is String ? body['error'] as String : 'HTTP ${res.statusCode}';
     throw ApiException(message);
   }

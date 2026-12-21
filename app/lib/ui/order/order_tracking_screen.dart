@@ -23,10 +23,14 @@ String statusLabel(AppLocalizations l, OrderStatus s) => switch (s) {
   OrderStatus.cancelled => l.statusCANCELLED,
 };
 
+/// Like [statusLabel], but a delivery that is ready is waiting for its driver.
+String orderStatusLabel(AppLocalizations l, Order o) =>
+    o.isDelivery && o.status == OrderStatus.ready ? l.statusREADYDelivery : statusLabel(l, o.status);
+
 String _statusHint(AppLocalizations l, Order o, String driverName) => switch (o.status) {
   OrderStatus.placed => l.hintPLACED,
   OrderStatus.preparing => o.isDelivery ? l.hintPREPARINGDelivery : l.hintPREPARING,
-  OrderStatus.ready => l.hintREADY,
+  OrderStatus.ready => o.isDelivery ? l.hintREADYDelivery : l.hintREADY,
   OrderStatus.pickedUp => l.hintPICKED_UP,
   OrderStatus.outForDelivery => l.hintOUT_FOR_DELIVERY(driverName),
   OrderStatus.delivered => l.hintDELIVERED,
@@ -253,7 +257,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         ],
       ),
       const SizedBox(height: 28),
-      if (order.status == OrderStatus.ready)
+      if (order.status == OrderStatus.ready && !order.isDelivery)
         FilledButton.icon(
           onPressed: _busy ? null : () => _act(() => repo.pickUp(order.id), celebrate: true),
           icon: const Icon(Icons.check),
@@ -282,7 +286,12 @@ class _Timeline extends StatelessWidget {
         ? const [OrderStatus.placed, OrderStatus.preparing, OrderStatus.outForDelivery, OrderStatus.delivered]
         : const [OrderStatus.placed, OrderStatus.preparing, OrderStatus.ready, OrderStatus.pickedUp];
     final finished = status == OrderStatus.pickedUp || status == OrderStatus.delivered;
-    final current = status == OrderStatus.cancelled ? 0 : steps.indexOf(status);
+    // A packed delivery waiting for its driver still shows the kitchen step as current.
+    final current = status == OrderStatus.cancelled
+        ? 0
+        : delivery && status == OrderStatus.ready
+        ? 1
+        : steps.indexOf(status);
     return Column(
       children: [
         for (var i = 0; i < steps.length; i++)

@@ -17,7 +17,8 @@ import java.util.*;
 public class OrderStore {
 
     private static final String COLUMNS = "id, customer_id, branch_id, fulfillment, address_id, subtotal, discount, "
-            + "delivery_fee, total, points_redeemed, points_earned, created_at, delivery_started_at";
+            + "delivery_fee, total, points_redeemed, points_earned, created_at, delivery_started_at, kitchen_manual, "
+            + "driver_user_id, driver_name";
 
     private final JdbcClient db;
 
@@ -43,11 +44,11 @@ public class OrderStore {
     @Transactional
     public void insert(Order o, int seq) {
         db.sql("insert into orders (" + COLUMNS + ", seq, status) values "
-                        + "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                        + "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
                 .params(o.getId(), o.getCustomerId(), o.getBranchId(), o.getFulfillment().name(), o.getAddressId(),
                         o.getSubtotal(), o.getDiscount(), o.getDeliveryFee(), o.getTotal(), o.getPointsRedeemed(),
-                        o.getPointsEarned(), ts(o.getCreatedAt()), ts(o.getDeliveryStartedAt()), seq,
-                        o.getStatus().name())
+                        o.getPointsEarned(), ts(o.getCreatedAt()), ts(o.getDeliveryStartedAt()), o.isKitchenManual(),
+                        o.getDriverUserId(), o.getDriverName(), seq, o.getStatus().name())
                 .update();
         List<OrderLine> lines = o.getLines();
         for (int i = 0; i < lines.size(); i++) {
@@ -64,8 +65,10 @@ public class OrderStore {
     /** Saves a status change: the new status on the order row and the newest history event. */
     @Transactional
     public void saveStatus(Order o) {
-        db.sql("update orders set status = ?, delivery_started_at = ? where id = ?")
-                .params(o.getStatus().name(), ts(o.getDeliveryStartedAt()), o.getId())
+        db.sql("update orders set status = ?, delivery_started_at = ?, kitchen_manual = ?, driver_user_id = ?, "
+                        + "driver_name = ? where id = ?")
+                .params(o.getStatus().name(), ts(o.getDeliveryStartedAt()), o.isKitchenManual(), o.getDriverUserId(),
+                        o.getDriverName(), o.getId())
                 .update();
         List<StatusChange> history = o.getHistory();
         insertEvent(o.getId(), history.size() - 1, history.get(history.size() - 1));
@@ -85,14 +88,37 @@ public class OrderStore {
         return load("select " + COLUMNS + " from orders where customer_id = ? order by seq desc", customerId);
     }
 
-    /** Orders the simulator still has to move along. */
+    /** Orders the simulator still has to move along (a delivery that is READY waits for a driver). */
     public List<Order> active() {
-        return load("select " + COLUMNS + " from orders where status in ('PLACED', 'PREPARING', 'OUT_FOR_DELIVERY')");
+        return load("select " + COLUMNS + " from orders where status in ('PLACED', 'PREPARING', 'OUT_FOR_DELIVERY') "
+                + "or (status = 'READY' and fulfillment = 'DELIVERY')");
+    }
+
+    /** Orders for the staff board: everything placed in the last few hours (older ones are long gone). */
+    public List<Order> board(Instant since) {
+        return load("select " + COLUMNS + " from orders where created_at >= ? order by seq desc limit 80", ts(since));
+    }
+
+    /** Deliveries waiting for a driver, and the ones this driver is on. */
+    public List<Order> driverJobs(String driverUserId) {
+        return load("select " + COLUMNS + " from orders where fulfillment = 'DELIVERY' and ((status = 'READY' "
+                + "and driver_user_id is null) or (driver_user_id = ? and status = 'OUT_FOR_DELIVERY')) "
+                + "order by seq", driverUserId);
+    }
+
+    /** Display names for customers, for the staff board. */
+    public Map<String, String> customerNames(Collection<String> ids) {
+        if (ids.isEmpty()) return Map.of();
+        Map<String, String> names = new HashMap<>();
+        db.sql("select id, name from customers where id in (:ids)").param("ids", List.copyOf(ids))
+                .query(rs -> { names.put(rs.getString(1), rs.getString(2)); });
+        return names;
     }
 
     private record Row(String id, String customerId, String branchId, Fulfillment fulfillment, String addressId,
                        java.math.BigDecimal subtotal, java.math.BigDecimal discount, java.math.BigDecimal fee,
-                       java.math.BigDecimal total, int redeemed, int earned, Instant createdAt, Instant started) {}
+                       java.math.BigDecimal total, int redeemed, int earned, Instant createdAt, Instant started,
+                       boolean manual, String driverUserId, String driverName) {}
 
     private List<Order> load(String sql, Object... params) {
         List<Row> rows = db.sql(sql).params(params).query((rs, n) -> new Row(
@@ -100,7 +126,8 @@ public class OrderStore {
                 Fulfillment.valueOf(rs.getString("fulfillment")), rs.getString("address_id"),
                 rs.getBigDecimal("subtotal"), rs.getBigDecimal("discount"), rs.getBigDecimal("delivery_fee"),
                 rs.getBigDecimal("total"), rs.getInt("points_redeemed"), rs.getInt("points_earned"),
-                instant(rs, "created_at"), instant(rs, "delivery_started_at"))).list();
+                instant(rs, "created_at"), instant(rs, "delivery_started_at"), rs.getBoolean("kitchen_manual"),
+                rs.getString("driver_user_id"), rs.getString("driver_name"))).list();
         if (rows.isEmpty()) return List.of();
 
         List<String> ids = rows.stream().map(Row::id).toList();
@@ -122,6 +149,7 @@ public class OrderStore {
                 });
         return rows.stream().map(r -> new Order(r.id(), r.customerId(), r.branchId(), r.fulfillment(), r.addressId(),
                 lines.getOrDefault(r.id(), List.of()), r.subtotal(), r.discount(), r.fee(), r.total(), r.redeemed(),
-                r.earned(), r.createdAt(), events.getOrDefault(r.id(), List.of()), r.started())).toList();
+                r.earned(), r.createdAt(), events.getOrDefault(r.id(), List.of()), r.started())
+                .withAssignments(r.manual(), r.driverUserId(), r.driverName())).toList();
     }
 }

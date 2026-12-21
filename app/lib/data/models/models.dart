@@ -41,6 +41,7 @@ class MenuItem {
     required this.calories,
     required this.popular,
     this.tags = const [],
+    this.soldOut = false,
   });
 
   final String id, brandId, category, nameEn, nameAr, descriptionEn, descriptionAr, emoji;
@@ -48,6 +49,25 @@ class MenuItem {
   final int calories;
   final bool popular;
   final List<String> tags;
+
+  /// Staff switched this item off for now.
+  final bool soldOut;
+
+  MenuItem withSoldOut(bool value) => MenuItem(
+    id: id,
+    brandId: brandId,
+    category: category,
+    nameEn: nameEn,
+    nameAr: nameAr,
+    descriptionEn: descriptionEn,
+    descriptionAr: descriptionAr,
+    price: price,
+    emoji: emoji,
+    calories: calories,
+    popular: popular,
+    tags: tags,
+    soldOut: value,
+  );
 
   factory MenuItem.fromJson(Map<String, dynamic> j) => MenuItem(
     id: j['id'],
@@ -62,6 +82,7 @@ class MenuItem {
     calories: j['calories'],
     popular: j['popular'] ?? false,
     tags: [for (final t in (j['tags'] as List? ?? const [])) t as String],
+    soldOut: j['soldOut'] ?? false,
   );
 }
 
@@ -233,9 +254,13 @@ class Order {
     required this.pointsEarned,
     required this.createdAt,
     required this.status,
+    this.driverName,
   });
 
   final String id, branchId;
+
+  /// Set when a driver account (not the simulated driver) took the delivery.
+  final String? driverName;
   final Fulfillment fulfillment;
   final String? addressId;
   final List<OrderLine> lines;
@@ -266,6 +291,7 @@ class Order {
     pointsEarned: j['pointsEarned'],
     createdAt: DateTime.parse(j['createdAt']),
     status: _status(j['status']),
+    driverName: j['driverName'] as String?,
   );
 
   Order copyWith({OrderStatus? status}) => Order(
@@ -281,6 +307,7 @@ class Order {
     pointsEarned: pointsEarned,
     createdAt: createdAt,
     status: status ?? this.status,
+    driverName: driverName,
   );
 }
 

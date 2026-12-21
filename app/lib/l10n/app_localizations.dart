@@ -940,6 +940,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline demo'**
   String get offlineDemo;
+
+  /// No description provided for @statusREADYDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a driver'**
+  String get statusREADYDelivery;
+
+  /// No description provided for @hintREADYDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Your food is packed and a driver is on the way to the branch.'**
+  String get hintREADYDelivery;
+
+  /// No description provided for @soldOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold out'**
+  String get soldOut;
+
+  /// No description provided for @staffOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get staffOrders;
+
+  /// No description provided for @staffMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get staffMenu;
+
+  /// No description provided for @colNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get colNew;
+
+  /// No description provided for @colCooking.
+  ///
+  /// In en, this message translates to:
+  /// **'In the kitchen'**
+  String get colCooking;
+
+  /// No description provided for @colReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get colReady;
+
+  /// No description provided for @colOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get colOnTheWay;
+
+  /// No description provided for @colDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get colDone;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get reject;
+
+  /// No description provided for @markReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark ready'**
+  String get markReady;
+
+  /// No description provided for @waitingCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the customer'**
+  String get waitingCustomer;
+
+  /// No description provided for @waitingDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a driver'**
+  String get waitingDriver;
+
+  /// No description provided for @drivenBy.
+  ///
+  /// In en, this message translates to:
+  /// **'With {name}'**
+  String drivenBy(String name);
+
+  /// No description provided for @allBranches.
+  ///
+  /// In en, this message translates to:
+  /// **'All branches'**
+  String get allBranches;
+
+  /// No description provided for @minutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min ago'**
+  String minutesAgo(int minutes);
+
+  /// No description provided for @justNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get justNow;
+
+  /// No description provided for @noOrdersHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here right now.'**
+  String get noOrdersHere;
+
+  /// No description provided for @available.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get available;
+
+  /// No description provided for @staffMenuHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch an item off when it runs out. Customers see it as sold out straight away, and the assistant stops suggesting it.'**
+  String get staffMenuHint;
+
+  /// No description provided for @kitchenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kitchen'**
+  String get kitchenTitle;
+
+  /// No description provided for @staffTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: place an order as a guest in another tab and watch it arrive here.'**
+  String get staffTip;
+
+  /// No description provided for @driverJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries'**
+  String get driverJobs;
+
+  /// No description provided for @availableJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for pickup at the branch'**
+  String get availableJobs;
+
+  /// No description provided for @noJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'No deliveries waiting. New ones show up here when the kitchen marks them ready.'**
+  String get noJobs;
+
+  /// No description provided for @takeJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Take this delivery'**
+  String get takeJob;
+
+  /// No description provided for @yourDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Your delivery'**
+  String get yourDelivery;
+
+  /// No description provided for @markDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark delivered'**
+  String get markDelivered;
+
+  /// No description provided for @shareLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my live location'**
+  String get shareLocation;
+
+  /// No description provided for @sharingLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing your location with the customer'**
+  String get sharingLocation;
+
+  /// No description provided for @locationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off. The customer sees the planned route instead.'**
+  String get locationDenied;
+
+  /// No description provided for @driveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To {place}'**
+  String driveTo(String place);
+
+  /// No description provided for @itemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String itemsCount(int count);
+
+  /// No description provided for @driverTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: order delivery as a guest in another tab. When the kitchen marks it ready you have 15 seconds to take it before the simulated driver does.'**
+  String get driverTip;
+
+  /// No description provided for @deliveredThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered. Nice work!'**
+  String get deliveredThanks;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

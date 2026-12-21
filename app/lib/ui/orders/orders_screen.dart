@@ -80,7 +80,7 @@ class OrdersScreen extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Text(
-                                    statusLabel(l, o.status),
+                                    orderStatusLabel(l, o),
                                     style: text.labelMedium?.copyWith(
                                       color: statusColor(o.status),
                                       fontWeight: FontWeight.w700,

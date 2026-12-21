@@ -122,19 +122,22 @@ void main() {
   );
 
   testWidgets('menu renders in English and switches to Arabic RTL', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(420, 900));
+    await tester.binding.setSurfaceSize(const Size(420, 1600));
     final session = AuthSession('http://test', offline: true);
     final repo = JahezRepository(api: DemoService(), demo: DemoService(), session: session, forceDemo: true);
     await tester.pumpWidget(app(session, repo));
     await tester.runAsync(session.restore);
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    for (var i = 0; i < 20 && repo.state != LoadState.ready; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    }
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('Musakhan Roll'), findsOneWidget);
+    // Brand names are always on screen (the picks above the menu change with the time of day).
+    expect(find.text('Taboon House'), findsWidgets);
     expect(find.text('L'), findsOneWidget); // Layla's avatar opens the account page
     await tester.tap(find.text('العربية'));
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('مسخن رول'), findsOneWidget);
-    expect(Directionality.of(tester.element(find.text('مسخن رول'))), TextDirection.rtl);
+    expect(find.text('بيت الطابون'), findsWidgets);
+    expect(Directionality.of(tester.element(find.text('بيت الطابون').first)), TextDirection.rtl);
   });
 
   testWidgets('signed-out visitors see the welcome screen with a one-tap guest demo', (tester) async {

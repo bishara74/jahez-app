@@ -306,7 +306,26 @@ class _MenuCard extends StatelessWidget {
                         child: EmojiTile(emoji: item.emoji, color: color, size: double.infinity, radius: 16),
                       ),
                     ),
-                    if (item.popular)
+                    if (item.soldOut)
+                      Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Jz.limestone.withValues(alpha: 0.72),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Center(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(color: Jz.ink, borderRadius: BorderRadius.circular(10)),
+                              child: Text(
+                                l.soldOut,
+                                style: text.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (item.popular && !item.soldOut)
                       PositionedDirectional(
                         top: 8,
                         start: 8,
@@ -337,11 +356,13 @@ class _MenuCard extends StatelessWidget {
                   ),
                   Builder(
                     builder: (buttonContext) => IconButton.filledTonal(
-                      tooltip: l.add,
-                      onPressed: () {
-                        context.read<CartModel>().add(item);
-                        flyToCart(buttonContext, item.emoji);
-                      },
+                      tooltip: item.soldOut ? l.soldOut : l.add,
+                      onPressed: item.soldOut
+                          ? null
+                          : () {
+                              context.read<CartModel>().add(item);
+                              flyToCart(buttonContext, item.emoji);
+                            },
                       style: IconButton.styleFrom(
                         backgroundColor: color.withValues(alpha: 0.14),
                         foregroundColor: color,

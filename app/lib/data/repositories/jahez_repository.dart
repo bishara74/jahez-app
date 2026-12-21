@@ -127,6 +127,12 @@ class JahezRepository extends ChangeNotifier {
 
   Future<ChatReply> askAssistant(List<ChatMessage> messages, String locale) => _service.aiChat(messages, locale);
 
+  /// After staff switch an item on or off.
+  void replaceMenuItem(MenuItem item) {
+    menu = [for (final m in menu) m.id == item.id ? item : m];
+    notifyListeners();
+  }
+
   Brand brand(String id) => brands.firstWhere((b) => b.id == id);
   Branch branch(String id) => branches.firstWhere((b) => b.id == id);
   MenuItem item(String id) => menu.firstWhere((m) => m.id == id);
