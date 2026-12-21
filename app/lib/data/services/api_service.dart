@@ -89,6 +89,7 @@ class ApiService implements JahezService {
     Fulfillment fulfillment = Fulfillment.pickup,
     String? addressId,
     PaymentChoice payment = const PaymentChoice.cash(),
+    String? promoCode,
   }) async => Order.fromJson(
     await _post('/orders', {
       'branchId': branchId,
@@ -97,8 +98,39 @@ class ApiService implements JahezService {
       'items': lines.map((l) => l.toJson()).toList(),
       'redeemPoints': redeemPoints,
       'payment': payment.toJson(),
+      'promoCode': ?promoCode,
     }),
   );
+
+  @override
+  Future<List<PromoOffer>> promoOffers() async => _list(await _get('/promos'), PromoOffer.fromJson);
+
+  @override
+  Future<PromoQuote> checkPromo(String code, double subtotal, int redeemPoints, Fulfillment fulfillment) async =>
+      PromoQuote.fromJson(
+        await _post('/promos/check', {
+          'code': code,
+          'subtotal': subtotal,
+          'redeemPoints': redeemPoints,
+          'fulfillment': fulfillment == Fulfillment.delivery ? 'DELIVERY' : 'PICKUP',
+        }),
+      );
+
+  @override
+  Future<Map<String, ItemRating>> itemRatings() async => {
+    for (final e in (await _get('/ratings') as Map<String, dynamic>).entries)
+      e.key: ItemRating.fromJson(e.value as Map<String, dynamic>),
+  };
+
+  @override
+  Future<void> rate(String orderId, int stars, String? comment) =>
+      _post('/orders/$orderId/rating', {'stars': stars, 'comment': ?comment});
+
+  @override
+  Future<List<InboxNote>> inbox() async => _list(await _get('/notifications'), InboxNote.fromJson);
+
+  @override
+  Future<void> markInboxRead() => _post('/notifications/read');
 
   @override
   Future<Order> confirmPayment(String id) async => Order.fromJson(await _post('/orders/$id/payment'));

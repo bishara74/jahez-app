@@ -107,6 +107,7 @@ class DemoService implements JahezService {
     Fulfillment fulfillment = Fulfillment.pickup,
     String? addressId,
     PaymentChoice payment = const PaymentChoice.cash(),
+    String? promoCode,
   }) async {
     final menuById = {for (final m in await menu()) m.id: m};
     final orderLines = [
@@ -128,8 +129,10 @@ class DemoService implements JahezService {
     final discount = (redeemPoints ~/ 100).toDouble();
     if (discount > subtotal) throw ApiException('Discount is larger than the order');
     if (redeemPoints > _points) throw ApiException('Not enough points');
-    final food = subtotal - discount;
+    var food = subtotal - discount;
     final fee = delivery ? 8.0 : 0.0;
+    final promo = promoCode == null || promoCode.isEmpty ? null : _quote(promoCode, subtotal, food, fulfillment, fee);
+    if (promo != null) food -= promo.foodPart;
     final card = payment.card;
     // Same test cards as the server: ...0002 is declined, ...9995 has no funds.
     if (card != null && (card.last4 == '0002' || card.last4 == '9995')) {
@@ -150,8 +153,10 @@ class DemoService implements JahezService {
       subtotal: subtotal,
       discount: discount,
       deliveryFee: fee,
-      total: food + fee,
+      total: food + fee - (promo == null ? 0 : promo.quote.discount - promo.foodPart),
       pointsEarned: (food * 10).floor(),
+      promoCode: promo?.quote.code,
+      promoDiscount: promo?.quote.discount ?? 0,
       createdAt: DateTime.now(),
       status: OrderStatus.placed,
       paymentMethod: payment.method,
@@ -173,6 +178,244 @@ class DemoService implements JahezService {
     return o.copyWith(status: status, paymentStatus: pay);
   }
 
+  // Promo codes, ratings and the inbox, with the same rules as the server.
+  static const _promos = [
+    (
+      code: 'AHLAN15',
+      en: '15% off your first order',
+      ar: 'خصم 15% على طلبك الأول',
+      percent: 15,
+      amount: 0.0,
+      freeDelivery: false,
+      min: 0.0,
+      first: true,
+      uses: 1,
+    ),
+    (
+      code: 'BEITJALA5',
+      en: '₪5 off orders over ₪40',
+      ar: 'خصم 5 شيكل على الطلبات فوق 40 شيكل',
+      percent: 0,
+      amount: 5.0,
+      freeDelivery: false,
+      min: 40.0,
+      first: false,
+      uses: 3,
+    ),
+    (
+      code: 'FREEDELIVERY',
+      en: 'Free delivery on any order',
+      ar: 'توصيل مجاني لأي طلب',
+      percent: 0,
+      amount: 0.0,
+      freeDelivery: true,
+      min: 0.0,
+      first: false,
+      uses: 2,
+    ),
+  ];
+
+  final Map<String, int> _ratings = {};
+  final Set<String> _read = {};
+  final DateTime _openedAt = DateTime.now();
+
+  ({PromoQuote quote, double foodPart}) _quote(
+    String raw,
+    double subtotal,
+    double food,
+    Fulfillment fulfillment,
+    double fee,
+  ) {
+    final code = raw.trim().toUpperCase();
+    final p = _promos.where((p) => p.code == code).firstOrNull;
+    if (p == null) throw ApiException("That code isn't valid.");
+    if (subtotal < p.min) throw ApiException('$code needs an order of at least ₪${p.min.toStringAsFixed(0)}.');
+    final live = _orders.map(_current).where((o) => o.status != OrderStatus.cancelled);
+    if (p.first && live.isNotEmpty) throw ApiException('$code is for your first order.');
+    if (live.where((o) => o.promoCode == code).length >= p.uses) throw ApiException("You've already used $code.");
+    var feePart = 0.0;
+    if (p.freeDelivery) {
+      if (fulfillment != Fulfillment.delivery) throw ApiException('$code is for delivery orders.');
+      feePart = fee;
+    }
+    final foodPart = ((food * p.percent / 100 + p.amount).clamp(0, food) * 100).roundToDouble() / 100;
+    return (
+      quote: PromoQuote(
+        code: code,
+        discount: foodPart + feePart,
+        foodPart: foodPart,
+        descriptionEn: p.en,
+        descriptionAr: p.ar,
+      ),
+      foodPart: foodPart,
+    );
+  }
+
+  @override
+  Future<List<PromoOffer>> promoOffers() async => [
+    for (final p in _promos) PromoOffer(code: p.code, descriptionEn: p.en, descriptionAr: p.ar),
+  ];
+
+  @override
+  Future<PromoQuote> checkPromo(String code, double subtotal, int redeemPoints, Fulfillment fulfillment) async =>
+      _quote(
+        code,
+        subtotal,
+        subtotal - redeemPoints ~/ 100,
+        fulfillment,
+        fulfillment == Fulfillment.delivery ? 8 : 0,
+      ).quote;
+
+  @override
+  Future<Map<String, ItemRating>> itemRatings() async {
+    final mine = <String, List<int>>{};
+    for (final d in _orders) {
+      final stars = _ratings[d.order.id];
+      if (stars == null) continue;
+      for (final l in d.order.lines) {
+        mine.putIfAbsent(l.menuItemId, () => []).add(stars);
+      }
+    }
+    return {
+      for (final m in await menu())
+        m.id: () {
+          final h = m.id.codeUnits.fold<int>(7, (a, c) => (a * 31 + c) % 1000);
+          final seedCount = 40 + h % 260;
+          final seedAvg = 4.3 + (h % 7) / 10 + (m.popular ? 0.1 : 0);
+          final r = mine[m.id] ?? const [];
+          final avg = (seedAvg * seedCount + r.fold<int>(0, (a, b) => a + b)) / (seedCount + r.length);
+          return ItemRating((avg.clamp(0, 5) * 10).roundToDouble() / 10, seedCount + r.length);
+        }(),
+    };
+  }
+
+  @override
+  Future<void> rate(String orderId, int stars, String? comment) async {
+    final o = _current(_find(orderId));
+    if (o.status != OrderStatus.delivered && o.status != OrderStatus.pickedUp) {
+      throw ApiException('You can rate an order once you have it.');
+    }
+    if (_ratings.containsKey(orderId)) throw ApiException('You already rated this order.');
+    _ratings[orderId] = stars.clamp(1, 5);
+  }
+
+  @override
+  Future<List<InboxNote>> inbox() async {
+    InboxNote note(String id, String kind, DateTime at, String tEn, String tAr, String bEn, String bAr, [String? o]) =>
+        InboxNote(
+          id: id,
+          kind: kind,
+          titleEn: tEn,
+          titleAr: tAr,
+          bodyEn: bEn,
+          bodyAr: bAr,
+          orderId: o,
+          read: _read.contains(id),
+          createdAt: at,
+        );
+    final notes = <InboxNote>[
+      note(
+        'welcome',
+        'offer',
+        _openedAt,
+        'Ahlan Layla!',
+        'أهلًا ليلى!',
+        'Use AHLAN15 for 15% off your first order, or FREEDELIVERY for free delivery.',
+        'استخدم AHLAN15 لخصم 15% على طلبك الأول، أو FREEDELIVERY لتوصيل مجاني.',
+      ),
+    ];
+    for (final d in _orders) {
+      final o = _current(d);
+      final id = o.id;
+      final reached = <OrderStatus>{
+        if (o.status != OrderStatus.placed && o.status != OrderStatus.cancelled) OrderStatus.preparing,
+        if (!o.isDelivery && const [OrderStatus.ready, OrderStatus.pickedUp].contains(o.status)) OrderStatus.ready,
+        if (const [OrderStatus.outForDelivery, OrderStatus.delivered].contains(o.status)) OrderStatus.outForDelivery,
+        if (o.status == OrderStatus.delivered || o.status == OrderStatus.pickedUp) OrderStatus.delivered,
+        if (o.status == OrderStatus.cancelled) OrderStatus.cancelled,
+      };
+      DateTime at(int steps) => d.since.add(step * steps);
+      for (final s in reached) {
+        final key = '$id-${s.name}';
+        notes.add(switch (s) {
+          OrderStatus.preparing => note(
+            key,
+            'order',
+            at(1),
+            'Order $id is being prepared',
+            'طلبك $id قيد التحضير',
+            'The kitchen started on your order.',
+            'بدأ المطبخ بتحضير طلبك.',
+            id,
+          ),
+          OrderStatus.ready => note(
+            key,
+            'order',
+            at(2),
+            'Order $id is ready',
+            'طلبك $id جاهز',
+            'Show this order at the counter to collect it.',
+            'أظهر هذا الطلب عند الكاونتر لاستلامه.',
+            id,
+          ),
+          OrderStatus.outForDelivery => note(
+            key,
+            'order',
+            at(2),
+            'Order $id is on the way',
+            'طلبك $id في الطريق',
+            'Follow your driver live on the map.',
+            'تابع السائق مباشرة على الخريطة.',
+            id,
+          ),
+          OrderStatus.cancelled => note(
+            key,
+            'order',
+            d.since,
+            'Order $id was cancelled',
+            'أُلغي الطلب $id',
+            'Any points or card payment have been returned.',
+            'أُعيدت النقاط أو المبلغ المدفوع بالبطاقة.',
+            id,
+          ),
+          _ => note(
+            key,
+            'order',
+            o.isDelivery ? at(2).add(drive) : DateTime.now(),
+            'Enjoy your order',
+            'بالهنا والشفا',
+            'You earned ${o.pointsEarned} points. Tap to rate it.',
+            'ربحت ${o.pointsEarned} نقطة. اضغط لتقييم الطلب.',
+            id,
+          ),
+        });
+      }
+    }
+    // Stable times for picked-up notes so they don't jump to "now" on every refresh.
+    for (final n in notes) {
+      _seen.putIfAbsent(n.id, () => n.createdAt);
+    }
+    return [
+      for (final n in notes)
+        InboxNote(
+          id: n.id,
+          kind: n.kind,
+          titleEn: n.titleEn,
+          titleAr: n.titleAr,
+          bodyEn: n.bodyEn,
+          bodyAr: n.bodyAr,
+          orderId: n.orderId,
+          read: n.read,
+          createdAt: _seen[n.id]!,
+        ),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  }
+
+  final Map<String, DateTime> _seen = {};
+
+  @override
+  Future<void> markInboxRead() async => _read.addAll((await inbox()).map((n) => n.id));
+
   @override
   Future<Order> confirmPayment(String id) async => _current(_find(id));
 
@@ -182,6 +425,8 @@ class DemoService implements JahezService {
   /// Status follows elapsed time like the server's scheduler. Pickup orders wait at
   /// READY for the customer; delivery orders drive for [drive] and then arrive.
   Order _current(_DemoOrder d) {
+    final rated = _ratings[d.order.id];
+    if (rated != null && d.order.rating != rated) d.order = d.order.copyWith(rating: rated);
     if (d.manual != null) return _paid(d.order, d.manual!);
     final elapsed = DateTime.now().difference(d.since);
     final OrderStatus status;
@@ -307,7 +552,7 @@ class DemoService implements JahezService {
 
 class _DemoOrder {
   _DemoOrder(this.order, this.since);
-  final Order order;
+  Order order;
   final DateTime since;
   OrderStatus? manual;
   bool credited = false;

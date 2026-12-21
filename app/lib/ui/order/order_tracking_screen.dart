@@ -13,6 +13,7 @@ import '../core/live_refresh.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import 'delivery_map.dart';
+import 'rate_order.dart';
 
 String statusLabel(AppLocalizations l, OrderStatus s) => switch (s) {
   OrderStatus.placed => l.statusPLACED,
@@ -245,6 +246,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> with LiveRefr
         ),
       if (order.discount > 0) _MoneyRow(label: l.discount, value: -order.discount),
       if (order.deliveryFee > 0) _MoneyRow(label: l.deliveryFee, value: order.deliveryFee),
+      if (order.promoDiscount > 0) _MoneyRow(label: l.promoLine(order.promoCode ?? ''), value: -order.promoDiscount),
       const Divider(height: 24, color: Jz.line),
       Row(
         children: [
@@ -276,6 +278,10 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> with LiveRefr
         ),
       ],
       const SizedBox(height: 28),
+      if (order.status == OrderStatus.delivered || order.status == OrderStatus.pickedUp) ...[
+        RateOrderCard(order: order),
+        const SizedBox(height: 16),
+      ],
       if (order.status == OrderStatus.ready && !order.isDelivery)
         FilledButton.icon(
           onPressed: _busy ? null : () => _act(() => repo.pickUp(order.id), celebrate: true),

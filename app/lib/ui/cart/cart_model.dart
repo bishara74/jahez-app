@@ -74,10 +74,24 @@ class CartModel extends ChangeNotifier {
   double get subtotal => _lines.fold(0, (s, l) => s + l.total);
   double get discount => (redeemPoints ~/ 100).toDouble();
   double get deliveryFee => fulfillment == Fulfillment.delivery ? deliveryFeeAmount : 0;
-  double get total => subtotal - discount + deliveryFee;
+  double get total => subtotal - discount + deliveryFee - promoDiscount;
 
   /// Points are earned on food only, not on the delivery fee (same rule as the server).
-  int get pointsToEarn => ((subtotal - discount) * 10).floor();
+  int get pointsToEarn => ((subtotal - discount - (promo?.foodPart ?? 0)) * 10).floor();
+
+  /// The code the customer typed, and its quote for the bag as it is now (null while it is being checked).
+  String? promoCode;
+  PromoQuote? promo;
+  double get promoDiscount => promo?.discount ?? 0;
+
+  /// What a quote depends on; when this changes the code is checked again.
+  String get promoBasis => '$subtotal|$redeemPoints|${fulfillment.name}';
+
+  void setPromo(String? code, PromoQuote? quote) {
+    promoCode = code;
+    promo = quote;
+    notifyListeners();
+  }
 
   void setFulfillment(Fulfillment value) {
     fulfillment = value;
@@ -138,6 +152,8 @@ class CartModel extends ChangeNotifier {
   void clear() {
     _lines.clear();
     redeemPoints = 0;
+    promoCode = null;
+    promo = null;
     notifyListeners();
   }
 }

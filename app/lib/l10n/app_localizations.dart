@@ -1336,6 +1336,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cash {amount}'**
   String cashBadge(String amount);
+
+  /// No description provided for @promoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a promo code'**
+  String get promoAdd;
+
+  /// No description provided for @promoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code'**
+  String get promoTitle;
+
+  /// No description provided for @promoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a code'**
+  String get promoHint;
+
+  /// No description provided for @promoApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get promoApply;
+
+  /// No description provided for @promoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove code'**
+  String get promoRemove;
+
+  /// No description provided for @promoLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo {code}'**
+  String promoLine(String code);
+
+  /// No description provided for @rateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How was it?'**
+  String get rateTitle;
+
+  /// No description provided for @rateStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 star} other{{count} stars}}'**
+  String rateStars(int count);
+
+  /// No description provided for @rateNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything the kitchen should know? (optional)'**
+  String get rateNoteHint;
+
+  /// No description provided for @rateSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send rating'**
+  String get rateSend;
+
+  /// No description provided for @ratedThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for rating this order.'**
+  String get ratedThanks;
+
+  /// No description provided for @ratingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated {average} from {count} reviews'**
+  String ratingLabel(String average, int count);
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search dishes and drinks'**
+  String get searchHint;
+
+  /// No description provided for @searchCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dish} other{{count} dishes}}'**
+  String searchCount(int count);
+
+  /// No description provided for @searchNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches that.'**
+  String get searchNone;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and filters'**
+  String get searchClear;
+
+  /// No description provided for @filterVegetarian.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetarian'**
+  String get filterVegetarian;
+
+  /// No description provided for @filterUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Under {price}'**
+  String filterUnder(String price);
+
+  /// No description provided for @filterTopRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Top rated'**
+  String get filterTopRated;
+
+  /// No description provided for @inboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get inboxTitle;
+
+  /// No description provided for @inboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Order updates and offers will show up here.'**
+  String get inboxEmpty;
+
+  /// No description provided for @inboxUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Notifications} =1{Notifications, 1 unread} other{Notifications, {count} unread}}'**
+  String inboxUnread(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

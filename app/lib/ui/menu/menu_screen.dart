@@ -12,6 +12,7 @@ import '../auth/account_screen.dart';
 import '../core/app_settings.dart';
 import '../core/cart_button.dart';
 import '../core/fly_to_cart.dart';
+import '../core/inbox_button.dart';
 import '../core/loyalty_card.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
@@ -30,6 +31,36 @@ class MenuScreen extends StatefulWidget {
 class _MenuScreenState extends State<MenuScreen> {
   String? _brandId;
   String? _category;
+  final _search = TextEditingController();
+  String _query = '';
+  final Set<_Filter> _filters = {};
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  bool _matches(MenuItem m, Map<String, ItemRating> ratings) {
+    for (final f in _filters) {
+      final ok = switch (f) {
+        _Filter.vegetarian => m.tags.contains('vegetarian') || m.tags.contains('vegan'),
+        _Filter.under15 => m.price <= 15,
+        _Filter.topRated => (ratings[m.id]?.average ?? 0) >= 4.6,
+      };
+      if (!ok) return false;
+    }
+    if (_query.isEmpty) return true;
+    final q = _query.toLowerCase();
+    return [
+      m.nameEn,
+      m.nameAr,
+      m.descriptionEn,
+      m.descriptionAr,
+      m.category,
+      ...m.tags,
+    ].any((t) => t.toLowerCase().contains(q));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,8 +70,16 @@ class _MenuScreenState extends State<MenuScreen> {
     final brand = repo.brand(brandId);
     final brandItems = repo.menu.where((m) => m.brandId == brandId).toList();
     final categories = brandItems.map((m) => m.category).toSet().toList();
-    final items = _category == null ? brandItems : brandItems.where((m) => m.category == _category).toList();
+    final searching = _query.isNotEmpty;
+    // A search looks across all three brands; filters narrow whatever is showing.
+    final pool = searching
+        ? repo.menu
+        : _category == null
+        ? brandItems
+        : brandItems.where((m) => m.category == _category).toList();
+    final items = pool.where((m) => _matches(m, repo.ratings)).toList();
     final brandColor = Jz.brandColor(brand.color);
+    Color colorOf(MenuItem m) => Jz.brandColor(repo.brand(m.brandId).color);
     final user = context.watch<AuthSession>().user;
     void openAccount() => Navigator.of(context).push(AccountScreen.route());
 
@@ -65,19 +104,28 @@ class _MenuScreenState extends State<MenuScreen> {
                 children: [
                   Text(
                     l.greeting(repo.loyalty!.customerName.trim().split(' ').first),
-                    style: Jz.display(wide ? 36 : 28),
+                    style: Jz.display(wide ? 36 : 26),
                   ),
                   const SizedBox(height: 2),
                   Text(l.greetingSub, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Jz.muted)),
                 ],
               ),
             ),
-            TextButton(
-              onPressed: context.read<AppSettings>().toggleLanguage,
-              style: TextButton.styleFrom(foregroundColor: Jz.ink, minimumSize: const Size(48, 48)),
-              child: Text(l.switchLanguage, style: const TextStyle(fontWeight: FontWeight.w600)),
-            ),
+            if (wide)
+              TextButton(
+                onPressed: context.read<AppSettings>().toggleLanguage,
+                style: TextButton.styleFrom(foregroundColor: Jz.ink, minimumSize: const Size(48, 48)),
+                child: Text(l.switchLanguage, style: const TextStyle(fontWeight: FontWeight.w600)),
+              )
+            else
+              IconButton(
+                onPressed: context.read<AppSettings>().toggleLanguage,
+                tooltip: l.switchLanguage,
+                icon: const Icon(Icons.translate, color: Jz.ink),
+              ),
             const SizedBox(width: 4),
+            const InboxButton(),
+            const SizedBox(width: 8),
             CartButton(onPressed: widget.onOpenCart),
             if (wide && user != null) ...[
               const SizedBox(width: 10),
@@ -129,29 +177,83 @@ class _MenuScreenState extends State<MenuScreen> {
                 ),
               ),
             ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(pad + gutter, 16, pad + gutter, 0),
+              sliver: SliverToBoxAdapter(
+                child: _MenuSearch(controller: _search, onChanged: (v) => setState(() => _query = v.trim())),
+              ),
+            ),
             SliverToBoxAdapter(
               child: SizedBox(
-                height: 64,
+                height: 60,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.fromLTRB(pad + gutter, 14, pad + gutter, 8),
+                  padding: EdgeInsets.fromLTRB(pad + gutter, 12, pad + gutter, 6),
                   children: [
-                    for (final cat in [null, ...categories])
+                    if (!searching) ...[
+                      for (final cat in [null, ...categories])
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: ChoiceChip(
+                            label: Text(cat == null ? l.all : _categoryLabel(context, cat)),
+                            selected: _category == cat,
+                            onSelected: (_) => setState(() => _category = cat),
+                            selectedColor: brandColor.withValues(alpha: 0.16),
+                            side: BorderSide(color: _category == cat ? brandColor : Jz.line),
+                            showCheckmark: false,
+                          ),
+                        ),
+                      const Padding(
+                        padding: EdgeInsetsDirectional.only(end: 8),
+                        child: VerticalDivider(width: 1, indent: 8, endIndent: 8, color: Jz.line),
+                      ),
+                    ],
+                    for (final f in _Filter.values)
                       Padding(
                         padding: const EdgeInsetsDirectional.only(end: 8),
-                        child: ChoiceChip(
-                          label: Text(cat == null ? l.all : _categoryLabel(context, cat)),
-                          selected: _category == cat,
-                          onSelected: (_) => setState(() => _category = cat),
-                          selectedColor: brandColor.withValues(alpha: 0.16),
-                          side: BorderSide(color: _category == cat ? brandColor : Jz.line),
-                          showCheckmark: false,
+                        child: FilterChip(
+                          label: Text(switch (f) {
+                            _Filter.vegetarian => l.filterVegetarian,
+                            _Filter.under15 => l.filterUnder(shekels(15)),
+                            _Filter.topRated => l.filterTopRated,
+                          }),
+                          selected: _filters.contains(f),
+                          onSelected: (on) => setState(() => on ? _filters.add(f) : _filters.remove(f)),
+                          selectedColor: Jz.ink.withValues(alpha: 0.10),
+                          checkmarkColor: Jz.ink,
+                          side: BorderSide(color: _filters.contains(f) ? Jz.ink : Jz.line),
                         ),
                       ),
                   ],
                 ),
               ),
             ),
+            if (searching || _filters.isNotEmpty)
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(pad + gutter, 6, pad + gutter, 4),
+                sliver: SliverToBoxAdapter(
+                  child: Text(
+                    items.isEmpty ? l.searchNone : l.searchCount(items.length),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Jz.muted),
+                  ),
+                ),
+              ),
+            if (items.isEmpty)
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(pad + gutter, 24, pad + gutter, 120),
+                sliver: SliverToBoxAdapter(
+                  child: Center(
+                    child: TextButton(
+                      onPressed: () => setState(() {
+                        _search.clear();
+                        _query = '';
+                        _filters.clear();
+                      }),
+                      child: Text(l.searchClear),
+                    ),
+                  ),
+                ),
+              ),
             SliverPadding(
               padding: EdgeInsets.fromLTRB(pad + gutter, 8, pad + gutter, 120),
               sliver: SliverGrid.builder(
@@ -162,12 +264,60 @@ class _MenuScreenState extends State<MenuScreen> {
                   mainAxisExtent: 292,
                 ),
                 itemCount: items.length,
-                itemBuilder: (context, i) => _MenuCard(item: items[i], color: brandColor),
+                itemBuilder: (context, i) =>
+                    _MenuCard(item: items[i], color: searching ? colorOf(items[i]) : brandColor),
               ),
             ),
           ],
         );
       },
+    );
+  }
+}
+
+enum _Filter { vegetarian, under15, topRated }
+
+class _MenuSearch extends StatelessWidget {
+  const _MenuSearch({required this.controller, required this.onChanged});
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return TextField(
+      controller: controller,
+      onChanged: onChanged,
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        hintText: l.searchHint,
+        isDense: true,
+        filled: true,
+        fillColor: Jz.surface,
+        prefixIcon: const Icon(Icons.search, color: Jz.muted),
+        suffixIcon: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => controller.text.isEmpty
+              ? const SizedBox.shrink()
+              : IconButton(
+                  tooltip: l.searchClear,
+                  icon: const Icon(Icons.close, size: 18),
+                  onPressed: () {
+                    controller.clear();
+                    onChanged('');
+                  },
+                ),
+        ),
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Jz.radiusSm),
+          borderSide: const BorderSide(color: Jz.line),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Jz.radiusSm),
+          borderSide: const BorderSide(color: Jz.line),
+        ),
+      ),
     );
   }
 }
@@ -313,6 +463,7 @@ class _MenuCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final rating = context.select<JahezRepository, ItemRating?>((r) => r.ratings[item.id]);
     return Material(
       color: Jz.surface,
       shape: RoundedRectangleBorder(
@@ -370,6 +521,34 @@ class _MenuCard extends StatelessWidget {
                         child: Text(
                           l.popular,
                           style: text.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  if (rating != null && !item.soldOut)
+                    PositionedDirectional(
+                      bottom: 10,
+                      start: 10,
+                      child: Semantics(
+                        label: l.ratingLabel(rating.average.toStringAsFixed(1), rating.count),
+                        excludeSemantics: true,
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
+                          decoration: BoxDecoration(
+                            color: Jz.ink.withValues(alpha: 0.78),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.star_rounded, size: 14, color: Jz.saffron),
+                              const SizedBox(width: 3),
+                              Text(
+                                rating.average.toStringAsFixed(1),
+                                style: text.labelSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                              ),
+                              Text(' (${rating.count})', style: text.labelSmall?.copyWith(color: Colors.white70)),
+                            ],
+                          ),
                         ),
                       ),
                     ),

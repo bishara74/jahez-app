@@ -43,6 +43,7 @@ class JahezRepository extends ChangeNotifier {
     loyalty = null;
     orders = const [];
     picks = null;
+    inbox = const [];
     notifyListeners();
   }
 
@@ -65,6 +66,11 @@ class JahezRepository extends ChangeNotifier {
   List<Order> orders = const [];
   AiStatus ai = const AiStatus(enabled: false);
   Picks? picks;
+  Map<String, ItemRating> ratings = const {};
+  List<PromoOffer> offers = const [];
+  List<InboxNote> inbox = const [];
+
+  int get unread => inbox.where((n) => !n.read).length;
 
   Future<void> load() async {
     state = LoadState.loading;
@@ -114,6 +120,54 @@ class JahezRepository extends ChangeNotifier {
       ai = const AiStatus(enabled: false);
     }
     _loadPicks(s);
+    _loadExtras(s);
+  }
+
+  /// Ratings, offers and the inbox are nice to have; the menu works without them.
+  Future<void> _loadExtras(JahezService s) async {
+    try {
+      final r = await Future.wait([s.itemRatings(), s.promoOffers(), s.inbox()]);
+      ratings = r[0] as Map<String, ItemRating>;
+      offers = r[1] as List<PromoOffer>;
+      inbox = r[2] as List<InboxNote>;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Ratings, offers or inbox unavailable: $e');
+    }
+  }
+
+  Future<void> refreshInbox() async {
+    try {
+      inbox = await _service.inbox();
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Inbox unavailable: $e');
+    }
+  }
+
+  Future<void> markInboxRead() async {
+    if (unread == 0) return;
+    inbox = [for (final n in inbox) n.markRead()];
+    notifyListeners();
+    try {
+      await _service.markInboxRead();
+    } catch (e) {
+      debugPrint('Could not mark the inbox read: $e');
+    }
+  }
+
+  Future<PromoQuote> checkPromo(String code, double subtotal, int redeemPoints, Fulfillment fulfillment) =>
+      _service.checkPromo(code, subtotal, redeemPoints, fulfillment);
+
+  Future<void> rate(Order order, int stars, String? comment) async {
+    await _service.rate(order.id, stars, comment);
+    final i = orders.indexWhere((o) => o.id == order.id);
+    if (i >= 0) orders = [...orders]..[i] = orders[i].copyWith(rating: stars);
+    notifyListeners();
+    try {
+      ratings = await _service.itemRatings();
+      notifyListeners();
+    } catch (_) {}
   }
 
   Future<void> _loadPicks(JahezService s) async {
@@ -157,6 +211,7 @@ class JahezRepository extends ChangeNotifier {
     Fulfillment fulfillment = Fulfillment.pickup,
     String? addressId,
     PaymentChoice payment = const PaymentChoice.cash(),
+    String? promoCode,
   }) async {
     final order = await _service.placeOrder(
       customerId,
@@ -166,6 +221,7 @@ class JahezRepository extends ChangeNotifier {
       fulfillment: fulfillment,
       addressId: addressId,
       payment: payment,
+      promoCode: promoCode,
     );
     orders = [order, ...orders.where((o) => o.id != order.id)];
     if (redeemPoints > 0) loyalty = await _service.loyalty(customerId);
@@ -215,8 +271,16 @@ class JahezRepository extends ChangeNotifier {
 
   void _replace(Order order) {
     final i = orders.indexWhere((o) => o.id == order.id);
-    if (i >= 0 && orders[i].status == order.status && orders[i].paymentStatus == order.paymentStatus) return;
+    if (i >= 0 &&
+        orders[i].status == order.status &&
+        orders[i].paymentStatus == order.paymentStatus &&
+        orders[i].rating == order.rating) {
+      return;
+    }
+    final statusChanged = i < 0 || orders[i].status != order.status;
     orders = i < 0 ? [order, ...orders] : ([...orders]..[i] = order);
     notifyListeners();
+    // A new status usually means a new note in the inbox.
+    if (statusChanged) refreshInbox();
   }
 }

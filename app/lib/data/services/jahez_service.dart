@@ -18,6 +18,7 @@ abstract interface class JahezService {
     Fulfillment fulfillment = Fulfillment.pickup,
     String? addressId,
     PaymentChoice payment = const PaymentChoice.cash(),
+    String? promoCode,
   });
   Future<DeliveryTracking> delivery(String orderId);
   Future<Order> order(String id);
@@ -27,6 +28,22 @@ abstract interface class JahezService {
 
   /// Asks the server whether a card payment finished on the provider's page.
   Future<Order> confirmPayment(String id);
+
+  /// Codes the shop is advertising.
+  Future<List<PromoOffer>> promoOffers();
+
+  /// Checks [code] against a bag worth [subtotal]; throws [ApiException] with the reason when it doesn't apply.
+  Future<PromoQuote> checkPromo(String code, double subtotal, int redeemPoints, Fulfillment fulfillment);
+
+  /// Average stars per dish id.
+  Future<Map<String, ItemRating>> itemRatings();
+
+  /// Rates a finished order, once.
+  Future<void> rate(String orderId, int stars, String? comment);
+
+  /// The customer's inbox, newest first.
+  Future<List<InboxNote>> inbox();
+  Future<void> markInboxRead();
 
   /// Whether the server has an AI model configured.
   Future<AiStatus> aiStatus();

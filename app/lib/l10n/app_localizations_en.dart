@@ -697,4 +697,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String cashBadge(String amount) {
     return 'Cash $amount';
   }
+
+  @override
+  String get promoAdd => 'Add a promo code';
+
+  @override
+  String get promoTitle => 'Promo code';
+
+  @override
+  String get promoHint => 'Enter a code';
+
+  @override
+  String get promoApply => 'Apply';
+
+  @override
+  String get promoRemove => 'Remove code';
+
+  @override
+  String promoLine(String code) {
+    return 'Promo $code';
+  }
+
+  @override
+  String get rateTitle => 'How was it?';
+
+  @override
+  String rateStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count stars', one: '1 star');
+    return '$_temp0';
+  }
+
+  @override
+  String get rateNoteHint => 'Anything the kitchen should know? (optional)';
+
+  @override
+  String get rateSend => 'Send rating';
+
+  @override
+  String get ratedThanks => 'Thanks for rating this order.';
+
+  @override
+  String ratingLabel(String average, int count) {
+    return 'Rated $average from $count reviews';
+  }
+
+  @override
+  String get searchHint => 'Search dishes and drinks';
+
+  @override
+  String searchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count dishes', one: '1 dish');
+    return '$_temp0';
+  }
+
+  @override
+  String get searchNone => 'Nothing matches that.';
+
+  @override
+  String get searchClear => 'Clear search and filters';
+
+  @override
+  String get filterVegetarian => 'Vegetarian';
+
+  @override
+  String filterUnder(String price) {
+    return 'Under $price';
+  }
+
+  @override
+  String get filterTopRated => 'Top rated';
+
+  @override
+  String get inboxTitle => 'Notifications';
+
+  @override
+  String get inboxEmpty => 'Order updates and offers will show up here.';
+
+  @override
+  String inboxUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notifications, $count unread',
+      one: 'Notifications, 1 unread',
+      zero: 'Notifications',
+    );
+    return '$_temp0';
+  }
 }

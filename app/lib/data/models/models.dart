@@ -260,9 +260,19 @@ class Order {
     this.cardBrand,
     this.cardLast4,
     this.paymentUrl,
+    this.promoCode,
+    this.promoDiscount = 0,
+    this.rating,
   });
 
   final String id, branchId;
+
+  /// A promo code applied when placing, and how much it took off (food and delivery together).
+  final String? promoCode;
+  final double promoDiscount;
+
+  /// The customer's stars for this order, once rated.
+  final int? rating;
   final PaymentMethod paymentMethod;
   final PaymentStatus paymentStatus;
   final String? cardBrand, cardLast4;
@@ -308,9 +318,12 @@ class Order {
     cardBrand: j['cardBrand'] as String?,
     cardLast4: j['cardLast4'] as String?,
     paymentUrl: j['paymentUrl'] as String?,
+    promoCode: j['promoCode'] as String?,
+    promoDiscount: _num(j['promoDiscount'] ?? 0),
+    rating: (j['rating'] as num?)?.toInt(),
   );
 
-  Order copyWith({OrderStatus? status, PaymentStatus? paymentStatus}) => Order(
+  Order copyWith({OrderStatus? status, PaymentStatus? paymentStatus, int? rating}) => Order(
     id: id,
     branchId: branchId,
     fulfillment: fulfillment,
@@ -328,6 +341,97 @@ class Order {
     paymentStatus: paymentStatus ?? this.paymentStatus,
     cardBrand: cardBrand,
     cardLast4: cardLast4,
+    promoCode: promoCode,
+    promoDiscount: promoDiscount,
+    rating: rating ?? this.rating,
+  );
+}
+
+/// A promo code checked against the current bag.
+class PromoQuote {
+  const PromoQuote({
+    required this.code,
+    required this.discount,
+    required this.descriptionEn,
+    required this.descriptionAr,
+    this.foodPart = 0,
+  });
+
+  final String code, descriptionEn, descriptionAr;
+
+  /// Everything taken off, and the part of it that came off the food (points are earned on food).
+  final double discount, foodPart;
+
+  factory PromoQuote.fromJson(Map<String, dynamic> j) => PromoQuote(
+    code: j['code'],
+    discount: _num(j['discount']),
+    foodPart: _num(j['foodPart'] ?? 0),
+    descriptionEn: j['descriptionEn'] ?? '',
+    descriptionAr: j['descriptionAr'] ?? '',
+  );
+}
+
+/// A code the shop is advertising.
+class PromoOffer {
+  const PromoOffer({required this.code, required this.descriptionEn, required this.descriptionAr});
+
+  final String code, descriptionEn, descriptionAr;
+
+  factory PromoOffer.fromJson(Map<String, dynamic> j) =>
+      PromoOffer(code: j['code'], descriptionEn: j['descriptionEn'] ?? '', descriptionAr: j['descriptionAr'] ?? '');
+}
+
+/// Average stars for a dish.
+class ItemRating {
+  const ItemRating(this.average, this.count);
+
+  final double average;
+  final int count;
+
+  factory ItemRating.fromJson(Map<String, dynamic> j) => ItemRating(_num(j['average']), (j['count'] as num).toInt());
+}
+
+/// A message in the customer's inbox.
+class InboxNote {
+  const InboxNote({
+    required this.id,
+    required this.kind,
+    required this.titleEn,
+    required this.titleAr,
+    required this.bodyEn,
+    required this.bodyAr,
+    required this.orderId,
+    required this.read,
+    required this.createdAt,
+  });
+
+  final String id, kind, titleEn, titleAr, bodyEn, bodyAr;
+  final String? orderId;
+  final bool read;
+  final DateTime createdAt;
+
+  factory InboxNote.fromJson(Map<String, dynamic> j) => InboxNote(
+    id: j['id'],
+    kind: j['kind'] ?? 'order',
+    titleEn: j['titleEn'] ?? '',
+    titleAr: j['titleAr'] ?? '',
+    bodyEn: j['bodyEn'] ?? '',
+    bodyAr: j['bodyAr'] ?? '',
+    orderId: j['orderId'] as String?,
+    read: j['read'] == true,
+    createdAt: DateTime.parse(j['createdAt']),
+  );
+
+  InboxNote markRead() => InboxNote(
+    id: id,
+    kind: kind,
+    titleEn: titleEn,
+    titleAr: titleAr,
+    bodyEn: bodyEn,
+    bodyAr: bodyAr,
+    orderId: orderId,
+    read: true,
+    createdAt: createdAt,
   );
 }
 

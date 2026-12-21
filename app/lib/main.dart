@@ -41,6 +41,7 @@ Future<void> main() async {
     pending?.cancel();
     pending = Timer(const Duration(milliseconds: 300), () {
       repo.refreshOrders().catchError((_) {});
+      repo.refreshInbox();
       if (e.data['status'] == 'DELIVERED' || e.data['status'] == 'CANCELLED') repo.refreshLoyalty().catchError((_) {});
     });
   });

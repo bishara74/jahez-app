@@ -13,6 +13,7 @@ import '../core/widgets.dart';
 import '../order/order_tracking_screen.dart';
 import 'card_sheet.dart';
 import 'cart_model.dart';
+import 'promo_field.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -43,6 +44,7 @@ class _CartScreenState extends State<CartScreen> {
         fulfillment: cart.fulfillment,
         addressId: delivery ? addressId : null,
         payment: cart.payment,
+        promoCode: cart.promo?.code,
       );
       cart.clear();
       final payUrl = order.paymentUrl;
@@ -164,9 +166,13 @@ class _CartScreenState extends State<CartScreen> {
                       Text(l.usePointsHint(balance), style: text.bodySmall?.copyWith(color: Jz.muted)),
                       const SizedBox(height: 20),
                     ],
+                    PromoField(cart: cart),
+                    const SizedBox(height: 16),
                     _SummaryRow(label: l.subtotal, value: cart.subtotal),
                     if (cart.discount > 0) _SummaryRow(label: l.discount, value: -cart.discount),
                     if (cart.deliveryFee > 0) _SummaryRow(label: l.deliveryFee, value: cart.deliveryFee),
+                    if (cart.promo != null)
+                      _SummaryRow(label: l.promoLine(cart.promo!.code), value: -cart.promoDiscount),
                     const Divider(height: 24, color: Jz.line),
                     _SummaryRow(label: l.total, value: cart.total, strong: true),
                     const SizedBox(height: 12),

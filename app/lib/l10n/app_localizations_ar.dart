@@ -711,4 +711,105 @@ class AppLocalizationsAr extends AppLocalizations {
   String cashBadge(String amount) {
     return 'نقدًا $amount';
   }
+
+  @override
+  String get promoAdd => 'أضف رمز خصم';
+
+  @override
+  String get promoTitle => 'رمز الخصم';
+
+  @override
+  String get promoHint => 'أدخل الرمز';
+
+  @override
+  String get promoApply => 'تطبيق';
+
+  @override
+  String get promoRemove => 'إزالة الرمز';
+
+  @override
+  String promoLine(String code) {
+    return 'خصم $code';
+  }
+
+  @override
+  String get rateTitle => 'كيف كان طلبك؟';
+
+  @override
+  String rateStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نجمة',
+      few: '$count نجوم',
+      two: 'نجمتان',
+      one: 'نجمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rateNoteHint => 'أي ملاحظة للمطبخ؟ (اختياري)';
+
+  @override
+  String get rateSend => 'أرسل التقييم';
+
+  @override
+  String get ratedThanks => 'شكرًا لتقييمك هذا الطلب.';
+
+  @override
+  String ratingLabel(String average, int count) {
+    return 'التقييم $average من $count مراجعة';
+  }
+
+  @override
+  String get searchHint => 'ابحث عن طبق أو مشروب';
+
+  @override
+  String searchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طبقًا',
+      few: '$count أطباق',
+      two: 'طبقان',
+      one: 'طبق واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchNone => 'لا شيء يطابق بحثك.';
+
+  @override
+  String get searchClear => 'امسح البحث والفلاتر';
+
+  @override
+  String get filterVegetarian => 'نباتي';
+
+  @override
+  String filterUnder(String price) {
+    return 'أقل من $price';
+  }
+
+  @override
+  String get filterTopRated => 'الأعلى تقييمًا';
+
+  @override
+  String get inboxTitle => 'الإشعارات';
+
+  @override
+  String get inboxEmpty => 'ستظهر هنا تحديثات طلباتك والعروض.';
+
+  @override
+  String inboxUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الإشعارات، $count غير مقروءة',
+      one: 'الإشعارات، واحد غير مقروء',
+      zero: 'الإشعارات',
+    );
+    return '$_temp0';
+  }
 }
