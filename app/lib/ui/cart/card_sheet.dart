@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/models/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/tokens.dart';
+import '../core/widgets.dart';
 
 /// Card brand from the first digits, as printed on the card.
 String cardBrand(String digits) {
@@ -29,14 +30,7 @@ bool luhnValid(String digits) {
 }
 
 /// Opens the card form and returns the saved card, or null if dismissed.
-Future<SavedCard?> showCardSheet(BuildContext context) => showModalBottomSheet<SavedCard>(
-  context: context,
-  isScrollControlled: true,
-  backgroundColor: Jz.limestone,
-  showDragHandle: true,
-  constraints: const BoxConstraints(maxWidth: 560),
-  builder: (_) => const _CardSheet(),
-);
+Future<SavedCard?> showCardSheet(BuildContext context) => showPanel<SavedCard>(context, const _CardSheet());
 
 class _CardSheet extends StatefulWidget {
   const _CardSheet();
@@ -98,7 +92,7 @@ class _CardSheetState extends State<_CardSheet> {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final brand = cardBrand(_digits);
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
       child: Form(
         key: _form,
@@ -217,7 +211,7 @@ class _BrandMark extends StatelessWidget {
     decoration: BoxDecoration(color: Jz.ink, borderRadius: BorderRadius.circular(6)),
     child: Text(
       brandLabel(brand).toUpperCase(),
-      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.8),
+      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.8),
     ),
   );
 }

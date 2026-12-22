@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/auth/auth_session.dart';
 import '../../data/repositories/jahez_repository.dart';
-import '../core/jahez_mark.dart';
+import '../core/widgets.dart';
 import '../driver/driver_screen.dart';
 import '../manager/manager_shell.dart';
 import '../shell.dart';
@@ -20,7 +20,7 @@ class AuthGate extends StatelessWidget {
     final session = context.watch<AuthSession>();
     final Widget child = switch (session.status) {
       _ when session.resetToken != null => ResetPasswordScreen(token: session.resetToken!),
-      AuthStatus.starting => const Scaffold(body: Center(child: JahezMark(size: 64))),
+      AuthStatus.starting => const Starting(),
       AuthStatus.signedOut => const WelcomeScreen(),
       AuthStatus.signedIn when session.user?.isManager == true => const _WhenLoaded(child: ManagerShell()),
       AuthStatus.signedIn when session.user?.isStaff == true => const _WhenLoaded(child: StaffScreen()),
@@ -39,6 +39,6 @@ class _WhenLoaded extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<JahezRepository>().state;
-    return state == LoadState.ready ? child : const Scaffold(body: Center(child: CircularProgressIndicator()));
+    return state == LoadState.ready ? child : const Starting();
   }
 }

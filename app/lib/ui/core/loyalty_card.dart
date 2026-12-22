@@ -15,28 +15,37 @@ String tierLabel(AppLocalizations l, String tier) => switch (tier) {
 /// The app's signature element: a dark olive card with the points balance,
 /// tier progress "sewn" in saffron stitches and a tatreez border.
 class LoyaltyCard extends StatelessWidget {
-  const LoyaltyCard({super.key, required this.account, this.onTap, this.large = false});
+  const LoyaltyCard({super.key, required this.account, this.onTap, this.large = false, this.compact = false});
 
   final LoyaltyAccount account;
   final VoidCallback? onTap;
   final bool large;
+
+  /// The menu's version: the same card, short enough that the food starts on the first screen.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final next = account.nextTier;
+    final goal = Text(
+      next == null ? l.topTier : l.toNextTier(account.pointsToNextTier, tierLabel(l, next)),
+      style: text.bodyMedium?.copyWith(color: Colors.white70),
+    );
     return Material(
       color: Jz.ink,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Jz.radiusLg)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(compact ? Jz.radiusMd : Jz.radiusLg)),
       child: InkWell(
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(24, large ? 28 : 22, 24, 18),
+              padding: compact
+                  ? const EdgeInsets.fromLTRB(20, 14, 20, 14)
+                  : EdgeInsets.fromLTRB(24, large ? 28 : 22, 24, 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -60,38 +69,45 @@ class LoyaltyCard extends StatelessWidget {
                       if (onTap != null) const Icon(Icons.chevron_right, color: Colors.white54),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: compact ? 4 : 10),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       CountUp(
                         value: account.points,
-                        style: Jz.display(large ? 64 : 48, color: Colors.white),
+                        style: Jz.display(large ? 64 : (compact ? 34 : 48), color: Colors.white),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       Text(l.points, style: text.titleMedium?.copyWith(color: Colors.white70)),
+                      if (compact) ...[
+                        const SizedBox(width: 12),
+                        Expanded(
+                          // Shrinks a little on narrow phones rather than losing its last word.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: goal,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: compact ? 8 : 14),
                   StitchProgress(
                     progress: account.tierProgress,
-                    size: large ? 16 : 13,
+                    size: large ? 16 : 12,
                     color: Jz.saffron,
                     trackColor: Colors.white.withValues(alpha: 0.16),
                   ),
-                  const SizedBox(height: 10),
-                  Text(
-                    next == null ? l.topTier : l.toNextTier(account.pointsToNextTier, tierLabel(l, next)),
-                    style: text.bodyMedium?.copyWith(color: Colors.white70),
-                  ),
+                  if (!compact) ...[const SizedBox(height: 10), goal],
                 ],
               ),
             ),
             Container(
               color: Jz.inkSoft,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: TatreezBand(height: large ? 30 : 22, color: Jz.pomegranate, accent: Jz.saffron),
+              padding: EdgeInsets.symmetric(vertical: compact ? 5 : 8),
+              child: TatreezBand(height: large ? 30 : (compact ? 18 : 22), color: Jz.pomegranate, accent: Jz.saffron),
             ),
           ],
         ),

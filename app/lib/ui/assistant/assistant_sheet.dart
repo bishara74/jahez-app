@@ -199,21 +199,7 @@ class _AssistantPanelState extends State<AssistantPanel> {
                     textInputAction: TextInputAction.send,
                     onSubmitted: _send,
                     maxLength: 300,
-                    decoration: InputDecoration(
-                      hintText: l.askHint,
-                      counterText: '',
-                      filled: true,
-                      fillColor: Jz.surface,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(Jz.radiusMd),
-                        borderSide: const BorderSide(color: Jz.line),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(Jz.radiusMd),
-                        borderSide: const BorderSide(color: Jz.line),
-                      ),
-                    ),
+                    decoration: InputDecoration(hintText: l.askHint, counterText: ''),
                   ),
                 ),
                 const SizedBox(width: 8),

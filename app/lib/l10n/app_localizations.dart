@@ -203,6 +203,24 @@ abstract class AppLocalizations {
   /// **'Quantity'**
   String get quantity;
 
+  /// No description provided for @increase.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get increase;
+
+  /// No description provided for @decrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get decrease;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
   /// No description provided for @yourOrder.
   ///
   /// In en, this message translates to:
@@ -725,17 +743,47 @@ abstract class AppLocalizations {
   /// **'Email'**
   String get emailLabel;
 
+  /// No description provided for @emailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an email address, like name@example.com'**
+  String get emailInvalid;
+
   /// No description provided for @passwordLabel.
   ///
   /// In en, this message translates to:
   /// **'Password'**
   String get passwordLabel;
 
+  /// No description provided for @passwordMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get passwordMissing;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
   /// No description provided for @nameLabel.
   ///
   /// In en, this message translates to:
   /// **'Your name'**
   String get nameLabel;
+
+  /// No description provided for @nameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get nameMissing;
 
   /// No description provided for @passwordHint.
   ///

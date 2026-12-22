@@ -96,27 +96,18 @@ class _MenuScreenState extends State<MenuScreen> {
           children: [
             if (!wide && user != null) ...[
               UserAvatar(user: user, onTap: openAccount, tooltip: l.account),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
             ],
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l.greeting(repo.loyalty!.customerName.trim().split(' ').first),
-                    style: Jz.display(wide ? 36 : 26),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(l.greetingSub, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Jz.muted)),
-                ],
+              child: Text(
+                l.greeting(repo.loyalty!.customerName.trim().split(' ').first),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Jz.display(wide ? 36 : 24),
               ),
             ),
             if (wide)
-              TextButton(
-                onPressed: context.read<AppSettings>().toggleLanguage,
-                style: TextButton.styleFrom(foregroundColor: Jz.ink, minimumSize: const Size(48, 48)),
-                child: Text(l.switchLanguage, style: const TextStyle(fontWeight: FontWeight.w600)),
-              )
+              TextButton(onPressed: context.read<AppSettings>().toggleLanguage, child: Text(l.switchLanguage))
             else
               IconButton(
                 onPressed: context.read<AppSettings>().toggleLanguage,
@@ -125,7 +116,7 @@ class _MenuScreenState extends State<MenuScreen> {
               ),
             const SizedBox(width: 4),
             const InboxButton(),
-            const SizedBox(width: 8),
+            const SizedBox(width: 4),
             CartButton(onPressed: widget.onOpenCart),
             if (wide && user != null) ...[
               const SizedBox(width: 10),
@@ -134,55 +125,59 @@ class _MenuScreenState extends State<MenuScreen> {
           ],
         );
 
-        final loyalty = LoyaltyCard(account: repo.loyalty!, onTap: widget.onOpenRewards);
+        final loyalty = LoyaltyCard(account: repo.loyalty!, onTap: widget.onOpenRewards, compact: true);
+        final search = _MenuSearch(controller: _search, onChanged: (v) => setState(() => _query = v.trim()));
 
         return CustomScrollView(
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(pad + gutter, pad, pad + gutter, 0),
+              padding: EdgeInsets.fromLTRB(pad + gutter, wide ? 28 : 14, pad + gutter, 0),
               sliver: SliverToBoxAdapter(
-                child: wide
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
+                child: Column(
+                  children: [
+                    header,
+                    SizedBox(height: wide ? 20 : 12),
+                    if (wide)
+                      Row(
                         children: [
                           Expanded(
                             flex: 5,
-                            child: Padding(padding: const EdgeInsets.only(bottom: 24), child: header),
+                            child: Column(children: [search, const SizedBox(height: 12), const _AskBar()]),
                           ),
-                          const SizedBox(width: 32),
+                          const SizedBox(width: 24),
                           Expanded(flex: 4, child: loyalty),
                         ],
                       )
-                    : Column(children: [header, const SizedBox(height: 20), loyalty]),
-              ),
-            ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(pad + gutter, 20, pad + gutter, 0),
-              sliver: const SliverToBoxAdapter(child: _AskBar()),
-            ),
-            if (repo.picks != null && repo.picks!.items.isNotEmpty)
-              SliverToBoxAdapter(
-                child: _PicksSection(picks: repo.picks!, pad: pad + gutter, wide: wide),
-              ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(pad + gutter, 28, pad + gutter, 0),
-              sliver: SliverToBoxAdapter(
-                child: _BrandSwitcher(
-                  brands: repo.brands,
-                  selected: brandId,
-                  onSelect: (id) => setState(() {
-                    _brandId = id;
-                    _category = null;
-                  }),
+                    else ...[
+                      loyalty,
+                      const SizedBox(height: 12),
+                      search,
+                      if (!searching) ...[const SizedBox(height: 10), const _AskBar()],
+                    ],
+                  ],
                 ),
               ),
             ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(pad + gutter, 16, pad + gutter, 0),
-              sliver: SliverToBoxAdapter(
-                child: _MenuSearch(controller: _search, onChanged: (v) => setState(() => _query = v.trim())),
+            // While searching, only the results matter.
+            if (!searching) ...[
+              if (repo.picks != null && repo.picks!.items.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: _PicksSection(picks: repo.picks!, pad: pad + gutter, wide: wide),
+                ),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(pad + gutter, 24, pad + gutter, 0),
+                sliver: SliverToBoxAdapter(
+                  child: _BrandSwitcher(
+                    brands: repo.brands,
+                    selected: brandId,
+                    onSelect: (id) => setState(() {
+                      _brandId = id;
+                      _category = null;
+                    }),
+                  ),
+                ),
               ),
-            ),
+            ],
             SliverToBoxAdapter(
               child: SizedBox(
                 height: 60,
@@ -232,26 +227,26 @@ class _MenuScreenState extends State<MenuScreen> {
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(pad + gutter, 6, pad + gutter, 4),
                 sliver: SliverToBoxAdapter(
-                  child: Text(
-                    items.isEmpty ? l.searchNone : l.searchCount(items.length),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Jz.muted),
-                  ),
-                ),
-              ),
-            if (items.isEmpty)
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(pad + gutter, 24, pad + gutter, 120),
-                sliver: SliverToBoxAdapter(
-                  child: Center(
-                    child: TextButton(
-                      onPressed: () => setState(() {
-                        _search.clear();
-                        _query = '';
-                        _filters.clear();
-                      }),
-                      child: Text(l.searchClear),
-                    ),
-                  ),
+                  child: items.isNotEmpty
+                      ? Text(
+                          l.searchCount(items.length),
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Jz.muted),
+                        )
+                      : Column(
+                          children: [
+                            const SizedBox(height: 32),
+                            Text(l.searchNone, style: Theme.of(context).textTheme.titleMedium),
+                            const SizedBox(height: 12),
+                            OutlinedButton(
+                              onPressed: () => setState(() {
+                                _search.clear();
+                                _query = '';
+                                _filters.clear();
+                              }),
+                              child: Text(l.searchClear),
+                            ),
+                          ],
+                        ),
                 ),
               ),
             SliverPadding(
@@ -261,7 +256,7 @@ class _MenuScreenState extends State<MenuScreen> {
                   crossAxisCount: columns,
                   mainAxisSpacing: 14,
                   crossAxisSpacing: 14,
-                  mainAxisExtent: 292,
+                  mainAxisExtent: 312,
                 ),
                 itemCount: items.length,
                 itemBuilder: (context, i) =>
@@ -291,9 +286,6 @@ class _MenuSearch extends StatelessWidget {
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: l.searchHint,
-        isDense: true,
-        filled: true,
-        fillColor: Jz.surface,
         prefixIcon: const Icon(Icons.search, color: Jz.muted),
         suffixIcon: ListenableBuilder(
           listenable: controller,
@@ -308,15 +300,7 @@ class _MenuSearch extends StatelessWidget {
                   },
                 ),
         ),
-        contentPadding: const EdgeInsets.symmetric(vertical: 12),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Jz.radiusSm),
-          borderSide: const BorderSide(color: Jz.line),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Jz.radiusSm),
-          borderSide: const BorderSide(color: Jz.line),
-        ),
+        contentPadding: const EdgeInsets.symmetric(vertical: 14),
       ),
     );
   }
@@ -417,10 +401,8 @@ class _BrandTab extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withValues(alpha: selected ? 0.05 : 0.25),
-                      Colors.black.withValues(alpha: selected ? 0.7 : 0.78),
-                    ],
+                    stops: const [0.25, 1],
+                    colors: [Colors.black.withValues(alpha: 0), Colors.black.withValues(alpha: 0.72)],
                   ),
                 ),
               ),
@@ -439,7 +421,7 @@ class _BrandTab extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700, height: 1.15),
+                              ?.copyWith(color: Colors.white, fontWeight: FontWeight.w600, height: 1.15),
                         ),
                       ],
                     ),
@@ -467,7 +449,7 @@ class _MenuCard extends StatelessWidget {
     return Material(
       color: Jz.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(Jz.radiusMd),
         side: const BorderSide(color: Jz.line),
       ),
       clipBehavior: Clip.antiAlias,
@@ -501,7 +483,7 @@ class _MenuCard extends StatelessWidget {
                             decoration: BoxDecoration(color: Jz.ink, borderRadius: BorderRadius.circular(10)),
                             child: Text(
                               l.soldOut,
-                              style: text.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                              style: text.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                             ),
                           ),
                         ),
@@ -520,7 +502,7 @@ class _MenuCard extends StatelessWidget {
                         ),
                         child: Text(
                           l.popular,
-                          style: text.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700),
+                          style: text.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),
@@ -544,7 +526,7 @@ class _MenuCard extends StatelessWidget {
                               const SizedBox(width: 3),
                               Text(
                                 rating.average.toStringAsFixed(1),
-                                style: text.labelSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                                style: text.labelSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                               ),
                               Text(' (${rating.count})', style: text.labelSmall?.copyWith(color: Colors.white70)),
                             ],
@@ -568,10 +550,11 @@ class _MenuCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    context.tr(item.descriptionEn, item.descriptionAr),
-                    maxLines: 1,
+                    // Always two lines tall, so prices line up across a row.
+                    '${context.tr(item.descriptionEn, item.descriptionAr)}\n',
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall?.copyWith(color: Jz.muted),
+                    style: text.bodySmall?.copyWith(color: Jz.muted, height: 1.35),
                   ),
                   const SizedBox(height: 4),
                   Row(
@@ -579,7 +562,7 @@ class _MenuCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           shekels(item.price),
-                          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
                       Builder(
@@ -589,9 +572,9 @@ class _MenuCard extends StatelessWidget {
                               ? null
                               : () {
                                   context.read<CartModel>().add(item);
-                                  flyToCart(buttonContext, item.emoji);
+                                  flyToCart(buttonContext, item);
                                 },
-                          style: IconButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white),
+                          style: IconButton.styleFrom(backgroundColor: Jz.pomegranate, foregroundColor: Colors.white),
                           icon: const Icon(Icons.add),
                         ),
                       ),
@@ -659,7 +642,7 @@ class _AskBarState extends State<_AskBar> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l.askJahez, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(l.askJahez, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                     AnimatedSwitcher(
                       duration: Jz.motion(context, 400),
                       transitionBuilder: (child, a) => FadeTransition(
@@ -766,7 +749,10 @@ class _PickCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return Material(
       color: Jz.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Jz.radiusMd),
+        side: const BorderSide(color: Jz.line),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => Navigator.of(context).push(ItemScreen.route(item)),
@@ -787,7 +773,7 @@ class _PickCard extends StatelessWidget {
                         context.tr(item.nameEn, item.nameAr),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                        style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -801,16 +787,16 @@ class _PickCard extends StatelessWidget {
                         children: [
                           Expanded(child: Text(shekels(item.price), style: text.labelLarge)),
                           Builder(
-                            builder: (buttonContext) => IconButton.filledTonal(
+                            builder: (buttonContext) => IconButton.filled(
                               tooltip: l.add,
                               visualDensity: VisualDensity.compact,
                               onPressed: () {
                                 context.read<CartModel>().add(item);
-                                flyToCart(buttonContext, item.emoji);
+                                flyToCart(buttonContext, item);
                               },
                               style: IconButton.styleFrom(
-                                backgroundColor: color.withValues(alpha: 0.14),
-                                foregroundColor: color,
+                                backgroundColor: Jz.pomegranate,
+                                foregroundColor: Colors.white,
                               ),
                               icon: const Icon(Icons.add, size: 20),
                             ),

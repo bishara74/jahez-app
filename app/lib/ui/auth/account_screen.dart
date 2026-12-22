@@ -6,6 +6,7 @@ import '../../data/auth/auth_session.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/app_settings.dart';
 import '../core/tokens.dart';
+import '../core/widgets.dart';
 
 /// The signed-in person's account: name, sign-in method, password, language and signing out.
 class AccountScreen extends StatelessWidget {
@@ -42,7 +43,7 @@ class AccountScreen extends StatelessWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.account), backgroundColor: Jz.limestone, surfaceTintColor: Colors.transparent),
+      appBar: pageBar(context, content: 600, title: l.account),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
@@ -175,20 +176,19 @@ class AccountScreen extends StatelessWidget {
     if (name == null || name.isEmpty || !context.mounted) return;
     try {
       await context.read<AuthSession>().rename(name);
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.nameSaved)));
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(toast(context, l.nameSaved));
     } catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(toast(context, '$e'));
     }
   }
 
   Future<void> _changePassword(BuildContext context, AppUser user) async {
     final l = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final done = await showDialog<bool>(
       context: context,
       builder: (_) => _PasswordDialog(hasPassword: user.hasPassword),
     );
-    if (done == true) messenger.showSnackBar(SnackBar(content: Text(l.passwordChanged)));
+    if (done == true && context.mounted) ScaffoldMessenger.of(context).showSnackBar(toast(context, l.passwordChanged));
   }
 }
 
@@ -316,7 +316,10 @@ class UserAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: Jz.saffron, width: size / 22),
       ),
-      child: Text(user.initial, style: Jz.display(size * 0.42, color: Colors.white)),
+      child: Text(
+        user.initial,
+        style: TextStyle(fontSize: size * 0.42, height: 1.2, color: Colors.white, fontWeight: FontWeight.w600),
+      ),
     );
     if (onTap == null) return disc;
     return Tooltip(

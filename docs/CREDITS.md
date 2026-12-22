@@ -26,3 +26,10 @@ The food and venue photos in `app/assets/food/` come from [Unsplash](https://uns
 | `brand-thalj.webp` | https://images.unsplash.com/photo-1764337008605-44abfb0f3816 |
 | `brand-zaytoun.webp` | https://images.unsplash.com/photo-1761695939616-1c03087c1ce4 |
 | `welcome-spread.webp` | https://images.unsplash.com/photo-1786174045057-89e6449f47d9 |
+
+## Typefaces
+
+Both are bundled in `app/assets/fonts/` under the SIL Open Font License 1.1 (license texts next to the files).
+
+- **Reem Kufi** (headings), by Khaled Hosny.
+- **Jahez Sans** (everything else) is IBM Plex Sans Arabic by IBM, cut down to Latin and Arabic so it loads faster. The license reserves the name "Plex" for the original, so the shortened version has its own name.

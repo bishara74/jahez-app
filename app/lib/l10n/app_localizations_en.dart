@@ -77,6 +77,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quantity => 'Quantity';
 
   @override
+  String get increase => 'Increase';
+
+  @override
+  String get decrease => 'Decrease';
+
+  @override
+  String get close => 'Close';
+
+  @override
   String get yourOrder => 'Your order';
 
   @override
@@ -369,10 +378,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailLabel => 'Email';
 
   @override
+  String get emailInvalid => 'Enter an email address, like name@example.com';
+
+  @override
   String get passwordLabel => 'Password';
 
   @override
+  String get passwordMissing => 'Enter your password';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
   String get nameLabel => 'Your name';
+
+  @override
+  String get nameMissing => 'Enter your name';
 
   @override
   String get passwordHint => 'At least 8 characters';

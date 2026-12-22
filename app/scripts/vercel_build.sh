@@ -9,6 +9,7 @@ FLUTTER="$HOME/flutter/bin/flutter"
 SENTRY=(--dart-define=SENTRY_DSN="${SENTRY_DSN:-}")
 if [ -n "${API_BASE_URL:-}" ]; then
   "$FLUTTER" build web --release --no-web-resources-cdn --dart-define=API_BASE_URL="$API_BASE_URL" "${SENTRY[@]}"
+  sed -i "s|<!-- wake-api:.*-->|<script>fetch('${API_BASE_URL%/}/api/health', { mode: 'no-cors' }).catch(() => {});</script>|" build/web/index.html
 else
   "$FLUTTER" build web --release --no-web-resources-cdn --dart-define=DEMO_MODE=true "${SENTRY[@]}"
 fi

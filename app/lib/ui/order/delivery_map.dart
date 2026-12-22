@@ -12,10 +12,13 @@ LatLng _ll(GeoPoint p) => LatLng(p.lat, p.lng);
 /// Live delivery map: the route from branch to door, the part already driven in
 /// solid ink and the rest dashed, and a driver marker that glides between updates.
 class DeliveryMap extends StatefulWidget {
-  const DeliveryMap({super.key, required this.tracking, this.height = 320});
+  const DeliveryMap({super.key, required this.tracking, this.height = 320, this.inPage = true});
 
   final DeliveryTracking tracking;
   final double height;
+
+  /// Inside a scrolling page: one finger or the wheel scrolls the page, two fingers move the map.
+  final bool inPage;
 
   @override
   State<DeliveryMap> createState() => _DeliveryMapState();
@@ -105,7 +108,11 @@ class _DeliveryMapState extends State<DeliveryMap> with SingleTickerProviderStat
                   coordinates: _route,
                   padding: const EdgeInsets.fromLTRB(48, 72, 48, 48),
                 ),
-                interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
+                interactionOptions: InteractionOptions(
+                  flags: widget.inPage
+                      ? InteractiveFlag.pinchZoom | InteractiveFlag.pinchMove | InteractiveFlag.doubleTapZoom
+                      : InteractiveFlag.all & ~InteractiveFlag.rotate,
+                ),
                 onMapReady: () => _mapReady = true,
               ),
               children: [
@@ -155,8 +162,8 @@ class _DeliveryMapState extends State<DeliveryMap> with SingleTickerProviderStat
                               height: 72,
                               child: _DriverMarker(
                                 moving: moving,
-                                vehicle: t.driver.vehicleEn == 'Car' ? '🚗' : '🛵',
-                                // The emoji faces left; mirror it when heading east so it drives forwards.
+                                vehicle: t.driver.vehicleEn == 'Car' ? Icons.directions_car : Icons.delivery_dining,
+                                // The scooter faces right; mirror it when heading west so it drives forwards.
                                 facingEast: _driver.$2 > 0 && _driver.$2 < 180,
                               ),
                             ),
@@ -226,7 +233,7 @@ class _Pin extends StatelessWidget {
 class _DriverMarker extends StatefulWidget {
   const _DriverMarker({required this.moving, required this.vehicle, required this.facingEast});
   final bool moving, facingEast;
-  final String vehicle;
+  final IconData vehicle;
 
   @override
   State<_DriverMarker> createState() => _DriverMarkerState();
@@ -286,8 +293,8 @@ class _DriverMarkerState extends State<_DriverMarker> with SingleTickerProviderS
           boxShadow: [BoxShadow(color: Jz.ink.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 3))],
         ),
         child: Transform.flip(
-          flipX: widget.facingEast,
-          child: Text(widget.vehicle, style: const TextStyle(fontSize: 22, height: 1)),
+          flipX: !widget.facingEast,
+          child: Icon(widget.vehicle, size: 24, color: Jz.ink),
         ),
       ),
     ],

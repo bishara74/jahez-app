@@ -77,6 +77,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quantity => 'الكمية';
 
   @override
+  String get increase => 'زيادة';
+
+  @override
+  String get decrease => 'إنقاص';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
   String get yourOrder => 'طلبك';
 
   @override
@@ -376,10 +385,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get emailLabel => 'البريد الإلكتروني';
 
   @override
+  String get emailInvalid => 'أدخل بريدًا مثل name@example.com';
+
+  @override
   String get passwordLabel => 'كلمة المرور';
 
   @override
+  String get passwordMissing => 'أدخل كلمة المرور';
+
+  @override
+  String get showPassword => 'أظهر كلمة المرور';
+
+  @override
+  String get hidePassword => 'أخفِ كلمة المرور';
+
+  @override
   String get nameLabel => 'اسمك';
+
+  @override
+  String get nameMissing => 'أدخل اسمك';
 
   @override
   String get passwordHint => '8 أحرف على الأقل';

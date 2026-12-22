@@ -71,9 +71,9 @@ class _DriverScreenState extends State<DriverScreen> with LiveRefresh {
     try {
       await action(context.read<RoleApi>());
       await _refresh();
-      if (done != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(done)));
+      if (done != null && mounted) ScaffoldMessenger.of(context).showSnackBar(toast(context, done));
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(toast(context, '$e'));
       await _refresh();
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -191,7 +191,7 @@ class _DriverScreenState extends State<DriverScreen> with LiveRefresh {
                       ),
                       child: Row(
                         children: [
-                          const Text('🛵', style: TextStyle(fontSize: 30)),
+                          const Icon(Icons.delivery_dining_outlined, size: 32, color: Jz.muted),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Text(l.noJobs, style: const TextStyle(color: Jz.muted)),
@@ -379,7 +379,7 @@ class _ActiveJob extends StatelessWidget {
                   order.paymentStatus == PaymentStatus.due
                       ? l.collectCash(shekels(order.total))
                       : paymentSummary(l, order).$2,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
             ],
