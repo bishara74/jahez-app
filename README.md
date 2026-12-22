@@ -113,4 +113,4 @@ The [setup guide](docs/SETUP.md) covers Windows step by step, the browser tests 
 
 Jahez is a portfolio project by [Bishara](https://github.com/bishara74). "Jahez" is Arabic for "ready" and is used here only as a demo name. **This project is not affiliated with the Jahez delivery app or any other company**, and its logo and design are original. The brands, people and data are made up, and no real money moves.
 
-Food photos are from Unsplash ([credits](docs/CREDITS.md)). Map data © OpenStreetMap contributors, map tiles © CARTO.
+Food photos are from Unsplash ([credits](docs/CREDITS.md)). Maps © OpenStreetMap contributors.
