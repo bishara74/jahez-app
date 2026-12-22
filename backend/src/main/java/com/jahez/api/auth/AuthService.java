@@ -146,6 +146,7 @@ public class AuthService {
         String name = switch (r) {
             case CUSTOMER -> "Layla";
             case STAFF -> "Nadia";
+            case MANAGER -> "Rana";
             case DRIVER -> "Omar";
             case ADMIN -> throw bad("There is no demo admin.");
         };

@@ -85,7 +85,7 @@ public class AuthController {
         return auth.google(r.idToken());
     }
 
-    @Operation(summary = "Start a fresh demo account: CUSTOMER (default), STAFF or DRIVER")
+    @Operation(summary = "Start a fresh demo account: CUSTOMER (default), STAFF, MANAGER or DRIVER")
     @PostMapping("/auth/demo")
     public TokenService.Tokens demo(@RequestBody(required = false) DemoRequest r, HttpServletRequest req) {
         limits.hit("demo:" + ip(req), 15, QUARTER);

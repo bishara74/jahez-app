@@ -1516,6 +1516,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Notifications} =1{Notifications, 1 unread} other{Notifications, {count} unread}}'**
   String inboxUnread(int count);
+
+  /// No description provided for @tryManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get tryManager;
+
+  /// No description provided for @roleManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get roleManager;
+
+  /// No description provided for @dashTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get dashTab;
+
+  /// No description provided for @dashPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, select, 7{7 days} 28{4 weeks} other{12 weeks}}'**
+  String dashPeriod(String days);
+
+  /// No description provided for @dashSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample data. Orders placed in this demo are added to the sales and dishes as they come in.'**
+  String get dashSample;
+
+  /// No description provided for @dashSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get dashSales;
+
+  /// No description provided for @dashUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, select, 7{Up {percent}% on the 7 days before} 28{Up {percent}% on the 4 weeks before} other{Up {percent}% on the 12 weeks before}}'**
+  String dashUp(String days, int percent);
+
+  /// No description provided for @dashDown.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, select, 7{Down {percent}% on the 7 days before} 28{Down {percent}% on the 4 weeks before} other{Down {percent}% on the 12 weeks before}}'**
+  String dashDown(String days, int percent);
+
+  /// No description provided for @dashSame.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, select, 7{Level with the 7 days before} 28{Level with the 4 weeks before} other{Level with the 12 weeks before}}'**
+  String dashSame(String days);
+
+  /// No description provided for @dashOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get dashOrders;
+
+  /// No description provided for @dashAverageOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Average order'**
+  String get dashAverageOrder;
+
+  /// No description provided for @dashCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get dashCancelled;
+
+  /// No description provided for @dashBestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Best day: {date}'**
+  String dashBestDay(String date);
+
+  /// No description provided for @dashBestWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Best week: {date}'**
+  String dashBestWeek(String date);
+
+  /// No description provided for @dashSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, so far'**
+  String dashSoFar(String date);
+
+  /// No description provided for @dashOrderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 order} other{{count} orders}}'**
+  String dashOrderCount(int count);
+
+  /// No description provided for @dashShowTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as a table'**
+  String get dashShowTable;
+
+  /// No description provided for @dashShowChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as a chart'**
+  String get dashShowChart;
+
+  /// No description provided for @dashDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get dashDay;
+
+  /// No description provided for @dashWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get dashWeek;
+
+  /// No description provided for @dashNoSales.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales in this period yet.'**
+  String get dashNoSales;
+
+  /// No description provided for @dashDishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Top dishes'**
+  String get dashDishes;
+
+  /// No description provided for @dashSold.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sold'**
+  String dashSold(String count);
+
+  /// No description provided for @dashAllDishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} dishes'**
+  String dashAllDishes(int count);
+
+  /// No description provided for @dashFewerDishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get dashFewerDishes;
+
+  /// No description provided for @dashDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery times'**
+  String get dashDelivery;
+
+  /// No description provided for @dashOrderToDoor.
+  ///
+  /// In en, this message translates to:
+  /// **'on average, from order to door'**
+  String get dashOrderToDoor;
+
+  /// No description provided for @dashFaster.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} faster than before'**
+  String dashFaster(String time);
+
+  /// No description provided for @dashSlower.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} slower than before'**
+  String dashSlower(String time);
+
+  /// No description provided for @dashKitchen.
+  ///
+  /// In en, this message translates to:
+  /// **'In the kitchen'**
+  String get dashKitchen;
+
+  /// No description provided for @dashWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a driver'**
+  String get dashWaiting;
+
+  /// No description provided for @dashDriving.
+  ///
+  /// In en, this message translates to:
+  /// **'On the road'**
+  String get dashDriving;
+
+  /// No description provided for @dashNineInTen.
+  ///
+  /// In en, this message translates to:
+  /// **'Nine in ten arrive within {time}.'**
+  String dashNineInTen(String time);
+
+  /// No description provided for @dashNoDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'No deliveries arrived in this period.'**
+  String get dashNoDeliveries;
+
+  /// No description provided for @dashUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Under {to} min'**
+  String dashUnder(int to);
+
+  /// No description provided for @dashBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to} min'**
+  String dashBetween(int from, int to);
+
+  /// No description provided for @dashOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} min or more'**
+  String dashOver(int from);
+
+  /// No description provided for @dashMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String dashMinutes(int count);
+
+  /// No description provided for @dashMinSec.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min {seconds} s'**
+  String dashMinSec(int minutes, int seconds);
+
+  /// No description provided for @dashBranches.
+  ///
+  /// In en, this message translates to:
+  /// **'Branches'**
+  String get dashBranches;
+
+  /// No description provided for @dashBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get dashBranch;
+
+  /// No description provided for @dashDeliveryShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get dashDeliveryShort;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -5,6 +5,7 @@ import '../../data/auth/auth_session.dart';
 import '../../data/repositories/jahez_repository.dart';
 import '../core/widgets.dart';
 import '../driver/driver_screen.dart';
+import '../manager/manager_shell.dart';
 import '../shell.dart';
 import '../staff/staff_screen.dart';
 import 'reset_password_screen.dart';
@@ -21,6 +22,7 @@ class AuthGate extends StatelessWidget {
       _ when session.resetToken != null => ResetPasswordScreen(token: session.resetToken!),
       AuthStatus.starting => const Starting(),
       AuthStatus.signedOut => const WelcomeScreen(),
+      AuthStatus.signedIn when session.user?.isManager == true => const _WhenLoaded(child: ManagerShell()),
       AuthStatus.signedIn when session.user?.isStaff == true => const _WhenLoaded(child: StaffScreen()),
       AuthStatus.signedIn when session.user?.isDriver == true => const _WhenLoaded(child: DriverScreen()),
       AuthStatus.signedIn => const Shell(),

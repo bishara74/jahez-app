@@ -1,3 +1,4 @@
+import '../models/dashboard.dart';
 import '../models/models.dart';
 import 'api_service.dart';
 
@@ -11,7 +12,7 @@ class BoardOrder {
       BoardOrder(Order.fromJson(j['order'] as Map<String, dynamic>), j['customerName'] as String? ?? 'Guest');
 }
 
-/// Branch staff and driver endpoints. These need the real server and the right role.
+/// Branch staff, manager and driver endpoints. These need the real server and the right role.
 class RoleApi {
   RoleApi(this._api);
   final ApiService _api;
@@ -26,6 +27,10 @@ class RoleApi {
 
   Future<MenuItem> setSoldOut(String itemId, bool soldOut) async =>
       MenuItem.fromJson(await _api.putJson('/staff/menu/$itemId/availability', {'soldOut': soldOut}));
+
+  /// Sales, top dishes and delivery times for the last [days], for one branch or all of them.
+  Future<Dashboard> dashboard(int days, [String? branchId]) async =>
+      Dashboard.fromJson(await _api.getJson('/manager/dashboard', {'days': '$days', 'branchId': ?branchId}));
 
   Future<List<Order>> jobs() async => [
     for (final j in await _api.getJson('/driver/jobs') as List) Order.fromJson(j as Map<String, dynamic>),

@@ -495,5 +495,185 @@
         "type": "int"
       }
     }
-  }
+  },
+  "tryManager": "Manager",
+  "roleManager": "Manager",
+  "dashTab": "Dashboard",
+  "dashPeriod": "{days, select, 7{7 days} 28{4 weeks} other{12 weeks}}",
+  "@dashPeriod": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "dashSample": "Sample data. Orders placed in this demo are added to the sales and dishes as they come in.",
+  "dashSales": "Sales",
+  "dashUp": "{days, select, 7{Up {percent}% on the 7 days before} 28{Up {percent}% on the 4 weeks before} other{Up {percent}% on the 12 weeks before}}",
+  "@dashUp": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dashDown": "{days, select, 7{Down {percent}% on the 7 days before} 28{Down {percent}% on the 4 weeks before} other{Down {percent}% on the 12 weeks before}}",
+  "@dashDown": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dashSame": "{days, select, 7{Level with the 7 days before} 28{Level with the 4 weeks before} other{Level with the 12 weeks before}}",
+  "@dashSame": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "dashOrders": "Orders",
+  "dashAverageOrder": "Average order",
+  "dashCancelled": "Cancelled",
+  "dashBestDay": "Best day: {date}",
+  "@dashBestDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashBestWeek": "Best week: {date}",
+  "@dashBestWeek": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashSoFar": "{date}, so far",
+  "@dashSoFar": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashOrderCount": "{count, plural, =1{1 order} other{{count} orders}}",
+  "@dashOrderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashShowTable": "Show as a table",
+  "dashShowChart": "Show as a chart",
+  "dashDay": "Day",
+  "dashWeek": "Week",
+  "dashNoSales": "No sales in this period yet.",
+  "dashDishes": "Top dishes",
+  "dashSold": "{count} sold",
+  "@dashSold": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashAllDishes": "Show all {count} dishes",
+  "@dashAllDishes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashFewerDishes": "Show fewer",
+  "dashDelivery": "Delivery times",
+  "dashOrderToDoor": "on average, from order to door",
+  "dashFaster": "{time} faster than before",
+  "@dashFaster": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashSlower": "{time} slower than before",
+  "@dashSlower": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashKitchen": "In the kitchen",
+  "dashWaiting": "Waiting for a driver",
+  "dashDriving": "On the road",
+  "dashNineInTen": "Nine in ten arrive within {time}.",
+  "@dashNineInTen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashNoDeliveries": "No deliveries arrived in this period.",
+  "dashUnder": "Under {to} min",
+  "@dashUnder": {
+    "placeholders": {
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "dashBetween": "{from} to {to} min",
+  "@dashBetween": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "dashOver": "{from} min or more",
+  "@dashOver": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      }
+    }
+  },
+  "dashMinutes": "{count} min",
+  "@dashMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashMinSec": "{minutes} min {seconds} s",
+  "@dashMinSec": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "dashBranches": "Branches",
+  "dashBranch": "Branch",
+  "dashDeliveryShort": "Delivery"
 }
