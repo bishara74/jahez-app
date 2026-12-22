@@ -16,8 +16,8 @@ sequenceDiagram
     actor D as Driver
 
     C->>API: POST /api/orders (items, points, promo code, card token)
-    API->>API: Price the order from the server's own menu
-    API->>API: Charge the card (declined: refund points, no order)
+    API->>API: Price it from the server's menu
+    API->>API: Charge the card, or stop
     API->>DB: Save order, payment and points
     API-->>K: Socket nudge: the board changed
     K->>API: Accept, then mark ready
