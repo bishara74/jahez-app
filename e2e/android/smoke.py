@@ -108,6 +108,12 @@ def start_api():
 
 def released_app_starts(apk):
     adb("install", "-r", apk)
+    adb("shell", "am", "start", "-W", "-a", "android.settings.APPLICATION_DETAILS_SETTINGS", "-d", "package:" + APP)  # TEMP
+    time.sleep(3)  # TEMP
+    shot("0-icon")  # TEMP
+    adb("shell", "am", "start", "-n", f"{APP}/.MainActivity")  # TEMP
+    time.sleep(0.3)  # TEMP
+    shot("0-splash")  # TEMP
     start()
     wait("Try it as a guest", seconds=90)
     shot("1-welcome")
@@ -138,6 +144,10 @@ def driver_shares_location():
     start()
     tap("^Driver$", seconds=90, scroll=True)
     wait("Deliveries")
+    # Let the simulated driver take the earlier order first, so there is only one delivery to pick.
+    other_driver = call("/auth/demo", {"role": "DRIVER"})["accessToken"]
+    while call("/driver/jobs", token=other_driver):
+        time.sleep(1)
     customer = call("/auth/demo", {"role": "CUSTOMER"})["accessToken"]
     order = call(
         "/orders",
@@ -160,7 +170,7 @@ def driver_shares_location():
         time.sleep(4)
     shot("5-driver")
     at = call(f"/orders/{order['id']}/delivery", token=customer)
-    print("customer sees the driver at", {k: v for k, v in at.items() if k not in ("route", "streets")})
+    assert at["status"] == "OUT_FOR_DELIVERY" and at["progress"] > 0.2, f"the customer sees {at}"
 
 
 def main():
