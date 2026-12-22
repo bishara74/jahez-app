@@ -23,11 +23,28 @@ No sign-up needed. The first load can take up to a minute while the free API ser
 3. Open a third window as **Driver** and take the delivery yourself.
 4. Look around as **Manager** for sales, top dishes and delivery times. The history there is sample data, with real demo orders added on top.
 
-Tap **العربية** at any point to switch the whole app to Arabic.
+Tap **العربية** (a translate icon on phones) at any point to switch the whole app to Arabic. There is also an [Android app](docs/android.md).
 
 ## Screenshots
 
-<!-- screenshots -->
+| Menu | Live delivery tracking | Rewards | Arabic, right to left |
+|---|---|---|---|
+| ![Menu with loyalty points and picks for tonight](docs/screenshots/menu.png) | ![The driver on a street map with a countdown](docs/screenshots/tracking.png) | ![Points balance and rewards to redeem](docs/screenshots/rewards.png) | ![The menu in Arabic](docs/screenshots/arabic.png) |
+
+**Kitchen board**
+
+![Orders in columns from new to done](docs/screenshots/kitchen.png)
+
+**Manager dashboard, with sample data**
+
+![Sales chart, top dishes and delivery times](docs/screenshots/dashboard.png)
+
+<details>
+<summary><strong>The customer app on a desktop</strong></summary>
+
+![The menu on a wide screen](docs/screenshots/desktop.png)
+
+</details>
 
 ## Architecture
 
@@ -113,4 +130,4 @@ The [setup guide](docs/SETUP.md) covers Windows step by step, the browser tests 
 
 Jahez is a portfolio project by [Bishara](https://github.com/bishara74). "Jahez" is Arabic for "ready" and is used here only as a demo name. **This project is not affiliated with the Jahez delivery app or any other company**, and its logo and design are original. The brands, people and data are made up, and no real money moves.
 
-Food photos are from Unsplash ([credits](docs/CREDITS.md)). Maps © OpenStreetMap contributors.
+Food photos are from Unsplash ([credits](docs/CREDITS.md)). Maps © OpenStreetMap contributors. In the pictures and video above, the background map was drawn from [Overture Maps](https://overturemaps.org) data, so it looks slightly different from the one in the app.
