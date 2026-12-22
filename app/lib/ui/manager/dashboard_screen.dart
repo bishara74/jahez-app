@@ -120,6 +120,7 @@ class _DashboardScreenState extends State<DashboardScreen> with LiveRefresh {
                       Wrap(
                         spacing: 12,
                         runSpacing: 10,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           SegmentedButton<int>(
                             segments: [
