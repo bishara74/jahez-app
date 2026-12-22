@@ -2,3 +2,4 @@
 .idea/
 *.iml
 .vercel/
+e2e/android/out/

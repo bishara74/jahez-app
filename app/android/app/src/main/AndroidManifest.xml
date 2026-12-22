@@ -1,6 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The API, live updates, map tiles and fonts. Debug builds get this from their own manifest. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Drivers can share where they are while the app is open; asked for when they turn it on. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
+
+    <!-- No backup: sign-in tokens work once, so a restored copy would end the session everywhere. -->
     <application
-        android:label="Jahez"
+        android:label="@string/app_name"
+        android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
