@@ -37,6 +37,7 @@ abstract final class Jz {
     color: color,
     fontWeight: weight,
     letterSpacing: 0,
+    wordSpacing: size * 0.1, // its space is narrow enough for words to run together
     height: 1.15,
   );
 
