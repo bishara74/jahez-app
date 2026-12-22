@@ -178,4 +178,20 @@ void main() {
     expect(find.text('Wrong email or password.'), findsOneWidget);
     expect(session.signedIn, isFalse);
   });
+
+  test('dates use the same 0-9 digits as prices', () {
+    expect(westernDigits('٢٢ ديسمبر، ١٢:٣٥'), '22 ديسمبر، 12:35');
+  });
+
+  test('the chosen language is remembered on this device', () async {
+    SharedPreferences.setMockInitialValues({});
+    final first = AppSettings();
+    await Future<void>.delayed(Duration.zero);
+    first.toggleLanguage();
+    await Future<void>.delayed(Duration.zero);
+
+    final next = AppSettings();
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(next.locale.languageCode, 'ar');
+  });
 }

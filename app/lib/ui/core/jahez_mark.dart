@@ -53,10 +53,7 @@ class JahezLogo extends StatelessWidget {
     children: [
       JahezMark(size: size),
       SizedBox(width: size * 0.3),
-      Text(
-        label,
-        style: Jz.display(size * 0.72, color: Jz.ink, weight: FontWeight.w700),
-      ),
+      Text(label, style: Jz.display(size * 0.72)),
     ],
   );
 }

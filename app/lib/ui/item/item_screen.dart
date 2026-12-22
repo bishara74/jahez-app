@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -31,11 +32,13 @@ class _ItemScreenState extends State<ItemScreen> {
     final l = AppLocalizations.of(context);
     final item = widget.item;
     context.read<CartModel>().add(item, _qty);
-    final messenger = ScaffoldMessenger.of(context);
+    // The order bar on the menu shows it was added; say it for screen readers.
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      l.addedToOrder(context.tr(item.nameEn, item.nameAr)),
+      Directionality.of(context),
+    );
     Navigator.of(context).pop();
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l.addedToOrder(context.tr(item.nameEn, item.nameAr)))));
   }
 
   @override
@@ -46,99 +49,143 @@ class _ItemScreenState extends State<ItemScreen> {
     final color = Jz.brandColor(brand.color);
     final text = Theme.of(context).textTheme;
 
-    return Scaffold(
-      backgroundColor: Jz.limestone,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: Column(
-              children: [
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.all(20),
-                    children: [
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: IconButton.filledTonal(
-                          onPressed: () => Navigator.of(context).pop(),
-                          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                          icon: const BackButtonIcon(),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Hero(
-                        tag: 'item-${item.id}',
-                        child: AspectRatio(
-                          aspectRatio: 4 / 3,
-                          child: EmojiTile(
-                            emoji: item.emoji,
-                            photoId: item.id,
-                            color: color,
-                            size: double.infinity,
-                            radius: Jz.radiusLg,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      Text(
-                        context.tr(brand.nameEn, brand.nameAr),
-                        style: text.labelLarge?.copyWith(color: color, fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(context.tr(item.nameEn, item.nameAr), style: Jz.display(34)),
-                      const SizedBox(height: 10),
-                      Text(
-                        context.tr(item.descriptionEn, item.descriptionAr),
-                        style: text.bodyLarge?.copyWith(color: Jz.muted, height: 1.5),
-                      ),
-                      const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          Chip(
-                            label: Text(l.kcal(item.calories)),
-                            side: const BorderSide(color: Jz.line),
-                          ),
-                          if (item.popular)
-                            Chip(
-                              label: Text(l.popular),
-                              backgroundColor: color.withValues(alpha: 0.12),
-                              side: BorderSide.none,
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-                      Row(
-                        children: [
-                          Text(l.quantity, style: text.titleMedium),
-                          const Spacer(),
-                          QuantityStepper(value: _qty, min: 1, onChanged: (v) => setState(() => _qty = v)),
-                        ],
-                      ),
-                    ],
+    final rating = context.select<JahezRepository, ItemRating?>((r) => r.ratings[item.id]);
+    final photo = EmojiTile(emoji: item.emoji, photoId: item.id, color: color, size: double.infinity, radius: 0);
+    final facts = [
+      if (rating != null) l.ratingLabel(rating.average.toStringAsFixed(1), rating.count),
+      l.kcal(item.calories),
+      if (item.popular) l.popular,
+    ];
+    final about = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.tr(brand.nameEn, brand.nameAr),
+          style: text.titleSmall?.copyWith(color: color, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 4),
+        Text(context.tr(item.nameEn, item.nameAr), style: Jz.display(34)),
+        const SizedBox(height: 10),
+        Text(
+          context.tr(item.descriptionEn, item.descriptionAr),
+          style: text.bodyLarge?.copyWith(color: Jz.muted, height: 1.5),
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 20,
+          runSpacing: 6,
+          children: [
+            for (final (i, f) in facts.indexed)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (i == 0 && rating != null) ...[
+                    const Icon(Icons.star_rounded, size: 18, color: Jz.saffron),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(f, style: text.bodyMedium?.copyWith(color: Jz.muted)),
+                ],
+              ),
+          ],
+        ),
+      ],
+    );
+    final order = Row(
+      children: [
+        QuantityStepper(value: _qty, min: 1, onChanged: (v) => setState(() => _qty = v)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: FilledButton(
+            onPressed: item.soldOut ? null : _add,
+            child: item.soldOut
+                ? Text(l.soldOut)
+                : AnimatedSwitcher(
+                    duration: Jz.motion(context, 200),
+                    child: Text(l.addToOrder(shekels(item.price * _qty)), key: ValueKey(_qty)),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: item.soldOut ? null : _add,
-                      child: item.soldOut
-                          ? Text(l.soldOut)
-                          : AnimatedSwitcher(
-                              duration: Jz.motion(context, 200),
-                              child: Text(l.addToOrder(shekels(item.price * _qty)), key: ValueKey(_qty)),
+          ),
+        ),
+      ],
+    );
+    final back = IconButton.filled(
+      onPressed: () => Navigator.of(context).pop(),
+      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+      style: IconButton.styleFrom(
+        backgroundColor: Jz.surface,
+        foregroundColor: Jz.ink,
+        minimumSize: const Size(48, 48),
+      ),
+      icon: const BackButtonIcon(),
+    );
+
+    if (MediaQuery.sizeOf(context).width >= 900) {
+      return Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(32),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1040),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    back,
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Hero(
+                            tag: 'item-${item.id}',
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(Jz.radiusLg),
+                              child: AspectRatio(aspectRatio: 1, child: photo),
                             ),
+                          ),
+                        ),
+                        const SizedBox(width: 56),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [about, const SizedBox(height: 36), order],
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
+      );
+    }
+
+    // Phones: the photo runs to the edges and the order button stays under the thumb.
+    return Scaffold(
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                Stack(
+                  children: [
+                    Hero(
+                      tag: 'item-${item.id}',
+                      child: AspectRatio(aspectRatio: 1.05, child: photo),
+                    ),
+                    PositionedDirectional(top: MediaQuery.paddingOf(context).top + 12, start: 16, child: back),
+                  ],
+                ),
+                Padding(padding: const EdgeInsets.fromLTRB(20, 24, 20, 24), child: about),
+              ],
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 16), child: order),
+          ),
+        ],
       ),
     );
   }

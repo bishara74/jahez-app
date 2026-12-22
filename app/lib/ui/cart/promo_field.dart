@@ -109,7 +109,7 @@ class _PromoFieldState extends State<PromoField> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(quote.code, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.6)),
+                  Text(quote.code, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                   Text(
                     context.tr(quote.descriptionEn, quote.descriptionAr),
                     style: text.bodySmall?.copyWith(color: Jz.muted),
@@ -117,7 +117,11 @@ class _PromoFieldState extends State<PromoField> {
                 ],
               ),
             ),
-            Text('−${shekels(quote.discount)}', style: text.titleSmall?.copyWith(color: Jz.pomegranate)),
+            Text(
+              '−${shekels(quote.discount)}',
+              textDirection: TextDirection.ltr,
+              style: text.titleSmall?.copyWith(color: Jz.pomegranate),
+            ),
             IconButton(
               tooltip: l.promoRemove,
               icon: const Icon(Icons.close, size: 18),
@@ -139,7 +143,7 @@ class _PromoFieldState extends State<PromoField> {
           onPressed: () => setState(() => _open = true),
           icon: const Icon(Icons.local_offer_outlined, size: 18),
           label: Text(l.promoAdd),
-          style: TextButton.styleFrom(foregroundColor: Jz.ink, padding: EdgeInsets.zero),
+          style: TextButton.styleFrom(padding: const EdgeInsetsDirectional.only(end: 12)),
         ),
       );
     }
@@ -164,15 +168,14 @@ class _PromoFieldState extends State<PromoField> {
                   decoration: InputDecoration(
                     hintText: l.promoHint,
                     errorText: _error,
-                    isDense: true,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(Jz.radiusSm)),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                   ),
                 ),
               ),
             ),
             const SizedBox(width: 8),
             SizedBox(
-              height: 44,
+              height: 48,
               child: OutlinedButton(
                 onPressed: _checking ? null : () => _apply(_controller.text),
                 child: _checking
@@ -190,7 +193,7 @@ class _PromoFieldState extends State<PromoField> {
             children: [
               for (final code in offers)
                 ActionChip(
-                  label: Text(code, style: const TextStyle(fontWeight: FontWeight.w600, letterSpacing: 0.4)),
+                  label: Text(code, style: const TextStyle(fontWeight: FontWeight.w600)),
                   avatar: const Icon(Icons.add, size: 16),
                   onPressed: _checking ? null : () => _apply(code),
                   backgroundColor: Jz.surface,

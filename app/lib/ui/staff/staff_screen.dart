@@ -12,6 +12,7 @@ import '../auth/account_screen.dart';
 import '../core/app_settings.dart';
 import '../core/jahez_mark.dart';
 import '../core/live_refresh.dart';
+import '../core/tatreez.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../order/order_tracking_screen.dart' show statusColor;
@@ -61,7 +62,7 @@ class _StaffScreenState extends State<StaffScreen> with LiveRefresh {
       await action(context.read<RoleApi>());
       await _refresh();
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(toast(context, '$e'));
     } finally {
       if (mounted) setState(() => _busy.remove(id));
     }
@@ -98,6 +99,19 @@ class _StaffScreenState extends State<StaffScreen> with LiveRefresh {
           builder: (context, c) {
             final wide = c.maxWidth >= 1000;
             final pad = wide ? 28.0 : 16.0;
+            final tabs = SegmentedButton<int>(
+              segments: [
+                ButtonSegment(
+                  value: 0,
+                  icon: const Icon(Icons.receipt_long_outlined, size: 18),
+                  label: Text(freshCount > 0 ? '${l.staffOrders} ($freshCount)' : l.staffOrders),
+                ),
+                ButtonSegment(value: 1, icon: const Icon(Icons.restaurant_menu, size: 18), label: Text(l.staffMenu)),
+              ],
+              selected: {_tab},
+              showSelectedIcon: false,
+              onSelectionChanged: (s) => setState(() => _tab = s.first),
+            );
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -121,23 +135,7 @@ class _StaffScreenState extends State<StaffScreen> with LiveRefresh {
                           ],
                         ),
                       ),
-                      SegmentedButton<int>(
-                        segments: [
-                          ButtonSegment(
-                            value: 0,
-                            icon: const Icon(Icons.receipt_long_outlined, size: 18),
-                            label: Text(freshCount > 0 ? '${l.staffOrders} · $freshCount' : l.staffOrders),
-                          ),
-                          ButtonSegment(
-                            value: 1,
-                            icon: const Icon(Icons.restaurant_menu, size: 18),
-                            label: Text(l.staffMenu),
-                          ),
-                        ],
-                        selected: {_tab},
-                        showSelectedIcon: false,
-                        onSelectionChanged: (s) => setState(() => _tab = s.first),
-                      ),
+                      if (wide) tabs,
                       const SizedBox(width: 12),
                       UserAvatar(
                         user: user,
@@ -147,6 +145,7 @@ class _StaffScreenState extends State<StaffScreen> with LiveRefresh {
                     ],
                   ),
                 ),
+                if (!wide) Padding(padding: EdgeInsets.fromLTRB(pad, 0, pad, 10), child: tabs),
                 if (user.demo && _tab == 0)
                   Padding(
                     padding: EdgeInsets.fromLTRB(pad, 0, pad, 8),
@@ -178,7 +177,7 @@ class _StaffScreenState extends State<StaffScreen> with LiveRefresh {
                   if (_error != null && !_loaded)
                     Expanded(
                       child: MessageState(
-                        emoji: '📡',
+                        motif: StitchMotif.offline,
                         title: l.kitchenTitle,
                         body: _error!,
                         action: FilledButton(onPressed: _refresh, child: Text(l.retry)),
@@ -293,7 +292,7 @@ class _Column extends StatelessWidget {
                   ),
                   child: Text(
                     '$count',
-                    style: TextStyle(color: count > 0 ? Colors.white : Jz.muted, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: count > 0 ? Colors.white : Jz.muted, fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
@@ -425,7 +424,7 @@ class _OrderCard extends StatelessWidget {
                   children: [
                     SizedBox(
                       width: 30,
-                      child: Text('${line.quantity}×', style: const TextStyle(fontWeight: FontWeight.w700)),
+                      child: Text('${line.quantity}×', style: const TextStyle(fontWeight: FontWeight.w600)),
                     ),
                     EmojiTile(emoji: line.emoji, photoId: line.menuItemId, color: Jz.saffron, size: 26, radius: 6),
                     const SizedBox(width: 8),
@@ -529,7 +528,7 @@ class _MenuSwitchesState extends State<_MenuSwitches> {
     try {
       repo.replaceMenuItem(await context.read<RoleApi>().setSoldOut(item.id, !available));
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(toast(context, '$e'));
     } finally {
       if (mounted) setState(() => _saving.remove(item.id));
     }
@@ -577,7 +576,11 @@ class _MenuSwitchesState extends State<_MenuSwitches> {
                           color: item.soldOut ? Jz.muted : Jz.ink,
                         ),
                       ),
-                      subtitle: Text(item.soldOut ? l.soldOut : '${shekels(item.price)} · ${l.available}'),
+                      subtitle: Text(
+                        item.soldOut
+                            ? l.soldOut
+                            : '${l.available}${context.isArabic ? '،' : ','} ${shekels(item.price)}',
+                      ),
                       activeThumbColor: Colors.white,
                       activeTrackColor: Jz.ink,
                     ),
@@ -613,7 +616,7 @@ class _PayBadge extends StatelessWidget {
         children: [
           Icon(icon, size: 14, color: Jz.ink),
           const SizedBox(width: 4),
-          Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700)),
+          Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600)),
         ],
       ),
     );

@@ -49,6 +49,9 @@ Color statusColor(OrderStatus s) => switch (s) {
   OrderStatus.cancelled => Jz.muted,
 };
 
+/// [statusColor] dark enough to read as text.
+Color statusTextColor(OrderStatus s) => statusColor(s) == Jz.saffron ? Jz.saffronText : statusColor(s);
+
 /// Live order status. Polls the API every 2 seconds while the order is active.
 class OrderTrackingScreen extends StatefulWidget {
   const OrderTrackingScreen({super.key, required this.orderId});
@@ -107,7 +110,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> with LiveRefr
       final order = await action();
       if (celebrate) setState(() => _celebrate = order.pointsEarned);
     } on ApiException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(toast(context, e.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -121,7 +124,9 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> with LiveRefr
     return Stack(
       children: [
         Scaffold(
-          appBar: AppBar(backgroundColor: Jz.limestone),
+          appBar: MediaQuery.sizeOf(context).width >= 1000 && order?.isDelivery == true
+              ? pageBar(context, content: 1240, pad: 32)
+              : pageBar(context, content: 640),
           body: order == null
               ? const Center(child: CircularProgressIndicator())
               : Center(
@@ -153,9 +158,10 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> with LiveRefr
                         child: ListView(
                           padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
                           children: [
-                            ...details.take(2),
-                            if (map != null) ...[const SizedBox(height: 20), map],
-                            ...details.skip(2),
+                            // What is happening now, then the map, then the full story.
+                            ...details.take(_leading),
+                            if (map != null) ...[const SizedBox(height: 16), map],
+                            ...details.skip(_leading),
                           ],
                         ),
                       );
@@ -164,9 +170,12 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> with LiveRefr
                 ),
         ),
         if (_celebrate != null)
-          Material(
-            type: MaterialType.transparency,
-            child: _PointsCelebration(points: _celebrate!, onDone: () => setState(() => _celebrate = null)),
+          // Covers the page for screen readers too; otherwise the map underneath takes the taps meant for Close.
+          BlockSemantics(
+            child: Material(
+              type: MaterialType.transparency,
+              child: _PointsCelebration(points: _celebrate!, onDone: () => setState(() => _celebrate = null)),
+            ),
           ),
       ],
     );
@@ -184,7 +193,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> with LiveRefr
     }
     return Column(
       children: [
-        DeliveryMap(tracking: t, height: tall ? 560 : 320),
+        DeliveryMap(tracking: t, height: tall ? 560 : 320, inPage: !tall),
         const SizedBox(height: 12),
         _DriverCard(tracking: t),
       ],
@@ -199,12 +208,15 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> with LiveRefr
     return context.tr(u.en, u.ar);
   }
 
+  /// How many of [_details] come before the map on phones: number, places and the current status.
+  static const _leading = 4;
+
   List<Widget> _details(BuildContext context, JahezRepository repo, Order order) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final branch = repo.branch(order.branchId);
     final where = order.isDelivery
-        ? '${context.tr(branch.nameEn, branch.nameAr)} → ${context.tr(repo.address(order.addressId!).labelEn, repo.address(order.addressId!).labelAr)}'
+        ? '${context.tr(branch.nameEn, branch.nameAr)} ${context.isArabic ? '←' : '→'} ${context.tr(repo.address(order.addressId!).labelEn, repo.address(order.addressId!).labelAr)}'
         : context.tr(branch.nameEn, branch.nameAr);
     final driverName = _tracking == null ? '' : context.tr(_tracking!.driver.nameEn, _tracking!.driver.nameAr);
     return [
@@ -213,8 +225,6 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> with LiveRefr
         padding: const EdgeInsets.only(top: 4),
         child: Text(where, style: text.bodyLarge?.copyWith(color: Jz.muted)),
       ),
-      const SizedBox(height: 28),
-      _Timeline(status: order.status, delivery: order.isDelivery),
       const SizedBox(height: 16),
       AnimatedSwitcher(
         duration: Jz.motion(context, 300),
@@ -229,6 +239,8 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> with LiveRefr
           child: Text(_liveUpdate(context, order) ?? _statusHint(l, order, driverName), style: text.bodyLarge),
         ),
       ),
+      const SizedBox(height: 24),
+      _Timeline(status: order.status, delivery: order.isDelivery),
       const SizedBox(height: 24),
       for (final line in order.lines)
         Padding(
@@ -381,8 +393,8 @@ class _TimelineStep extends StatelessWidget {
               child: AnimatedDefaultTextStyle(
                 duration: Jz.motion(context, 300),
                 style: (text.titleMedium ?? const TextStyle()).copyWith(
-                  color: on ? Jz.ink : Jz.muted.withValues(alpha: 0.6),
-                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  color: on ? Jz.ink : Jz.muted,
+                  fontWeight: active ? FontWeight.w600 : FontWeight.w500,
                 ),
                 child: Text(label),
               ),
@@ -494,7 +506,7 @@ class _PointsCelebrationState extends State<_PointsCelebration> with SingleTicke
       child: FadeTransition(
         opacity: _c,
         child: Container(
-          color: Jz.ink.withValues(alpha: 0.92),
+          color: Jz.ink,
           alignment: Alignment.center,
           child: ScaleTransition(
             scale: CurvedAnimation(parent: _c, curve: Curves.easeOutBack),
@@ -525,10 +537,11 @@ class _PointsCelebrationState extends State<_PointsCelebration> with SingleTicke
                   onPressed: widget.onDone,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white38),
+                    backgroundColor: Colors.transparent,
+                    side: const BorderSide(color: Colors.white70),
                     minimumSize: const Size(160, 48),
                   ),
-                  child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+                  child: Text(l.close),
                 ),
               ],
             ),
@@ -553,7 +566,7 @@ class _MoneyRow extends StatelessWidget {
         children: [
           Text(label, style: style),
           const Spacer(),
-          Text(value < 0 ? '−${shekels(-value)}' : shekels(value), style: style),
+          Text(value < 0 ? '−${shekels(-value)}' : shekels(value), textDirection: TextDirection.ltr, style: style),
         ],
       ),
     );
@@ -579,13 +592,20 @@ class _DriverCard extends StatelessWidget {
         : '${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}';
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Jz.surface, borderRadius: BorderRadius.circular(Jz.radiusMd)),
+      decoration: BoxDecoration(
+        color: Jz.surface,
+        borderRadius: BorderRadius.circular(Jz.radiusMd),
+        border: Border.all(color: Jz.line),
+      ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 24,
             backgroundColor: Jz.ink,
-            child: Text(name.characters.first, style: Jz.display(20, color: Colors.white)),
+            child: Text(
+              name.characters.first,
+              style: text.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -596,7 +616,7 @@ class _DriverCard extends StatelessWidget {
                 Row(
                   children: [
                     Flexible(
-                      child: Text(name, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                      child: Text(name, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                     ),
                     const SizedBox(width: 8),
                     const Icon(Icons.star_rounded, size: 16, color: Jz.saffron),
@@ -635,7 +655,8 @@ class _DriverCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(l.arrivingIn, style: text.labelMedium?.copyWith(color: Jz.muted)),
+              if (tracking.status != OrderStatus.delivered)
+                Text(l.arrivingIn, style: text.labelMedium?.copyWith(color: Jz.muted)),
               Text(
                 eta,
                 textDirection: TextDirection.ltr,

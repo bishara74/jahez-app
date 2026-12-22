@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -17,20 +17,15 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Order-ahead and loyalty demo app built with Flutter and Spring Boot.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Order ahead from three Beit Jala kitchens, follow your driver live on the map and earn points. In English and Arabic.">
+  <meta name="theme-color" content="#EEF0E8">
 
-  <!--
-    Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
-    corners of the screen, or a home indicator.
+  <!-- Start these downloads at once; otherwise each waits for the script before it. -->
+  <link rel="preload" href="main.dart.js" as="script">
+  <link rel="preload" href="assets/FontManifest.json" as="fetch" crossorigin="anonymous">
 
-    Without it, the browser keeps the app clear of them, and `SafeArea` and
-    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
-  -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+  <!-- wake-api: scripts/vercel_build.sh puts a request to the API here, so the free server starts waking while the app downloads. -->
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -46,13 +41,26 @@
 </head>
 <body>
   <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
+    What people see while Flutter loads: the Jahez mark, in the same place and size
+    as the app's own loading screen (Starting in lib/ui/core/widgets.dart).
   -->
+  <style>
+    body { margin: 0; background: #EEF0E8; }
+    #splash { position: fixed; inset: 0; display: grid; place-items: center; }
+    #splash path { animation: sew 1.6s ease-in-out infinite; }
+    @keyframes sew { 50% { opacity: .35; } }
+    @media (prefers-reduced-motion: reduce) { #splash path { animation: none; } }
+  </style>
+  <div id="splash" role="status" aria-label="Jahez">
+    <svg width="72" height="72" viewBox="0 0 9 9" aria-hidden="true">
+      <rect width="9" height="9" rx="2.34" fill="#17301F"/>
+      <path d="M1.16 4.16l.68 .68m0-.68l-.68 .68M2.16 5.16l.68 .68m0-.68l-.68 .68M3.16 6.16l.68 .68m0-.68l-.68 .68M4.16 5.16l.68 .68m0-.68l-.68 .68M5.16 4.16l.68 .68m0-.68l-.68 .68M6.16 3.16l.68 .68m0-.68l-.68 .68M7.16 2.16l.68 .68m0-.68l-.68 .68" stroke="#E0A526" stroke-width=".3" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <noscript>Jahez needs JavaScript to run.</noscript>
+  <script>
+    addEventListener('flutter-first-frame', () => document.getElementById('splash')?.remove(), { once: true });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

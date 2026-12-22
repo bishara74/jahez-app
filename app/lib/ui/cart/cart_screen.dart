@@ -8,6 +8,7 @@ import '../../data/services/route_sim.dart';
 import '../../data/services/jahez_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/app_settings.dart';
+import '../core/tatreez.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../order/order_tracking_screen.dart';
@@ -57,9 +58,8 @@ class _CartScreenState extends State<CartScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _placing = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e is ApiException ? e.message : AppLocalizations.of(context).errorLoad)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(toast(context, e is ApiException ? e.message : AppLocalizations.of(context).errorLoad));
     }
   }
 
@@ -72,139 +72,193 @@ class _CartScreenState extends State<CartScreen> {
     final balance = repo.loyalty?.points ?? 0;
     final maxRedeem = cart.maxRedeemable(balance);
 
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Jz.limestone,
-        title: Text(l.yourOrder, style: Jz.display(24)),
-      ),
-      body: cart.isEmpty
-          ? MessageState(
-              emoji: '🧺',
-              title: l.cartEmpty,
-              body: l.cartEmptyHint,
-              action: OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.browseMenu)),
-            )
-          : Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-                  children: [
-                    for (final line in cart.lines)
-                      Dismissible(
-                        key: ValueKey(line.item.id),
-                        onDismissed: (_) => cart.setQuantity(line, 0),
-                        background: Container(
-                          alignment: AlignmentDirectional.centerEnd,
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          color: Jz.pomegranate.withValues(alpha: 0.12),
-                          child: const Icon(Icons.delete_outline, color: Jz.pomegranate),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Row(
-                            children: [
-                              EmojiTile(
-                                emoji: line.item.emoji,
-                                photoId: line.item.id,
-                                radius: 14,
-                                color: Jz.brandColor(repo.brand(line.item.brandId).color),
-                                size: 56,
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      context.tr(line.item.nameEn, line.item.nameAr),
-                                      style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                                    ),
-                                    Text(shekels(line.total), style: text.bodyMedium?.copyWith(color: Jz.muted)),
-                                  ],
-                                ),
-                              ),
-                              QuantityStepper(
-                                compact: true,
-                                value: line.quantity,
-                                onChanged: (v) => cart.setQuantity(line, v),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    const SizedBox(height: 20),
-                    _FulfillmentToggle(value: cart.fulfillment, onChanged: cart.setFulfillment),
-                    const SizedBox(height: 20),
-                    AnimatedSize(
-                      duration: Jz.motion(context, 280),
-                      curve: Curves.easeOutCubic,
-                      alignment: Alignment.topCenter,
-                      child: cart.fulfillment == Fulfillment.delivery
-                          ? _DeliveryOptions(cart: cart, repo: repo)
-                          : _PickupOptions(cart: cart, repo: repo),
-                    ),
-                    const SizedBox(height: 24),
-                    _PaymentOptions(cart: cart),
-                    const SizedBox(height: 24),
-                    if (maxRedeem >= 100) ...[
-                      Row(
-                        children: [
-                          Text(l.usePoints, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                          const Spacer(),
-                          Text('${cart.redeemPoints}', style: text.titleMedium?.copyWith(color: Jz.pomegranate)),
-                        ],
-                      ),
-                      Slider(
-                        value: cart.redeemPoints.clamp(0, maxRedeem).toDouble(),
-                        max: maxRedeem.toDouble(),
-                        divisions: maxRedeem ~/ 100,
-                        activeColor: Jz.saffron,
-                        label: '${cart.redeemPoints}',
-                        onChanged: (v) => cart.setRedeem(v.round()),
-                      ),
-                      Text(l.usePointsHint(balance), style: text.bodySmall?.copyWith(color: Jz.muted)),
-                      const SizedBox(height: 20),
-                    ],
-                    PromoField(cart: cart),
-                    const SizedBox(height: 16),
-                    _SummaryRow(label: l.subtotal, value: cart.subtotal),
-                    if (cart.discount > 0) _SummaryRow(label: l.discount, value: -cart.discount),
-                    if (cart.deliveryFee > 0) _SummaryRow(label: l.deliveryFee, value: cart.deliveryFee),
-                    if (cart.promo != null)
-                      _SummaryRow(label: l.promoLine(cart.promo!.code), value: -cart.promoDiscount),
-                    const Divider(height: 24, color: Jz.line),
-                    _SummaryRow(label: l.total, value: cart.total, strong: true),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        const Text('✦', style: TextStyle(color: Jz.saffron, fontSize: 18)),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            cart.fulfillment == Fulfillment.delivery
-                                ? l.pointsOnDelivery(cart.pointsToEarn)
-                                : l.earnPoints(cart.pointsToEarn),
-                            style: text.bodyMedium,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: _placing ? null : _place,
-                      child: _placing
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
-                            )
-                          : Text('${l.placeOrder}  ${shekels(cart.total)}'),
-                    ),
-                  ],
+    if (cart.isEmpty) {
+      return Scaffold(
+        appBar: pageBar(context, content: 640, title: l.yourOrder),
+        body: MessageState(
+          motif: StitchMotif.bag,
+          title: l.cartEmpty,
+          body: l.cartEmptyHint,
+          action: OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.browseMenu)),
+        ),
+      );
+    }
+
+    final delivery = cart.fulfillment == Fulfillment.delivery;
+    final choices = [
+      for (final line in cart.lines)
+        Dismissible(
+          key: ValueKey(line.item.id),
+          onDismissed: (_) => cart.setQuantity(line, 0),
+          background: Container(
+            alignment: AlignmentDirectional.centerEnd,
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            color: Jz.pomegranate.withValues(alpha: 0.12),
+            child: const Icon(Icons.delete_outline, color: Jz.pomegranate),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                EmojiTile(
+                  emoji: line.item.emoji,
+                  photoId: line.item.id,
+                  radius: Jz.radiusSm,
+                  color: Jz.brandColor(repo.brand(line.item.brandId).color),
+                  size: 64,
                 ),
-              ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.tr(line.item.nameEn, line.item.nameAr),
+                        style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      Text(shekels(line.total), style: text.bodyMedium?.copyWith(color: Jz.muted)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                QuantityStepper(compact: true, value: line.quantity, onChanged: (v) => cart.setQuantity(line, v)),
+              ],
             ),
+          ),
+        ),
+      const SizedBox(height: 20),
+      _FulfillmentToggle(value: cart.fulfillment, onChanged: cart.setFulfillment),
+      const SizedBox(height: 20),
+      AnimatedSize(
+        duration: Jz.motion(context, 280),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: delivery ? _DeliveryOptions(cart: cart, repo: repo) : _PickupOptions(cart: cart, repo: repo),
+      ),
+      const SizedBox(height: 24),
+      _PaymentOptions(cart: cart),
+    ];
+
+    final summary = [
+      if (maxRedeem >= 100) ...[
+        Row(
+          children: [
+            Text(l.usePoints, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+            const Spacer(),
+            Text(
+              '${cart.redeemPoints}',
+              style: text.titleMedium?.copyWith(color: cart.redeemPoints > 0 ? Jz.pomegranate : Jz.muted),
+            ),
+          ],
+        ),
+        Slider(
+          value: cart.redeemPoints.clamp(0, maxRedeem).toDouble(),
+          max: maxRedeem.toDouble(),
+          divisions: maxRedeem ~/ 100,
+          activeColor: Jz.ink,
+          inactiveColor: Jz.sage,
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          label: '${cart.redeemPoints}',
+          onChanged: (v) => cart.setRedeem(v.round()),
+        ),
+        Text(l.usePointsHint(balance), style: text.bodySmall?.copyWith(color: Jz.muted)),
+        const SizedBox(height: 16),
+      ],
+      PromoField(cart: cart),
+      const SizedBox(height: 12),
+      _SummaryRow(label: l.subtotal, value: cart.subtotal),
+      if (cart.discount > 0) _SummaryRow(label: l.discount, value: -cart.discount),
+      if (cart.deliveryFee > 0) _SummaryRow(label: l.deliveryFee, value: cart.deliveryFee),
+      if (cart.promo != null) _SummaryRow(label: l.promoLine(cart.promo!.code), value: -cart.promoDiscount),
+      const Divider(height: 24, color: Jz.line),
+      _SummaryRow(label: l.total, value: cart.total, strong: true),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          const StitchMark(),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              delivery ? l.pointsOnDelivery(cart.pointsToEarn) : l.earnPoints(cart.pointsToEarn),
+              style: text.bodyMedium,
+            ),
+          ),
+        ],
+      ),
+    ];
+
+    final place = FilledButton(
+      onPressed: _placing ? null : _place,
+      child: _placing
+          ? const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+            )
+          : Text('${l.placeOrder}  ${shekels(cart.total)}'),
+    );
+
+    if (MediaQuery.sizeOf(context).width >= 1000) {
+      // Desktop: what you chose on the left, what it costs always in view on the right.
+      return Scaffold(
+        appBar: pageBar(context, content: 1080, title: l.yourOrder),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1080),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: choices),
+                ),
+                SizedBox(
+                  width: 420,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                    child: Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Jz.surface,
+                        borderRadius: BorderRadius.circular(Jz.radiusMd),
+                        border: Border.all(color: Jz.line),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [...summary, const SizedBox(height: 20), place],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return Scaffold(
+      appBar: pageBar(context, content: 640, title: l.yourOrder),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            children: [...choices, const SizedBox(height: 24), ...summary],
+          ),
+        ),
+      ),
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Jz.surface,
+          border: Border(top: BorderSide(color: Jz.line)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            child: Align(heightFactor: 1, child: SizedBox(width: 600, child: place)),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -227,7 +281,8 @@ class _SummaryRow extends StatelessWidget {
           TweenAnimationBuilder<double>(
             tween: Tween(end: value),
             duration: Jz.motion(context, 400),
-            builder: (_, v, _) => Text(v < 0 ? '−${shekels(-v)}' : shekels(v), style: style),
+            builder: (_, v, _) =>
+                Text(v < 0 ? '−${shekels(-v)}' : shekels(v), textDirection: TextDirection.ltr, style: style),
           ),
         ],
       ),
@@ -255,7 +310,11 @@ class _FulfillmentToggle extends StatelessWidget {
     return Container(
       height: 56,
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: Jz.surface, borderRadius: BorderRadius.circular(Jz.radiusMd)),
+      decoration: BoxDecoration(
+        color: Jz.surface,
+        borderRadius: BorderRadius.circular(Jz.radiusMd),
+        border: Border.all(color: Jz.line),
+      ),
       child: LayoutBuilder(
         builder: (context, c) => Stack(
           children: [
@@ -365,46 +424,16 @@ class _DeliveryOptions extends StatelessWidget {
         for (final a in repo.addresses)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Material(
-              color: Jz.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Jz.radiusSm + 2),
-                side: BorderSide(color: a.id == selectedId ? Jz.ink : Colors.transparent, width: 2),
-              ),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(Jz.radiusSm + 2),
-                onTap: () => cart.setAddress(a.id),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  child: Row(
-                    children: [
-                      Icon(switch (a.id) {
-                        'home' => Icons.home_outlined,
-                        'work' => Icons.work_outline,
-                        _ => Icons.favorite_outline,
-                      }, color: a.id == selectedId ? Jz.pomegranate : Jz.muted),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.tr(a.labelEn, a.labelAr),
-                              style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                            ),
-                            Text(context.tr(a.detailEn, a.detailAr), style: text.bodyMedium?.copyWith(color: Jz.muted)),
-                          ],
-                        ),
-                      ),
-                      AnimatedOpacity(
-                        opacity: a.id == selectedId ? 1 : 0,
-                        duration: Jz.motion(context, 200),
-                        child: const Icon(Icons.check_circle, color: Jz.ink),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            child: ChoiceTile(
+              selected: a.id == selectedId,
+              icon: switch (a.id) {
+                'home' => Icons.home_outlined,
+                'work' => Icons.work_outline,
+                _ => Icons.location_on_outlined,
+              },
+              title: context.tr(a.labelEn, a.labelAr),
+              subtitle: context.tr(a.detailEn, a.detailAr),
+              onTap: () => cart.setAddress(a.id),
             ),
           ),
         const SizedBox(height: 4),
@@ -433,55 +462,12 @@ class _PaymentOptions extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final card = cart.card;
     final delivery = cart.fulfillment == Fulfillment.delivery;
-    Widget option({
-      required bool selected,
-      required IconData icon,
-      required String title,
-      required String subtitle,
-      required VoidCallback onTap,
-      Widget? trailing,
-    }) => Material(
-      color: Jz.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Jz.radiusSm),
-        side: BorderSide(color: selected ? Jz.ink : Jz.line, width: selected ? 1.6 : 1),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-          child: Row(
-            children: [
-              Icon(icon, color: selected ? Jz.ink : Jz.muted),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                    Text(subtitle, style: text.bodySmall?.copyWith(color: Jz.muted)),
-                  ],
-                ),
-              ),
-              ?trailing,
-              Icon(
-                selected ? Icons.radio_button_checked : Icons.radio_button_off,
-                color: selected ? Jz.pomegranate : Jz.line,
-              ),
-              const SizedBox(width: 6),
-            ],
-          ),
-        ),
-      ),
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l.paymentTitle, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 10),
-        option(
+        ChoiceTile(
           selected: cart.payByCard && card != null,
           icon: Icons.credit_card,
           title: l.payCard,
@@ -490,7 +476,7 @@ class _PaymentOptions extends StatelessWidget {
           trailing: card == null ? null : TextButton(onPressed: () => _addCard(context), child: Text(l.changeCard)),
         ),
         const SizedBox(height: 8),
-        option(
+        ChoiceTile(
           selected: !cart.payByCard || card == null,
           icon: Icons.payments_outlined,
           title: l.payCash,

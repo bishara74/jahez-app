@@ -6,6 +6,7 @@ import '../../data/repositories/jahez_repository.dart';
 import '../../data/services/jahez_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/tokens.dart';
+import '../core/widgets.dart';
 
 /// Five stars and an optional note, shown once an order has been handed over.
 class RateOrderCard extends StatefulWidget {
@@ -34,9 +35,8 @@ class _RateOrderCardState extends State<RateOrderCard> {
       await context.read<JahezRepository>().rate(widget.order, _stars, note.isEmpty ? null : note);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e is ApiException ? e.message : AppLocalizations.of(context).errorLoad)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(toast(context, e is ApiException ? e.message : AppLocalizations.of(context).errorLoad));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -80,11 +80,10 @@ class _RateOrderCardState extends State<RateOrderCard> {
                       for (var i = 1; i <= 5; i++)
                         IconButton(
                           tooltip: l.rateStars(i),
-                          visualDensity: VisualDensity.compact,
                           onPressed: _sending ? null : () => setState(() => _stars = i),
                           icon: Icon(
                             i <= _stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                            color: i <= _stars ? Jz.saffron : Jz.line,
+                            color: i <= _stars ? Jz.saffron : Jz.outline,
                             size: 34,
                           ),
                         ),
@@ -97,11 +96,7 @@ class _RateOrderCardState extends State<RateOrderCard> {
                       maxLength: 300,
                       minLines: 1,
                       maxLines: 3,
-                      decoration: InputDecoration(
-                        hintText: l.rateNoteHint,
-                        isDense: true,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(Jz.radiusSm)),
-                      ),
+                      decoration: InputDecoration(hintText: l.rateNoteHint),
                     ),
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
@@ -142,7 +137,7 @@ class Stars extends StatelessWidget {
               ? Icons.star_half_rounded
               : Icons.star_outline_rounded,
           size: size,
-          color: Jz.saffron,
+          color: value >= i - 0.5 ? Jz.saffron : Jz.outline,
         ),
     ],
   );
