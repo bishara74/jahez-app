@@ -9,4 +9,11 @@ class AppConfig {
 
   /// Sentry project DSN for error reports. Empty = off.
   static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
+
+  /// Street map images. OpenStreetMap's own server needs no key and is fine for a demo's traffic;
+  /// a busy app needs a provider with a plan.
+  static const mapTiles = String.fromEnvironment(
+    'MAP_TILES',
+    defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  );
 }

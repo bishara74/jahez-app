@@ -151,7 +151,7 @@ def driver_shares_location():
         },
         customer,
     )
-    tap("^Accept", seconds=60, scroll=True)
+    tap("Take this delivery", seconds=60, scroll=True)
     tap("Share my live location", scroll=True)
     tap("While using the app")
     wait("Sharing your location with the customer")

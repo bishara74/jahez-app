@@ -2,12 +2,21 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../config/app_config.dart';
 import '../../data/models/models.dart';
 import '../../data/services/route_sim.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/tokens.dart';
 
 LatLng _ll(GeoPoint p) => LatLng(p.lat, p.lng);
+
+/// Fades the street map to light, nearly grey tones, so the route and markers lead.
+const _quiet = ColorFilter.matrix([
+  0.348, 0.456, 0.046, 0, 38, //
+  0.136, 0.668, 0.046, 0, 38, //
+  0.136, 0.456, 0.258, 0, 38, //
+  0, 0, 0, 1, 0, //
+]);
 
 /// Live delivery map: the route from branch to door, the part already driven in
 /// solid ink and the rest dashed, and a driver marker that glides between updates.
@@ -109,13 +118,14 @@ class _DeliveryMapState extends State<DeliveryMap> with SingleTickerProviderStat
                 onMapReady: () => _mapReady = true,
               ),
               children: [
-                TileLayer(
-                  // CARTO's light basemap: quiet greys that let the route and markers lead.
-                  urlTemplate: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-                  subdomains: const ['a', 'b', 'c', 'd'],
-                  retinaMode: RetinaMode.isHighDensity(context),
-                  userAgentPackageName: 'com.jahez.jahez_app',
-                  maxZoom: 19,
+                ColorFiltered(
+                  colorFilter: _quiet,
+                  child: TileLayer(
+                    urlTemplate: AppConfig.mapTiles,
+                    retinaMode: RetinaMode.isHighDensity(context),
+                    userAgentPackageName: 'com.jahez.jahez_app',
+                    maxZoom: 19,
+                  ),
                 ),
                 AnimatedBuilder(
                   animation: _glide,
@@ -179,7 +189,7 @@ class _DeliveryMapState extends State<DeliveryMap> with SingleTickerProviderStat
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: const Text(
-                  '© OpenStreetMap contributors © CARTO',
+                  '© OpenStreetMap contributors',
                   textDirection: TextDirection.ltr,
                   style: TextStyle(fontSize: 10, color: Jz.muted),
                 ),
