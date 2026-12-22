@@ -133,7 +133,8 @@ test('sign out of all devices ends the other browser too', async ({ page, browse
 
   await openAccount(page);
   await tap(page, button(page, 'Sign out of all devices'));
-  await tap(page, button(page, 'Sign out').last());
+  await expect(says(page, /This ends your session on every phone/)).toBeVisible();
+  await find(page, button(page, 'Sign out').last());
   await expect(button(page, 'Try it as a guest')).toBeVisible();
   await open(other);
   await expect(button(other, 'Try it as a guest')).toBeVisible();
