@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../auth/account_screen.dart';
 import '../core/app_settings.dart';
 import '../core/live_refresh.dart';
+import '../core/tatreez.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import 'detail_panels.dart';
@@ -126,8 +127,8 @@ class _DashboardScreenState extends State<DashboardScreen> with LiveRefresh {
                             ],
                             selected: {_days},
                             showSelectedIcon: false,
-                            style: SegmentedButton.styleFrom(
-                              minimumSize: const Size(48, 44),
+                            style: const ButtonStyle(
+                              minimumSize: WidgetStatePropertyAll(Size(48, 48)),
                               visualDensity: VisualDensity.standard,
                             ),
                             onSelectionChanged: (s) => _filter(days: s.first),
@@ -143,7 +144,7 @@ class _DashboardScreenState extends State<DashboardScreen> with LiveRefresh {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 14),
                           child: MessageState(
-                            emoji: '📡',
+                            motif: StitchMotif.offline,
                             title: l.dashTab,
                             body: _error!,
                             action: FilledButton(onPressed: _load, child: Text(l.retry)),
@@ -249,11 +250,12 @@ class _BranchMenu extends StatelessWidget {
       ],
       builder: (context, menu, _) => OutlinedButton.icon(
         onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: Jz.ink,
-          minimumSize: const Size(48, 44),
+        // As tall as the period buttons beside it, with a finger-sized area around it.
+        style: const ButtonStyle(
+          minimumSize: WidgetStatePropertyAll(Size(48, 40)),
+          tapTargetSize: MaterialTapTargetSize.padded,
           visualDensity: VisualDensity.standard,
-          side: BorderSide(color: Theme.of(context).colorScheme.outline),
+          textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
         ),
         icon: const Icon(Icons.storefront_outlined, size: 18),
         label: Row(

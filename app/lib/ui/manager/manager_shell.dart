@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../core/jahez_mark.dart';
-import '../core/tokens.dart';
 import '../staff/staff_screen.dart';
 import 'dashboard_screen.dart';
 
@@ -38,8 +37,6 @@ class _ManagerShellState extends State<ManagerShell> {
                   selectedIndex: _tab,
                   onDestinationSelected: go,
                   labelType: NavigationRailLabelType.all,
-                  backgroundColor: Jz.surface,
-                  indicatorColor: Jz.ink.withValues(alpha: 0.10),
                   leading: const Padding(padding: EdgeInsets.symmetric(vertical: 20), child: JahezMark(size: 44)),
                   destinations: [
                     for (final d in destinations)
