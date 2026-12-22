@@ -64,10 +64,16 @@ jobs:
         working-directory: e2e
       - run: npx playwright install --with-deps chromium
         working-directory: e2e
-      - run: npx playwright test
+      - run: npx playwright test --project=app
         working-directory: e2e
+      # Staff and driver, also when something above failed: one run then shows everything that is wrong.
+      - run: npx playwright test --project=roles --no-deps --output=test-results-roles
+        if: success() || failure()
+        working-directory: e2e
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-roles
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-report
-          path: e2e/playwright-report
+          path: e2e/playwright-report*
