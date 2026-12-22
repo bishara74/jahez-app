@@ -46,7 +46,7 @@ class _StitchChartState extends State<StitchChart> {
 
     TextPainter paintText(String s) => TextPainter(
       text: TextSpan(text: s, style: style),
-      textDirection: TextDirection.ltr,
+      textDirection: Directionality.of(context),
     )..layout();
     final tickText = [for (final t in ticks) paintText(money(t))];
     final axis = tickText.map((t) => t.width).fold(0.0, math.max) + 10;

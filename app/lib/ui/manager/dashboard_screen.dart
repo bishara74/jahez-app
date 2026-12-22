@@ -126,7 +126,10 @@ class _DashboardScreenState extends State<DashboardScreen> with LiveRefresh {
                             ],
                             selected: {_days},
                             showSelectedIcon: false,
-                            style: SegmentedButton.styleFrom(minimumSize: const Size(48, 44)),
+                            style: SegmentedButton.styleFrom(
+                              minimumSize: const Size(48, 44),
+                              visualDensity: VisualDensity.standard,
+                            ),
                             onSelectionChanged: (s) => _filter(days: s.first),
                           ),
                           _BranchMenu(
@@ -249,6 +252,7 @@ class _BranchMenu extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           foregroundColor: Jz.ink,
           minimumSize: const Size(48, 44),
+          visualDensity: VisualDensity.standard,
           side: BorderSide(color: Theme.of(context).colorScheme.outline),
         ),
         icon: const Icon(Icons.storefront_outlined, size: 18),
