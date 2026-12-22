@@ -102,21 +102,6 @@ jobs:
           name: android-screenshots
           path: e2e/android/out
 
-      - if: always()
-        name: TEMPORARY screenshots in the log
-        run: |
-          pip install -q --break-system-packages pillow
-          cd e2e/android/out
-          grep -iE "flutter|jahez|FATAL|ANR in" logcat.txt | cut -c1-240 | tail -60 || true
-          python3 - <<'EOF'
-          import base64, glob, io
-          from PIL import Image
-          for f in sorted(glob.glob("*.png")):
-              i = Image.open(f).convert("RGB"); i.thumbnail((480, 1100)); b = io.BytesIO(); i.save(b, "JPEG", quality=70)
-              t = base64.b64encode(b.getvalue()).decode()
-              for n in range(0, len(t), 4000): print("SHOT", f, t[n:n + 4000])
-          EOF
-
   # One release that always holds the newest build of main, so its download link never changes.
   publish:
     needs: build

@@ -108,12 +108,6 @@ def start_api():
 
 def released_app_starts(apk):
     adb("install", "-r", apk)
-    adb("shell", "am", "start", "-W", "-a", "android.settings.APPLICATION_DETAILS_SETTINGS", "-d", "package:" + APP)  # TEMP
-    time.sleep(3)  # TEMP
-    shot("0-icon")  # TEMP
-    adb("shell", "am", "start", "-n", f"{APP}/.MainActivity")  # TEMP
-    time.sleep(0.3)  # TEMP
-    shot("0-splash")  # TEMP
     start()
     wait("Try it as a guest", seconds=90)
     shot("1-welcome")
