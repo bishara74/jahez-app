@@ -72,11 +72,23 @@ const chip = (page, name) => page.getByRole('checkbox', { name, exact: true });
 const says = (page, text) => page.getByText(text).or(page.getByRole('group', { name: text })).or(page.getByRole('img', { name: text })).first();
 const tab = (page, name) => page.getByRole('tab', { name });
 
+/** Types into [field], replacing what is there, and checks that it arrived. */
 async function type(page, field, text) {
+  const plain = (v) => v.replace(/[\s/]/g, ''); // card numbers and dates get spaces and slashes as you type
   await find(page, field);
-  await expect(field.first()).toBeFocused();
+  let input = field.first();
+  try {
+    await expect(field.first()).toBeFocused({ timeout: 3_000 });
+  } catch {
+    // If Flutter focused the field before the semantics tree was switched on (a slow machine and an autofocused
+    // field), its hidden editing input keeps the focus. The keys reach the same field through it.
+    input = page.locator('input.transparentTextEditing, textarea.transparentTextEditing').first();
+    await expect(input).toBeFocused();
+  }
+  const element = await input.elementHandle(); // the label, and so [field], can change while typing
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type(text, { delay: 15 });
+  await expect.poll(async () => plain(await element.inputValue())).toBe(plain(text));
 }
 
 /** One tap into the kitchen ('Branch staff') or the driver's app ('Driver'). */
