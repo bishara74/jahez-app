@@ -39,6 +39,13 @@ android {
         }
     }
 
+    // Compress native code inside the APK. People download the file itself, and this halves it.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             // On your own machine the debug key is used, so `flutter run --release` works.

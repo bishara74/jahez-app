@@ -56,7 +56,10 @@ def wait(pattern, seconds=45, scroll=False):
         box = look(pattern)
         if box:
             return box
-        if scroll:
+        slow = look("^Wait$")  # "Pixel Launcher isn't responding": the emulator itself is still settling
+        if slow:
+            adb("shell", "input", "tap", str((slow[0] + slow[2]) // 2), str((slow[1] + slow[3]) // 2))
+        elif scroll:
             adb("shell", "input", "swipe", "540", "1600", "540", "900", "300")
         time.sleep(0.5)
     raise AssertionError(f"never saw {pattern!r}; on screen: {[label for label, _ in screen()]}")
@@ -166,6 +169,7 @@ def main():
     server = start_api()
     try:
         adb("logcat", "-c")
+        adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
         released_app_starts(release)
         adb("install", "-r", local)
         adb("reverse", "tcp:8080", "tcp:8080")
