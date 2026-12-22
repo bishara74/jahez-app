@@ -49,7 +49,8 @@ public class SecurityConfig {
                                 "/api/addresses", "/api/rewards", "/api/ai", "/api/ratings", "/api/promos").permitAll()
                         .requestMatchers("/api/auth/logout-all").authenticated()
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/api/staff/**").hasAnyRole("STAFF", "ADMIN")
+                        .requestMatchers("/api/staff/**").hasAnyRole("STAFF", "MANAGER", "ADMIN")
+                        .requestMatchers("/api/manager/**").hasAnyRole("MANAGER", "ADMIN")
                         .requestMatchers("/api/driver/**").hasAnyRole("DRIVER", "ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o

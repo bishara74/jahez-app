@@ -18,7 +18,10 @@ class AppUser {
   final bool google;
   final bool hasPassword;
 
-  bool get isStaff => role == UserRole.staff || role == UserRole.admin;
+  bool get isStaff => role == UserRole.staff || isManager;
+
+  /// Sees the sales dashboard, on top of everything staff can do.
+  bool get isManager => role == UserRole.manager || role == UserRole.admin;
   bool get isDriver => role == UserRole.driver;
 
   String get initial => name.trim().isEmpty ? '?' : String.fromCharCode(name.trim().runes.first).toUpperCase();
@@ -48,6 +51,7 @@ enum UserRole {
   customer('CUSTOMER'),
   driver('DRIVER'),
   staff('STAFF'),
+  manager('MANAGER'),
   admin('ADMIN');
 
   const UserRole(this.wire);

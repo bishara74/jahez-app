@@ -39,7 +39,7 @@ class ApiService implements JahezService {
       _send((h) => _client.post(_uri(path), headers: h, body: jsonEncode(body ?? {})).timeout(timeout));
 
   /// For the staff and driver tools, which only exist on the real server.
-  Future<dynamic> getJson(String path) => _get(path);
+  Future<dynamic> getJson(String path, [Map<String, String>? query]) => _get(path, query);
   Future<dynamic> postJson(String path, [Object? body]) => _post(path, body);
   Future<dynamic> putJson(String path, Object body) =>
       _send((h) => _client.put(_uri(path), headers: h, body: jsonEncode(body)).timeout(_timeout));

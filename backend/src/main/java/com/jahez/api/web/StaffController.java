@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/** Branch staff: the live order board and sold-out switches. STAFF or ADMIN only (see SecurityConfig). */
+/** Branch staff: the live order board and sold-out switches. STAFF, MANAGER or ADMIN only (see SecurityConfig). */
 @Tag(name = "Staff")
 @RestController
 @RequestMapping("/api/staff")

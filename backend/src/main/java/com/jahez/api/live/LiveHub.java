@@ -97,7 +97,7 @@ public class LiveHub extends TextWebSocketHandler implements OrderEvents {
     public void changed(Order order) {
         Map<String, Object> nudge = Map.of("type", "order", "id", order.getId(), "status", order.getStatus().name());
         broadcast(u -> u.id().equals(order.getCustomerId()), nudge);
-        broadcast(u -> u.role() == Role.STAFF || u.role() == Role.ADMIN, Map.of("type", "board"));
+        broadcast(u -> u.role().isStaff(), Map.of("type", "board"));
         if (order.getFulfillment() == Fulfillment.DELIVERY) {
             broadcast(u -> u.role() == Role.DRIVER, Map.of("type", "jobs"));
         }

@@ -812,4 +812,192 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tryManager => 'مدير';
+
+  @override
+  String get roleManager => 'مدير';
+
+  @override
+  String get dashTab => 'لوحة المتابعة';
+
+  @override
+  String dashPeriod(String days) {
+    String _temp0 = intl.Intl.selectLogic(days, {'7': '7 أيام', '28': '4 أسابيع', 'other': '12 أسبوعًا'});
+    return '$_temp0';
+  }
+
+  @override
+  String get dashSample => 'بيانات تجريبية. الطلبات الجديدة في هذه النسخة تُضاف إلى المبيعات والأطباق فور وصولها.';
+
+  @override
+  String get dashSales => 'المبيعات';
+
+  @override
+  String dashUp(String days, int percent) {
+    String _temp0 = intl.Intl.selectLogic(days, {
+      '7': 'أعلى بنسبة $percent% من الأيام السبعة السابقة',
+      '28': 'أعلى بنسبة $percent% من الأسابيع الأربعة السابقة',
+      'other': 'أعلى بنسبة $percent% من الأسابيع الاثني عشر السابقة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String dashDown(String days, int percent) {
+    String _temp0 = intl.Intl.selectLogic(days, {
+      '7': 'أقل بنسبة $percent% من الأيام السبعة السابقة',
+      '28': 'أقل بنسبة $percent% من الأسابيع الأربعة السابقة',
+      'other': 'أقل بنسبة $percent% من الأسابيع الاثني عشر السابقة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String dashSame(String days) {
+    String _temp0 = intl.Intl.selectLogic(days, {
+      '7': 'مثل الأيام السبعة السابقة',
+      '28': 'مثل الأسابيع الأربعة السابقة',
+      'other': 'مثل الأسابيع الاثني عشر السابقة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get dashOrders => 'الطلبات';
+
+  @override
+  String get dashAverageOrder => 'متوسط الطلب';
+
+  @override
+  String get dashCancelled => 'الملغاة';
+
+  @override
+  String dashBestDay(String date) {
+    return 'أفضل يوم: $date';
+  }
+
+  @override
+  String dashBestWeek(String date) {
+    return 'أفضل أسبوع: $date';
+  }
+
+  @override
+  String dashSoFar(String date) {
+    return '$date، حتى الآن';
+  }
+
+  @override
+  String dashOrderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب',
+      many: '$count طلبًا',
+      few: '$count طلبات',
+      two: 'طلبان',
+      one: 'طلب واحد',
+      zero: 'لا طلبات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashShowTable => 'عرض كجدول';
+
+  @override
+  String get dashShowChart => 'عرض كرسم';
+
+  @override
+  String get dashDay => 'اليوم';
+
+  @override
+  String get dashWeek => 'الأسبوع';
+
+  @override
+  String get dashNoSales => 'لا مبيعات في هذه الفترة بعد.';
+
+  @override
+  String get dashDishes => 'الأطباق الأكثر مبيعًا';
+
+  @override
+  String dashSold(String count) {
+    return 'بيع $count';
+  }
+
+  @override
+  String dashAllDishes(int count) {
+    return 'عرض كل الأطباق ($count)';
+  }
+
+  @override
+  String get dashFewerDishes => 'عرض أقل';
+
+  @override
+  String get dashDelivery => 'أوقات التوصيل';
+
+  @override
+  String get dashOrderToDoor => 'في المتوسط، من الطلب حتى الباب';
+
+  @override
+  String dashFaster(String time) {
+    return 'أسرع من السابق بـ$time';
+  }
+
+  @override
+  String dashSlower(String time) {
+    return 'أبطأ من السابق بـ$time';
+  }
+
+  @override
+  String get dashKitchen => 'في المطبخ';
+
+  @override
+  String get dashWaiting => 'بانتظار السائق';
+
+  @override
+  String get dashDriving => 'على الطريق';
+
+  @override
+  String dashNineInTen(String time) {
+    return 'تسعة من كل عشرة توصيلات تصل خلال $time.';
+  }
+
+  @override
+  String get dashNoDeliveries => 'لم تصل أي توصيلات في هذه الفترة.';
+
+  @override
+  String dashUnder(int to) {
+    return 'أقل من $to دقيقة';
+  }
+
+  @override
+  String dashBetween(int from, int to) {
+    return '$from إلى $to دقيقة';
+  }
+
+  @override
+  String dashOver(int from) {
+    return '$from دقيقة أو أكثر';
+  }
+
+  @override
+  String dashMinutes(int count) {
+    return '$count دقيقة';
+  }
+
+  @override
+  String dashMinSec(int minutes, int seconds) {
+    return '$minutes د $seconds ث';
+  }
+
+  @override
+  String get dashBranches => 'الفروع';
+
+  @override
+  String get dashBranch => 'الفرع';
+
+  @override
+  String get dashDeliveryShort => 'التوصيل';
 }

@@ -99,3 +99,31 @@ test('a driver takes a delivery, shares their location and collects cash', async
   await tap(page, button(page, 'Close'));
   await reveal(page, says(page, /Paid in cash/));
 });
+
+test('a manager watches a new order reach the numbers, and can open the kitchen', async ({ page, browser }) => {
+  const manager = await anotherPerson(browser);
+  await demo(manager, 'Manager');
+  await expect(says(manager, /Sample data/)).toBeVisible();
+  await expect(says(manager, /Up \d+% on|Down \d+% on|Level with/)).toBeVisible();
+  const orders = async () => {
+    const box = says(manager, /^Orders\s+[\d,]+/);
+    const text = (await box.getAttribute('aria-label')) ?? (await box.textContent());
+    return Number(text.match(/Orders\s+([\d,]+)/)[1].replace(',', ''));
+  };
+  const before = await orders();
+
+  await guest(page);
+  await addDish(page, 'Lentil Soup');
+  await openBag(page);
+  const id = await placeOrder(page);
+  // The sample day may add an order of its own meanwhile, so at least one more.
+  await expect.poll(orders).toBeGreaterThan(before);
+
+  await tap(manager, button(manager, '7 days'));
+  await expect(says(manager, /on the 7 days before|Level with the 7 days/)).toBeVisible();
+  await reveal(manager, says(manager, 'Top dishes'));
+  await reveal(manager, says(manager, /Nine in ten arrive within \d+ min/));
+
+  await tap(manager, tab(manager, 'Kitchen'));
+  await expect(card(manager, id)).toBeVisible();
+});

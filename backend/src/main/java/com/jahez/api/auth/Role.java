@@ -1,8 +1,8 @@
 package com.jahez.api.auth;
 
-/** What a signed-in person may do. Staff and admins run branches; drivers deliver. */
+/** What a signed-in person may do. Staff run a branch, managers also see its numbers; drivers deliver. */
 public enum Role {
-    CUSTOMER, DRIVER, STAFF, ADMIN;
+    CUSTOMER, DRIVER, STAFF, MANAGER, ADMIN;
 
-    public boolean isStaff() { return this == STAFF || this == ADMIN; }
+    public boolean isStaff() { return this == STAFF || this == MANAGER || this == ADMIN; }
 }

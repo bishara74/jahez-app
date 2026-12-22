@@ -784,4 +784,183 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tryManager => 'Manager';
+
+  @override
+  String get roleManager => 'Manager';
+
+  @override
+  String get dashTab => 'Dashboard';
+
+  @override
+  String dashPeriod(String days) {
+    String _temp0 = intl.Intl.selectLogic(days, {'7': '7 days', '28': '4 weeks', 'other': '12 weeks'});
+    return '$_temp0';
+  }
+
+  @override
+  String get dashSample => 'Sample data. Orders placed in this demo are added to the sales and dishes as they come in.';
+
+  @override
+  String get dashSales => 'Sales';
+
+  @override
+  String dashUp(String days, int percent) {
+    String _temp0 = intl.Intl.selectLogic(days, {
+      '7': 'Up $percent% on the 7 days before',
+      '28': 'Up $percent% on the 4 weeks before',
+      'other': 'Up $percent% on the 12 weeks before',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String dashDown(String days, int percent) {
+    String _temp0 = intl.Intl.selectLogic(days, {
+      '7': 'Down $percent% on the 7 days before',
+      '28': 'Down $percent% on the 4 weeks before',
+      'other': 'Down $percent% on the 12 weeks before',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String dashSame(String days) {
+    String _temp0 = intl.Intl.selectLogic(days, {
+      '7': 'Level with the 7 days before',
+      '28': 'Level with the 4 weeks before',
+      'other': 'Level with the 12 weeks before',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get dashOrders => 'Orders';
+
+  @override
+  String get dashAverageOrder => 'Average order';
+
+  @override
+  String get dashCancelled => 'Cancelled';
+
+  @override
+  String dashBestDay(String date) {
+    return 'Best day: $date';
+  }
+
+  @override
+  String dashBestWeek(String date) {
+    return 'Best week: $date';
+  }
+
+  @override
+  String dashSoFar(String date) {
+    return '$date, so far';
+  }
+
+  @override
+  String dashOrderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count orders', one: '1 order');
+    return '$_temp0';
+  }
+
+  @override
+  String get dashShowTable => 'Show as a table';
+
+  @override
+  String get dashShowChart => 'Show as a chart';
+
+  @override
+  String get dashDay => 'Day';
+
+  @override
+  String get dashWeek => 'Week';
+
+  @override
+  String get dashNoSales => 'No sales in this period yet.';
+
+  @override
+  String get dashDishes => 'Top dishes';
+
+  @override
+  String dashSold(String count) {
+    return '$count sold';
+  }
+
+  @override
+  String dashAllDishes(int count) {
+    return 'Show all $count dishes';
+  }
+
+  @override
+  String get dashFewerDishes => 'Show fewer';
+
+  @override
+  String get dashDelivery => 'Delivery times';
+
+  @override
+  String get dashOrderToDoor => 'on average, from order to door';
+
+  @override
+  String dashFaster(String time) {
+    return '$time faster than before';
+  }
+
+  @override
+  String dashSlower(String time) {
+    return '$time slower than before';
+  }
+
+  @override
+  String get dashKitchen => 'In the kitchen';
+
+  @override
+  String get dashWaiting => 'Waiting for a driver';
+
+  @override
+  String get dashDriving => 'On the road';
+
+  @override
+  String dashNineInTen(String time) {
+    return 'Nine in ten arrive within $time.';
+  }
+
+  @override
+  String get dashNoDeliveries => 'No deliveries arrived in this period.';
+
+  @override
+  String dashUnder(int to) {
+    return 'Under $to min';
+  }
+
+  @override
+  String dashBetween(int from, int to) {
+    return '$from to $to min';
+  }
+
+  @override
+  String dashOver(int from) {
+    return '$from min or more';
+  }
+
+  @override
+  String dashMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String dashMinSec(int minutes, int seconds) {
+    return '$minutes min $seconds s';
+  }
+
+  @override
+  String get dashBranches => 'Branches';
+
+  @override
+  String get dashBranch => 'Branch';
+
+  @override
+  String get dashDeliveryShort => 'Delivery';
 }

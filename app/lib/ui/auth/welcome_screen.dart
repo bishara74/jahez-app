@@ -235,6 +235,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   onTap: _busy ? null : () => _run(() => session.demo(role: UserRole.staff)),
                 ),
                 _RoleChip(
+                  icon: Icons.insights_outlined,
+                  label: l.tryManager,
+                  onTap: _busy ? null : () => _run(() => session.demo(role: UserRole.manager)),
+                ),
+                _RoleChip(
                   icon: Icons.delivery_dining_outlined,
                   label: l.tryDriver,
                   onTap: _busy ? null : () => _run(() => session.demo(role: UserRole.driver)),

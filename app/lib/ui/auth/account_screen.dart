@@ -36,6 +36,7 @@ class AccountScreen extends StatelessWidget {
     final role = switch (user.role) {
       UserRole.customer => l.roleCustomer,
       UserRole.staff => l.roleStaff,
+      UserRole.manager => l.roleManager,
       UserRole.driver => l.roleDriver,
       UserRole.admin => l.roleAdmin,
     };
