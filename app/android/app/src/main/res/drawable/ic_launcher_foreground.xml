@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Jahez mark, the same stitches as lib/ui/core/jahez_mark.dart, inside the adaptive icon's safe circle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M29.95,51.55L34.85,56.45M34.85,51.55L29.95,56.45M37.15,58.75L42.05,63.65M42.05,58.75L37.15,63.65M44.35,65.95L49.25,70.85M49.25,65.95L44.35,70.85M51.55,58.75L56.45,63.65M56.45,58.75L51.55,63.65M58.75,51.55L63.65,56.45M63.65,51.55L58.75,56.45M65.95,44.35L70.85,49.25M70.85,44.35L65.95,49.25M73.15,37.15L78.05,42.05M78.05,37.15L73.15,42.05"
+        android:strokeColor="@color/saffron"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.16" />
+</vector>
