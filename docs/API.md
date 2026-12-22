@@ -14,7 +14,7 @@ Requests for private data carry `Authorization: Bearer <access token>`. Menus, b
 | POST | `/api/auth/register` | `{name, email, password}` → tokens. New accounts get 500 welcome points |
 | POST | `/api/auth/login` | `{email, password}` → tokens |
 | POST | `/api/auth/google` | `{idToken}` from Google Identity Services → tokens (creates, reuses or links the account) |
-| POST | `/api/auth/demo` | `{role: CUSTOMER\|STAFF\|DRIVER}` → a fresh demo account, no sign-up |
+| POST | `/api/auth/demo` | `{role: CUSTOMER\|STAFF\|DRIVER\|MANAGER}` → a fresh demo account, no sign-up |
 | POST | `/api/auth/refresh` | `{refreshToken}` → new access and refresh token (rotates) |
 | POST | `/api/auth/logout` | `{refreshToken}` → signs out this device |
 | POST | `/api/auth/logout-all` | Signs out every device |
@@ -75,6 +75,14 @@ Needs the `DRIVER` or `ADMIN` role.
 | POST | `/api/driver/jobs/{id}/accept` | Take a delivery |
 | POST | `/api/driver/jobs/{id}/location` | Share your position `{lat, lng}` |
 | POST | `/api/driver/jobs/{id}/delivered` | Confirm the drop-off |
+
+## Managers
+
+Needs the `MANAGER` or `ADMIN` role.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/manager/dashboard?days=7\|28\|84&branchId=` | Sales, top dishes and delivery times for one branch, or all of them when `branchId` is left out |
 
 ## Order flow
 

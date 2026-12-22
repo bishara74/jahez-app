@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/bishara74/jahez-app/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bishara74/jahez-app/actions/workflows/ci.yml)
 
-A food ordering platform for a made-up Palestinian restaurant group. Customers order for pickup or delivery and follow the driver on a map of Beit Jala, the kitchen runs a live order board, and drivers take jobs from their phones. It works in English and in Arabic, right to left.
+A food ordering platform for a made-up Palestinian restaurant group. Customers order for pickup or delivery and follow the driver on a map of Beit Jala, the kitchen runs a live order board, drivers take jobs from their phones, and managers see sales and delivery times. It works in English and in Arabic, right to left.
 
 **Flutter · Java 17 · Spring Boot 3 · PostgreSQL · WebSockets**
 
@@ -21,6 +21,7 @@ No sign-up needed. The first load can take up to a minute while the free API ser
 1. Choose **Try it as a guest**, add a dish and place a delivery order. Pay with the test card the form offers. The kitchen and a driver run on their own, so you see the whole trip.
 2. Open the site in a second window as **Branch staff**. Accept an order there and watch the customer's screen change.
 3. Open a third window as **Driver** and take the delivery yourself.
+4. Look around as **Manager** for sales, top dishes and delivery times. The history there is sample data, with real demo orders added on top.
 
 Tap **العربية** at any point to switch the whole app to Arabic.
 
@@ -36,6 +37,7 @@ flowchart LR
         customer["Customer"]
         staff["Kitchen board"]
         driver["Driver"]
+        manager["Manager dashboard"]
     end
 
     subgraph api["Spring Boot API"]
@@ -44,6 +46,7 @@ flowchart LR
         payments["Payments"]
         assistant["AI assistant"]
         live["Live updates"]
+        reports["Sales reports"]
     end
 
     db[("PostgreSQL<br/>on Neon")]
@@ -53,10 +56,12 @@ flowchart LR
     app -->|"REST"| security
     security --> orders
     security --> assistant
+    security --> reports
     orders --> payments
     orders --> live
     live -->|"WebSocket nudges"| app
     orders --> db
+    reports --> db
     payments --> db
     payments --> lahza
     assistant --> ai
@@ -74,7 +79,7 @@ The web app is hosted on Vercel and the API on Render. [How it works in detail](
 | **AI ordering** | "Lunch for 2 under ₪70" becomes a filled bag. The model works through menu search tools, and every item it suggests is checked against the real menu. Without AI, rules give the answer. |
 | **Arabic first-class** | Full right-to-left layout, Arabic menu search, and Arabic copy written in a light Palestinian dialect. |
 | **Design** | Progress bars and timelines are stitched like tatreez, Palestinian cross-stitch, drawn with Flutter's `CustomPainter`. |
-| **Tests** | JUnit tests for the API, Flutter unit and widget tests, and Playwright tests that click through the real app as customer, kitchen and driver. All run in GitHub Actions on every pull request. |
+| **Tests** | JUnit tests for the API, Flutter unit and widget tests, and Playwright tests that click through the real app as every role. All run in GitHub Actions on every pull request. |
 
 ## Run it locally
 

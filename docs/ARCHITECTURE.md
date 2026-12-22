@@ -47,7 +47,7 @@ Code: [`LiveHub.java`](../backend/src/main/java/com/jahez/api/live/LiveHub.java)
 - **Refresh tokens** are random 256-bit values, stored only as SHA-256 hashes, valid for 30 days and **rotated on every use**. Presenting an already-used refresh token is treated as theft and ends that whole session family.
 - **Google sign-in**: the web app shows Google's button; the server verifies the ID token's signature against Google's keys, plus issuer, expiry and audience (`GOOGLE_CLIENT_ID`).
 - **Limits**: sign-in, sign-up, demo and reset requests are rate limited per IP and per email (429 when exceeded).
-- **Roles**: `CUSTOMER`, `DRIVER`, `STAFF`, `ADMIN`. Customers only ever see their own orders and points (another customer's order id answers 404).
+- **Roles**: `CUSTOMER`, `DRIVER`, `STAFF`, `MANAGER`, `ADMIN`. Customers only ever see their own orders and points (another customer's order id answers 404).
 
 Code: [`TokenService.java`](../backend/src/main/java/com/jahez/api/auth/TokenService.java), [`SecurityConfig.java`](../backend/src/main/java/com/jahez/api/auth/SecurityConfig.java)
 
