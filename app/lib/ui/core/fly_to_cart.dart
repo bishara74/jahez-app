@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/models/models.dart';
 import 'tokens.dart';
+import 'widgets.dart';
 
-/// Key of the cart button; the flying emoji lands on it.
+/// Key of the cart button; the flying dish lands on it.
 final cartButtonKey = GlobalKey();
 
-/// Animates [emoji] from the widget at [fromContext] to the cart button along an arc.
-void flyToCart(BuildContext fromContext, String emoji) {
+/// Animates a small photo of [item] from the widget at [fromContext] to the cart button along an arc.
+void flyToCart(BuildContext fromContext, MenuItem item) {
   final overlay = Overlay.maybeOf(fromContext, rootOverlay: true);
   final from = fromContext.findRenderObject() as RenderBox?;
   final to = cartButtonKey.currentContext?.findRenderObject() as RenderBox?;
@@ -17,15 +19,15 @@ void flyToCart(BuildContext fromContext, String emoji) {
   final end = to.localToGlobal(to.size.center(Offset.zero));
   late OverlayEntry entry;
   entry = OverlayEntry(
-    builder: (_) => _Flight(start: start, end: end, emoji: emoji, onDone: () => entry.remove()),
+    builder: (_) => _Flight(start: start, end: end, item: item, onDone: () => entry.remove()),
   );
   overlay.insert(entry);
 }
 
 class _Flight extends StatefulWidget {
-  const _Flight({required this.start, required this.end, required this.emoji, required this.onDone});
+  const _Flight({required this.start, required this.end, required this.item, required this.onDone});
   final Offset start, end;
-  final String emoji;
+  final MenuItem item;
   final VoidCallback onDone;
 
   @override
@@ -59,12 +61,12 @@ class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
               top: p.dy - 20,
               child: Transform.scale(
                 scale: scale,
-                child: SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: Center(
-                    child: Text(widget.emoji, style: const TextStyle(fontSize: 28, decoration: TextDecoration.none)),
-                  ),
+                child: EmojiTile(
+                  emoji: widget.item.emoji,
+                  photoId: widget.item.id,
+                  color: Jz.saffron,
+                  size: 40,
+                  radius: 20,
                 ),
               ),
             ),

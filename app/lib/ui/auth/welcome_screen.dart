@@ -108,29 +108,33 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       body: LayoutBuilder(
         builder: (context, c) {
           final wide = c.maxWidth >= 900;
-          final panel = _Panel(
-            child: AnimatedSwitcher(
-              duration: Jz.motion(context, 220),
-              child: KeyedSubtree(key: ValueKey(_mode), child: _content(l)),
-            ),
+          final form = AnimatedSwitcher(
+            duration: Jz.motion(context, 220),
+            child: KeyedSubtree(key: ValueKey(_mode), child: _content(l)),
           );
+          final back = _mode == _Mode.start || _busy ? null : () => _go(_Mode.start);
           if (!wide) {
-            return SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _TopBar(onBack: _mode == _Mode.start || _busy ? null : () => _go(_Mode.start)),
-                    if (_mode == _Mode.start) ...[
-                      const SizedBox(height: 24),
-                      const _Hero(),
-                      const SizedBox(height: 28),
-                    ],
-                    if (_mode != _Mode.start) const SizedBox(height: 12),
-                    panel,
-                  ],
-                ),
+            return SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_mode == _Mode.start)
+                    const _PhotoHeader()
+                  else
+                    SafeArea(
+                      bottom: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                        child: _TopBar(onBack: back),
+                      ),
+                    ),
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 480),
+                      child: Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 32), child: form),
+                    ),
+                  ),
+                ],
               ),
             );
           }
@@ -148,9 +152,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _TopBar(onBack: _mode == _Mode.start || _busy ? null : () => _go(_Mode.start)),
+                            _TopBar(onBack: back),
                             const SizedBox(height: 16),
-                            panel,
+                            form,
                           ],
                         ),
                       ),
@@ -179,15 +183,14 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          FilledButton.icon(
+          FilledButton(
             onPressed: _busy ? null : () => _run(() => session.demo()),
-            icon: _busy
+            child: _busy
                 ? const SizedBox.square(
-                    dimension: 18,
+                    dimension: 20,
                     child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
                   )
-                : const Icon(Icons.arrow_forward_rounded),
-            label: Text(l.continueGuest),
+                : Text(l.continueGuest),
           ),
           const SizedBox(height: 8),
           Text(
@@ -206,13 +209,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             ),
             const SizedBox(height: 12),
           ],
-          OutlinedButton(onPressed: _busy ? null : () => _go(_Mode.signIn), style: _outlined, child: Text(l.signIn)),
+          OutlinedButton(onPressed: _busy ? null : () => _go(_Mode.signIn), child: Text(l.signIn)),
           const SizedBox(height: 10),
-          TextButton(
-            onPressed: _busy ? null : () => _go(_Mode.signUp),
-            style: TextButton.styleFrom(foregroundColor: Jz.ink, minimumSize: const Size(48, 48)),
-            child: Text(l.createAccount, style: const TextStyle(fontWeight: FontWeight.w600)),
-          ),
+          TextButton(onPressed: _busy ? null : () => _go(_Mode.signUp), child: Text(l.createAccount)),
           ...status,
           if (showRoleDemos) ...[
             const SizedBox(height: 18),
@@ -290,7 +289,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 autofillHints: const [AutofillHints.name],
                 textCapitalization: TextCapitalization.words,
                 decoration: _field(l.nameLabel, Icons.person_outline),
-                validator: (v) => (v ?? '').trim().isEmpty ? l.nameLabel : null,
+                validator: (v) => (v ?? '').trim().isEmpty ? l.nameMissing : null,
               ),
               const SizedBox(height: 14),
             ],
@@ -300,7 +299,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               textInputAction: _mode == _Mode.forgot ? TextInputAction.done : TextInputAction.next,
               autofillHints: const [AutofillHints.email],
               decoration: _field(l.emailLabel, Icons.alternate_email),
-              validator: (v) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch((v ?? '').trim()) ? null : l.emailLabel,
+              validator: (v) =>
+                  RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch((v ?? '').trim()) ? null : l.emailInvalid,
               onFieldSubmitted: _mode == _Mode.forgot ? (_) => _submit() : null,
             ),
             if (_mode != _Mode.forgot) ...[
@@ -314,13 +314,14 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   helperText: _mode == _Mode.signUp ? l.passwordHint : null,
                   suffixIcon: IconButton(
                     onPressed: () => setState(() => _showPassword = !_showPassword),
+                    tooltip: _showPassword ? l.hidePassword : l.showPassword,
                     icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
                   ),
                 ),
                 validator: (v) => _mode == _Mode.signUp && (v ?? '').length < 8
                     ? l.passwordHint
                     : (v ?? '').isEmpty
-                    ? l.passwordLabel
+                    ? l.passwordMissing
                     : null,
                 onFieldSubmitted: (_) => _submit(),
               ),
@@ -359,25 +360,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     );
   }
 
-  static final _outlined = OutlinedButton.styleFrom(
-    foregroundColor: Jz.ink,
-    minimumSize: const Size(48, 52),
-    side: const BorderSide(color: Jz.line, width: 1.4),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Jz.radiusMd)),
-    textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
-  );
-
-  InputDecoration _field(String label, IconData icon) => InputDecoration(
-    labelText: label,
-    prefixIcon: Icon(icon, size: 20),
-    filled: true,
-    fillColor: Jz.limestone.withValues(alpha: 0.6),
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(Jz.radiusSm), borderSide: BorderSide.none),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(Jz.radiusSm),
-      borderSide: const BorderSide(color: Jz.ink, width: 1.6),
-    ),
-  );
+  InputDecoration _field(String label, IconData icon) =>
+      InputDecoration(labelText: label, prefixIcon: Icon(icon, size: 20));
 }
 
 class _TopBar extends StatelessWidget {
@@ -398,30 +382,84 @@ class _TopBar extends StatelessWidget {
         else
           const SizedBox(height: 48),
         const Spacer(),
-        TextButton(
-          onPressed: context.read<AppSettings>().toggleLanguage,
-          style: TextButton.styleFrom(foregroundColor: Jz.ink, minimumSize: const Size(48, 48)),
-          child: Text(l.switchLanguage, style: const TextStyle(fontWeight: FontWeight.w600)),
-        ),
+        TextButton(onPressed: context.read<AppSettings>().toggleLanguage, child: Text(l.switchLanguage)),
       ],
     );
   }
 }
 
-class _Hero extends StatelessWidget {
-  const _Hero();
+/// Phones: the food first, with the name and the promise on it.
+class _PhotoHeader extends StatelessWidget {
+  const _PhotoHeader();
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const JahezMark(size: 56),
-        const SizedBox(height: 20),
-        Text(l.welcomeTitle, style: Jz.display(32)),
-        const SizedBox(height: 10),
-        Text(l.welcomeBody, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Jz.muted)),
+        Stack(
+          children: [
+            const Positioned.fill(child: ColoredBox(color: Jz.ink)),
+            Positioned.fill(child: Image.asset('assets/food/welcome-phone.webp', fit: BoxFit.cover)),
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0, 0.25, 0.45, 0.78],
+                    colors: [Color(0x9917301F), Color(0x1A17301F), Color(0x3317301F), Color(0xF217301F)],
+                  ),
+                ),
+              ),
+            ),
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 8, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const JahezMark(size: 36),
+                        const SizedBox(width: 10),
+                        Text(l.appTitle, style: Jz.display(24, color: Colors.white)),
+                        const Spacer(),
+                        TextButton(
+                          onPressed: context.read<AppSettings>().toggleLanguage,
+                          style: TextButton.styleFrom(foregroundColor: Colors.white),
+                          child: Text(l.switchLanguage),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 132),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l.welcomeTitle, style: Jz.display(30, color: Colors.white)),
+                          const SizedBox(height: 8),
+                          Text(
+                            l.welcomeBody,
+                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.white, height: 1.4),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        const ColoredBox(
+          color: Jz.ink,
+          child: ClipRect(
+            child: TatreezBand(height: 22, color: Jz.pomegranate, accent: Jz.saffron),
+          ),
+        ),
       ],
     );
   }
@@ -445,8 +483,8 @@ class _HeroPanel extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              stops: [0, 0.45, 0.8],
-              colors: [Color(0x6617301F), Color(0xC717301F), Color(0xF517301F)],
+              stops: [0, 0.4, 0.72],
+              colors: [Color(0x3317301F), Color(0x4D17301F), Color(0xF217301F)],
             ),
           ),
         ),
@@ -497,21 +535,6 @@ class _HeroPanel extends StatelessWidget {
   }
 }
 
-class _Panel extends StatelessWidget {
-  const _Panel({required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: Jz.surface,
-      borderRadius: BorderRadius.circular(Jz.radiusLg),
-      border: Border.all(color: Jz.line),
-    ),
-    child: Padding(padding: const EdgeInsets.all(22), child: child),
-  );
-}
-
 class _OrDivider extends StatelessWidget {
   const _OrDivider({required this.label});
   final String label;
@@ -540,8 +563,8 @@ class _RoleChip extends StatelessWidget {
     avatar: Icon(icon, size: 18, color: Jz.ink),
     label: Text(label),
     onPressed: onTap,
-    backgroundColor: Jz.limestone,
-    side: const BorderSide(color: Jz.line),
+    backgroundColor: Jz.surface,
+    side: const BorderSide(color: Jz.outline),
     shape: const StadiumBorder(),
     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
   );

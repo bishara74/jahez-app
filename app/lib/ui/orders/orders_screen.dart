@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/repositories/jahez_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../core/tatreez.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../core/app_settings.dart';
@@ -22,7 +23,7 @@ class OrdersScreen extends StatelessWidget {
 
     if (repo.orders.isEmpty) {
       return MessageState(
-        emoji: '🧾',
+        motif: StitchMotif.receipt,
         title: l.noOrders,
         body: l.noOrdersHint,
         action: FilledButton(onPressed: onBrowse, child: Text(l.browseMenu)),
@@ -43,7 +44,10 @@ class OrdersScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Material(
                     color: Jz.surface,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Jz.radiusMd)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Jz.radiusMd),
+                      side: const BorderSide(color: Jz.line),
+                    ),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () => Navigator.of(context).push(OrderTrackingScreen.route(o.id)),
@@ -62,8 +66,20 @@ class OrdersScreen extends StatelessWidget {
                                     style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                                   ),
                                   Text(
-                                    '${o.isDelivery ? l.delivery : l.pickup}, ${l.items(o.itemCount)}, ${DateFormat.jm(locale).format(o.createdAt.toLocal())}',
-                                    style: text.bodyMedium?.copyWith(color: Jz.muted),
+                                    o.lines
+                                        .map((i) => '${i.quantity} × ${context.tr(i.nameEn, i.nameAr)}')
+                                        .join(context.isArabic ? '، ' : ', '),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.bodyMedium,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    [
+                                      o.isDelivery ? l.delivery : l.pickup,
+                                      westernDigits(DateFormat.MMMd(locale).add_jm().format(o.createdAt.toLocal())),
+                                    ].join(context.isArabic ? '، ' : ', '),
+                                    style: text.bodySmall?.copyWith(color: Jz.muted),
                                   ),
                                 ],
                               ),
@@ -82,8 +98,8 @@ class OrdersScreen extends StatelessWidget {
                                   child: Text(
                                     orderStatusLabel(l, o),
                                     style: text.labelMedium?.copyWith(
-                                      color: statusColor(o.status),
-                                      fontWeight: FontWeight.w700,
+                                      color: statusTextColor(o.status),
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),

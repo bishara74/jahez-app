@@ -30,7 +30,7 @@ class _CartButtonState extends State<CartButton> with SingleTickerProviderStateM
     final l = AppLocalizations.of(context);
     final count = context.watch<CartModel>().count;
     if (count > _last && Jz.motion(context, 1) != Duration.zero) {
-      // Wait for the flying emoji to land before popping.
+      // Wait for the flying dish to land before popping.
       Future.delayed(const Duration(milliseconds: 560), () {
         if (mounted) _bounce.forward(from: 0);
       });
@@ -76,7 +76,7 @@ class _CartButtonState extends State<CartButton> with SingleTickerProviderStateM
                   child: Text(
                     '$count',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Jz.ink),
+                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12, color: Jz.ink),
                   ),
                 ),
               ),

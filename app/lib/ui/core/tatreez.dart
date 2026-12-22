@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'tokens.dart';
+
 /// Cross-stitch drawing helpers inspired by Palestinian tatreez embroidery.
 /// Every mark is an "X" on a square grid, like thread on Aida cloth.
 void _stitch(Canvas canvas, Offset topLeft, double cell, Paint paint) {
@@ -73,6 +75,104 @@ class _BandPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BandPainter old) => old.color != color || old.accent != accent;
+}
+
+/// One saffron stitch, the app's sign for points.
+class StitchMark extends StatelessWidget {
+  const StitchMark({super.key, this.size = 14, this.color = Jz.saffron});
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _MarkPainter(color));
+}
+
+class _MarkPainter extends CustomPainter {
+  const _MarkPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => _stitch(
+    canvas,
+    Offset.zero,
+    size.width,
+    Paint()
+      ..color = color
+      ..strokeWidth = size.width * 0.24
+      ..strokeCap = StrokeCap.round,
+  );
+
+  @override
+  bool shouldRepaint(_MarkPainter old) => old.color != color;
+}
+
+/// Pictures for empty and error states, charted like a cross-stitch pattern:
+/// `#` is the main thread, `o` the accent.
+enum StitchMotif {
+  receipt([
+    '#########',
+    '#.......#',
+    '#.ooooo.#',
+    '#.......#',
+    '#.ooo...#',
+    '#.......#',
+    '#.ooooo.#',
+    '#.......#',
+    '#.#.#.#.#',
+    '.#.#.#.#.',
+  ]),
+  bag([
+    '...###...',
+    '..#...#..',
+    '#########',
+    '#.......#',
+    '#...o...#',
+    '#..ooo..#',
+    '#.ooooo.#',
+    '#..ooo..#',
+    '#...o...#',
+    '#########',
+  ]),
+  offline(['..#####..', '.#.....#.', '#..###..#', '..#...#..', '.........', '....o....', '...ooo...', '....o....']);
+
+  const StitchMotif(this.rows);
+  final List<String> rows;
+}
+
+class StitchedIcon extends StatelessWidget {
+  const StitchedIcon({super.key, required this.motif, this.cell = 9});
+  final StitchMotif motif;
+  final double cell;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size(motif.rows.first.length * cell, motif.rows.length * cell),
+    painter: _MotifPainter(motif, cell),
+  );
+}
+
+class _MotifPainter extends CustomPainter {
+  const _MotifPainter(this.motif, this.cell);
+  final StitchMotif motif;
+  final double cell;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    Paint thread(Color c) => Paint()
+      ..color = c
+      ..strokeWidth = cell * 0.24
+      ..strokeCap = StrokeCap.round;
+    final main = thread(Jz.ink), accent = thread(Jz.pomegranate);
+    for (final (r, row) in motif.rows.indexed) {
+      for (var c = 0; c < row.length; c++) {
+        if (row[c] == '.') continue;
+        _stitch(canvas, Offset(c * cell, r * cell), cell, row[c] == 'o' ? accent : main);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MotifPainter old) => old.motif != motif || old.cell != cell;
 }
 
 /// Progress shown as a row of cross-stitches that get "sewn" as progress grows.

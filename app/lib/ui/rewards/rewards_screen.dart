@@ -1,4 +1,4 @@
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -20,9 +20,9 @@ class RewardsScreen extends StatelessWidget {
     final name = context.tr(reward.nameEn, reward.nameAr);
     try {
       await context.read<JahezRepository>().redeem(reward);
-      messenger.showSnackBar(SnackBar(content: Text(l.redeemedToast(name))));
+      if (context.mounted) messenger.showSnackBar(toast(context, l.redeemedToast(name)));
     } on ApiException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      if (context.mounted) messenger.showSnackBar(toast(context, e.message));
     }
   }
 
@@ -48,10 +48,14 @@ class RewardsScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: Jz.surface, borderRadius: BorderRadius.circular(Jz.radiusMd)),
+                  decoration: BoxDecoration(
+                    color: Jz.surface,
+                    borderRadius: BorderRadius.circular(Jz.radiusMd),
+                    border: Border.all(color: Jz.line),
+                  ),
                   child: Row(
                     children: [
-                      EmojiTile(emoji: r.emoji, color: Jz.saffron, size: 52),
+                      EmojiTile(emoji: r.emoji, photoId: r.id, color: Jz.saffron, size: 56, radius: Jz.radiusSm),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
@@ -98,7 +102,7 @@ class RewardsScreen extends StatelessWidget {
                         children: [
                           Text(context.tr(e.reasonEn, e.reasonAr), style: text.bodyLarge),
                           Text(
-                            DateFormat.MMMd(locale).format(e.at.toLocal()),
+                            westernDigits(DateFormat.MMMd(locale).format(e.at.toLocal())),
                             style: text.bodySmall?.copyWith(color: Jz.muted),
                           ),
                         ],
@@ -106,9 +110,10 @@ class RewardsScreen extends StatelessWidget {
                     ),
                     Text(
                       e.points > 0 ? '+${e.points}' : '−${-e.points}',
+                      textDirection: TextDirection.ltr,
                       style: text.titleMedium?.copyWith(
                         color: e.points > 0 ? Jz.ink : Jz.pomegranate,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],

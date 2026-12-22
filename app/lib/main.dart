@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -20,18 +19,6 @@ import 'ui/auth/auth_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Load the two typefaces before the first frame so text is measured once,
-  // with the right font. Gives up after a few seconds if offline.
-  try {
-    await GoogleFonts.pendingFonts([
-      Jz.display(16),
-      Jz.display(16, weight: FontWeight.w700),
-      GoogleFonts.ibmPlexSansArabic(),
-      GoogleFonts.ibmPlexSansArabic(fontWeight: FontWeight.w500),
-      GoogleFonts.ibmPlexSansArabic(fontWeight: FontWeight.w600),
-      GoogleFonts.ibmPlexSansArabic(fontWeight: FontWeight.w700),
-    ]).timeout(const Duration(seconds: 4));
-  } catch (_) {}
   final session = AuthSession(AppConfig.apiBaseUrl, offline: AppConfig.forceDemo);
   final api = ApiService(AppConfig.apiBaseUrl, auth: session);
   final live = LiveSocket(session, AppConfig.apiBaseUrl, enabled: !AppConfig.forceDemo);
@@ -57,6 +44,8 @@ Future<void> main() async {
     ],
     child: const JahezApp(),
   );
+  // Starts now, not after the first frame, so the answer is often back by the time the app is drawn.
+  final restored = session.restore();
   if (AppConfig.sentryDsn.isEmpty) {
     runApp(app);
   } else {
@@ -67,7 +56,7 @@ Future<void> main() async {
       o.sendDefaultPii = false;
     }, appRunner: () => runApp(SentryWidget(child: app)));
   }
-  await session.restore();
+  await restored;
 }
 
 class JahezApp extends StatelessWidget {

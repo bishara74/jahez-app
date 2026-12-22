@@ -21,8 +21,13 @@ async function open(page, url = '/') {
 async function reveal(page, target, { up = false } = {}) {
   const view = page.viewportSize();
   let last;
-  for (let i = 0; i < 40; i++) {
+  let stuck = 0;
+  let before;
+  for (let i = 0; i < 40 && stuck < 6; i++) {
     const box = (await target.count()) ? await target.first().boundingBox() : null;
+    // Pinned to an edge (a tab, the Place order bar) or already at the end of the list: scrolling won't move it.
+    stuck = box && before && Math.abs(before.y - box.y) < 1 && Math.abs(before.x - box.x) < 1 ? stuck + 1 : 0;
+    before = box;
     const x = box && box.x + box.width / 2;
     const y = box && box.y + box.height / 2;
     const sideways = box && y > 0 && y < view.height && (x < 20 || x > view.width - 20);

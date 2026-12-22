@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../order/order_tracking_screen.dart';
 import 'app_settings.dart';
 import 'tokens.dart';
+import 'widgets.dart';
 
 /// Bell with the number of unread notes; opens the inbox.
 class InboxButton extends StatelessWidget {
@@ -45,14 +46,7 @@ Future<void> showInbox(BuildContext context) async {
   // Keep the unread dots for this visit, then mark everything read.
   final notes = repo.inbox;
   repo.markInboxRead();
-  final orderId = await showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    backgroundColor: Jz.limestone,
-    constraints: const BoxConstraints(maxWidth: 560),
-    builder: (context) => _InboxSheet(notes: notes),
-  );
+  final orderId = await showPanel<String>(context, _InboxSheet(notes: notes));
   if (orderId != null && context.mounted) Navigator.of(context).push(OrderTrackingScreen.route(orderId));
 }
 
@@ -68,9 +62,11 @@ class _InboxSheet extends StatelessWidget {
     final now = DateTime.now();
     String when(DateTime t) {
       final local = t.toLocal();
-      final time = material.formatTimeOfDay(TimeOfDay.fromDateTime(local));
+      final time = westernDigits(material.formatTimeOfDay(TimeOfDay.fromDateTime(local)));
       final sameDay = local.year == now.year && local.month == now.month && local.day == now.day;
-      return sameDay ? time : '${material.formatShortMonthDay(local)}, $time';
+      return sameDay
+          ? time
+          : '${westernDigits(material.formatShortMonthDay(local))}${context.isArabic ? '،' : ','} $time';
     }
 
     return ConstrainedBox(
@@ -113,7 +109,7 @@ class _InboxSheet extends StatelessWidget {
                         Expanded(
                           child: Text(
                             context.tr(n.titleEn, n.titleAr),
-                            style: text.titleSmall?.copyWith(fontWeight: n.read ? FontWeight.w500 : FontWeight.w700),
+                            style: text.titleSmall?.copyWith(fontWeight: n.read ? FontWeight.w500 : FontWeight.w600),
                           ),
                         ),
                         if (!n.read)

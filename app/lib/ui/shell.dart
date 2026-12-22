@@ -8,6 +8,7 @@ import 'cart/cart_model.dart';
 import 'cart/cart_screen.dart';
 import 'core/app_settings.dart';
 import 'core/jahez_mark.dart';
+import 'core/tatreez.dart';
 import 'core/tokens.dart';
 import 'core/widgets.dart';
 import 'menu/menu_screen.dart';
@@ -55,12 +56,12 @@ class _ShellState extends State<Shell> {
     final repo = context.watch<JahezRepository>();
 
     if (repo.state == LoadState.loading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Starting();
     }
     if (repo.state == LoadState.error) {
       return Scaffold(
         body: MessageState(
-          emoji: '📡',
+          motif: StitchMotif.offline,
           title: l.appTitle,
           body: l.errorLoad,
           action: FilledButton(onPressed: repo.load, child: Text(l.retry)),
@@ -128,15 +129,13 @@ class _ShellState extends State<Shell> {
                   selectedIndex: _tab,
                   onDestinationSelected: (i) => setState(() => _tab = i),
                   labelType: NavigationRailLabelType.all,
-                  backgroundColor: Jz.surface,
-                  indicatorColor: Jz.ink.withValues(alpha: 0.10),
                   leading: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 20),
                     child: Column(
                       children: [
                         const JahezMark(size: 44),
                         const SizedBox(height: 6),
-                        Text(l.appTitle, style: Jz.display(18, weight: FontWeight.w700)),
+                        Text(l.appTitle, style: Jz.display(18)),
                       ],
                     ),
                   ),
@@ -205,14 +204,14 @@ class _CartBar extends StatelessWidget {
                         children: [
                           Text(
                             l.viewOrder,
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 16),
                           ),
                           const SizedBox(width: 10),
                           Text(l.items(cart.count), style: const TextStyle(color: Colors.white70)),
                           const Spacer(),
                           Text(
                             shekels(cart.total),
-                            style: const TextStyle(color: Jz.saffron, fontWeight: FontWeight.w700, fontSize: 16),
+                            style: const TextStyle(color: Jz.saffron, fontWeight: FontWeight.w600, fontSize: 16),
                           ),
                         ],
                       ),
